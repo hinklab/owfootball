@@ -24,7 +24,7 @@
   #hud { position: fixed; inset: 0; zoom: var(--k, 1); pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,.75); }
   #hisob { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: 108px 44px 44px 108px; align-items: stretch; text-shadow: none; font-size: 18px; line-height: 36px; box-shadow: 0 3px 14px rgba(0,0,0,.4); }
   #hisob .biz, #hisob .ular { padding: 0 12px; font-weight: 600; background: linear-gradient(#1b2744, #111a30); color: #fff; }
-  #hisob .biz { border-left: 5px solid #f4b400; }
+  #hisob .biz { border-left: 5px solid var(--biz, #f4b400); }
   #hisob .ular { border-right: 5px solid var(--raqib, #d3283f); text-align: right; }
   #hisob b { font-size: 25px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; background: linear-gradient(#fdf6e6, #e4d9c0); color: #141a2b; }
   #hisob #g1 { box-shadow: inset 1px 0 rgba(20,26,43,.28); }
@@ -190,6 +190,8 @@
   .shartlar input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
   .shartlar span { display: block; background: var(--panel); border: 2px solid var(--chiziq); border-radius: 9px; padding: 9px 13px; font-size: 14.5px; line-height: 1.4; }
   .shartlar b { display: block; font-size: 16px; } .shartlar input:checked + span { border-color: var(--qogoz); } .klav .shartlar input:focus-visible + span { outline: 3px solid var(--zar); outline-offset: 2px; }
+  .shartlar small { display: block; font-size: 13px; color: var(--xira); } .shartlar .boshqa { box-shadow: inset 7px 0 0 var(--belgi); padding-left: 20px; }
+  #ekran .uslubM { background: var(--panel); border-radius: 9px; padding: 9px 13px; margin: 10px 0 0; font-size: 15px; line-height: 1.4; }
   .ovoz { background: var(--panel); border-radius: 9px; padding: 9px 13px; margin: 0 0 6px; }
   .ovoz > div:first-child { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; } .ovoz b { font-size: 20px; color: var(--zar); }
   .ovoz .chiziqcha { position: relative; overflow: visible; margin: 3px 0 7px; } .ovoz .chiziqcha i { background: var(--zar); } .ovoz .chiziqcha::after { content: ''; position: absolute; left: 50%; top: -3px; width: 2px; height: 12px; background: var(--qogoz); }
@@ -236,7 +238,8 @@
   .jadval td:nth-child(2), .jadval th:nth-child(2) { text-align: left; }
   .jadval td:first-child, .jadval th:first-child { width: 26px; text-align: left; color: var(--xira); }
   .jadval .men td { color: var(--zar); font-weight: 600; }
-  .jadval .chegara td { border-bottom: 2px solid var(--koshin); }
+  .jadval .chegara td { border-bottom: 2px solid #6b7595; } .jadval .chiq td:first-child { color: var(--koshin); font-weight: 700; } .jadval .tush td:first-child { color: #ff9b9b; font-weight: 700; }
+  .klublar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; font-size: 15px; } .klublar li { padding: 5px 0 5px 13px; border-top: 1px solid var(--chiziq); box-shadow: inset 4px 0 0 -1px var(--belgi); } .klublar .men { color: var(--zar); font-weight: 600; }
   .hisoblar { list-style: none; margin: 0; padding: 0; font-size: 15px; }
   .hisoblar li { display: grid; grid-template-columns: 1fr 58px 1fr; gap: 6px; padding: 5px 0; border-top: 1px solid var(--chiziq); }
   .hisoblar li > :first-child { text-align: right; } .hisoblar b { text-align: center; font-variant-numeric: tabular-nums; } .hisoblar .men { color: var(--zar); }
@@ -4825,6 +4828,16 @@ void main() {
   const HMT = [0.56, 0.47, 0.39], ALD = [1, 0.9, 0.76], QOCH = [0.15, 0.26, 0.38]; // raqib qiyinligiga qarab: tashlanish vaqti, aldanuvchanligi, o'zi qochib qolishi
   const USLUB = { panna: [30, 'Oyoq orasidan!'], osh: [25, "Ustidan oshirib o'tdingiz!"], vaqt: [15, 'Hamlasidan qochdingiz'], aldash: [15, "Aldab o'tdingiz"], fint: [10, 'Fint'], devor: [10, "Devor o'yini"], bir: [5, 'Bir teginishda pas'], havo: [20, "Havodan zarba"] };
 
+  /* Jamoa uslubi (karyera raqiblari): o.uslub = [biz, ular], berilmasa match avvalgidek. bosim: yuqorida ikki kishi siqadi, chuqur: o'z yarmida kutadi,
+     qarshi: to'pni olgach tez oldinga, kocha: yakkama-yakka va tez tashlanish.
+     ikki: ikkinchi bosuvchi qancha masofadan keladi (ichida berilsa, faqat to'p shu chiziqdan chuqur kirganda); yop: qo'riqlash masofasi; past: himoya darvozaga qancha tortiladi; kut: to'p shu chiziqdan o'tmaguncha bosmaydi; bal: hujumda joyi qancha oldinda;
+     otil: to'p olingach necha soniya oldinga otiladi; otb: shunda to'p bilan yorib borish istagi; qol: to'p shu chiziqdan chuqur kirmaguncha oldingi odam himoyaga qaytmaydi; tash, sez: tashlanish tezligi va pasga reaksiya; fint, yur, prog, sabr, uz: to'pli qarorlar */
+  const TAKTIKA = {
+    bosim: { ikki: 16, yop: 0.6, tash: 1.25, sez: 0.8, bal: 1, sabr: 0.7 },
+    chuqur: { past: 0.45, kut: 3, ikki: 6, ichida: -5, yop: 0.6, tash: 1.4, bal: 3, otil: 4, otb: 0.2, prog: 0.05, sabr: 0.9, uz: 0.03 },
+    qarshi: { past: 0.22, kut: 12, qol: -6, otil: 6, otb: 0.3, prog: 0.2, sabr: 0.8, sez: 0.85, uz: 0.08 },
+    kocha: { yop: 0.9, tash: 1.25, fint: 2.2, yur: 0.07, sabr: 1.1 },
+  };
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const hyp = Math.hypot;
   const RAD = Math.PI / 180;
@@ -4883,6 +4896,7 @@ void main() {
         zoneHalf: [0, 0], cd: {}, passes: 0, passesOk: 0, passIn: 0, passGot: 0,
       },
       kc: { pot: 0, bank: 0, x: 1, t: -99, son: {}, oxir: '', hamla: [0, 0], urdi: [0, 0], qoch: [0, 0], panna: [0, 0, 0, 0], osh: [0, 0, 0, 0], chiq: [0, 0, 0, 0], reja: [0, 0] }, sinov: null, yopiq: false,
+      tk: o.uslub && o.tabiiy ? o.uslub.map((u) => TAKTIKA[u] || null) : [null, null], bos2: [-1, -1],
     };
     for (let i = 0; i < 10; i++) {
       const team = i < 5 ? 0 : 1;
@@ -5307,12 +5321,13 @@ void main() {
     const s = p.s, gk = p.role === 'dv';
     const near = nearestOpp(m, p.x, p.y, p.team, true).d, hold = m.t - p.got;
     const noise = () => (m.rnd() - 0.5) * (p.team === 1 ? [0.34, 0.2, 0.1][m.o.rd] : 0.2);
-    let best = { u: -1, k: 'yur' }, x0 = 0;
+    let best = { u: -1, k: 'yur' }, x0 = 0; const tk = m.tk[p.team], tez = tk && tk.otil && m.t - m.transT < tk.otil;
 
     if (!gk) {
       const fd = freeDir(m, p), bd = fd.sc;
       p.dir = fd.a;
       best = { u: 0.34 + 0.4 * bd - 0.06 * hold - (near < 1.4 ? 0.12 : 0) + noise(), k: 'yur' };
+      if (tk) best.u += (tk.yur || 0) + (tez && s * Math.cos(p.dir) > 0.5 ? tk.otb : 0); // qarshi hujumda oldinga yorib boradi
       const xg = xgAt(m, p.x, p.y, p.team);
       const us = xg * 2.5 + (xg > 0.3 ? 0.2 : 0) + noise();
       if (xg > 0.07 && us > best.u) best = { u: us, k: 'zarba' };
@@ -5343,9 +5358,9 @@ void main() {
       const ln = lane(m, p.x, p.y, tp.x, tp.y, p.team, 9, isU);
       const open = clamp(nearestOpp(m, tp.x, tp.y, p.team, true).d / 4.5, 0, 1);
       const prog = clamp((s * (tp.x - p.x)) / 16, -0.7, 1);
-      let u = Math.pow(ln, 1.4) * (0.2 + 0.36 * open + 0.28 * prog + 0.75 * xgAt(m, tp.x, tp.y, p.team));
+      let u = Math.pow(ln, 1.4) * (0.2 + 0.36 * open + (tk && tk.prog ? 0.28 + tk.prog * (tk.otil && !tez ? 0.3 : 1) : 0.28) * prog + 0.75 * xgAt(m, tp.x, tp.y, p.team));
       if (near < 1.4) u += 0.08 * ln;
-      else if (!gk && hold < 2.4) u -= 0.38 * (1 - hold / 2.4) * (isU ? (asked ? 0 : 1 - dry) : 1); // bosim bo'lmasa shoshilmaydi
+      else if (!gk && hold < 2.4) u -= (tk && tk.sabr ? 0.38 * tk.sabr : 0.38) * (1 - hold / 2.4) * (isU ? (asked ? 0 : 1 - dry) : 1); // bosim bo'lmasa shoshilmaydi
       if (q.role === 'dv') u *= 0.55;
       if (isU) {
         // qahramon koeffitsienti yopiq yo'lni ochib bermaydi
@@ -5360,7 +5375,7 @@ void main() {
       if (m.o.tabiiy && !gk) {
         // yugurib ketayotib orqaga pas berish qiyin: avval buriladi
         const sp = hyp(p.vx, p.vy); if (sp > 2) { const c = ((tp.x - p.x) * p.vx + (tp.y - p.y) * p.vy) / (sp * tp.d); if (c < -0.3) u -= 0.2 * (-0.3 - c) / 0.7; }
-        if (ln < 0.45 && open > 0.35 && loftOk(m, p, tp.x, tp.y)) { const w = u + (0.6 - Math.pow(ln, 1.4)) * (0.2 + 0.36 * open + 0.28 * prog) - 0.05; if (w > best.u) best = { u: w, k: 'pas', q, tp, loft: true }; continue; }
+        if (ln < 0.45 && open > 0.35 && loftOk(m, p, tp.x, tp.y)) { const w = u + (0.6 - Math.pow(ln, 1.4)) * (0.2 + 0.36 * open + 0.28 * prog) - 0.05 + (tk && tk.uz || 0); if (w > best.u) best = { u: w, k: 'pas', q, tp, loft: true }; continue; }
       }
       if (ln > (near < 1.3 ? 0.42 : 0.6) - (isU ? Math.max(0.14 * dry, asked ? REQGATE[m.o.diff] : 0) : 0) && u > best.u) best = { u, k: 'pas', q, tp, through };
     }
@@ -5520,6 +5535,7 @@ void main() {
       if (Math.sign(y) !== Math.sign(by) && bx > 6) y *= 0.55; // uzoq ustunga kirish
       if (c && c.role === 'orqa' && Math.sign(y) !== Math.sign(by || 1)) ax = clamp(bx - 6, -14, 4);
     }
+    const tk = m.tk[p.team]; if (tk) ax = clamp(ax + (tk.bal || 0) + (tk.otil && m.t - m.transT < tk.otil && p.role !== 'orqa' ? 6 : 0), -16, 18);
     return { x: ax * s, y };
   }
 
@@ -5554,7 +5570,8 @@ void main() {
   function markPoint(m, p, a) {
     if (a.i === m.u && m.trailU && m.trailU.length) a = m.trailU[0];
     const gx = -p.s * L, d = Math.max(0.1, hyp(gx - a.x, a.y));
-    const far = hyp(a.x - m.b.x, a.y - m.b.y) > 14 ? 3.6 : 2.3;
+    const tk = m.tk[p.team], far = (hyp(a.x - m.b.x, a.y - m.b.y) > 14 ? 3.6 : 2.3) * (tk && tk.yop || 1);
+    if (tk && tk.past) { const k = tk.past * clamp((d - 7) / 8, 0, 1); a = { x: a.x + (gx - a.x) * k, y: a.y * (1 - 0.55 * k) }; } // chuqur turadi va markazni yopadi
     const bd = Math.max(0.1, hyp(m.b.x - a.x, m.b.y - a.y));
     return {
       x: clamp(a.x + ((gx - a.x) / d) * far + ((m.b.x - a.x) / bd) * 0.7, -L + 0.8, L - 0.8),
@@ -5583,11 +5600,11 @@ void main() {
       }
     }
     for (let tm = 0; tm < 2; tm++) {
-      if (tm === m.ctrl) { m.press[tm] = -1; continue; }
-      const def = m.P.filter((p) => p.team === tm && p.role !== 'dv');
+      if (tm === m.ctrl) { m.press[tm] = m.bos2[tm] = -1; continue; }
+      const tk = m.tk[tm], def = m.P.filter((p) => p.team === tm && p.role !== 'dv' && !(tk && tk.qol && p.role === 'old' && (tm ? -1 : 1) * b.x > tk.qol));
       const car = own_ && own_.team !== tm ? own_ : null;
       let pr = -1;
-      if (car && !car.held && car.role !== 'dv') {
+      if (car && !car.held && car.role !== 'dv' && !(tk && tk.kut !== undefined && (tm ? -1 : 1) * b.x > tk.kut)) {
         let bd = 99;
         for (const p of def) {
           const goalSide = (p.x - car.x) * p.s < 0.5 ? 0 : 1.8;
@@ -5595,8 +5612,9 @@ void main() {
           if (d < bd) { bd = d; pr = p.i; }
         }
       }
-      m.press[tm] = pr;
-      const free = def.filter((p) => p.i !== pr);
+      m.press[tm] = pr; m.bos2[tm] = -1;
+      if (tk && tk.ikki && pr >= 0 && (tk.ichida ? (tm ? -1 : 1) * b.x < tk.ichida : (tm ? -1 : 1) * b.x > -9)) { let bd = tk.ikki; for (const p of def) if (p.i !== pr) { const d = hyp(p.x - b.x, p.y - b.y) - (m.bos2[tm] === p.i ? 1 : 0); if (d < bd) { bd = d; m.bos2[tm] = p.i; } } } // ikkinchi bosuvchi
+      const free = def.filter((p) => p.i !== pr && p.i !== m.bos2[tm]);
       let att = m.P.filter((p) => p.team !== tm && p.role !== 'dv' && p !== car);
       const s = tm ? -1 : 1;
       att.sort((a, c) => hyp(a.x + s * L, a.y) - hyp(c.x + s * L, c.y));
@@ -5683,7 +5701,7 @@ void main() {
     if (!own_) {
       const ic = m.icpt[p.i];
       // raqib pasiga darhol emas, reaksiya kechikishi bilan javob beradi
-      const slow = (b.kicker >= 0 ? m.P[b.kicker].team !== p.team : m.o.tabiiy && b.passTo < 0) && m.t - b.kickT < (p.team === 1 ? [0.48, 0.36, 0.26][m.o.rd] : 0.36);
+      const slow = (b.kicker >= 0 ? m.P[b.kicker].team !== p.team : m.o.tabiiy && b.passTo < 0) && m.t - b.kickT < (p.team === 1 ? [0.48, 0.36, 0.26][m.o.rd] : 0.36) * (m.tk[p.team] && m.tk[p.team].sez || 1);
       if (ic && !slow) {
         let go = b.passTo === p.i;
         if (!go) {
@@ -5711,6 +5729,7 @@ void main() {
       goTo(p, sp.x, sp.y, d > 5 || (m.t - m.transT < 4 && d > 2.5));
       return;
     }
+    if (own_ && m.bos2[p.team] === p.i && !own_.held) { siqish(m, p, own_); return; }
     const mk = m.marks[p.team][p.i];
     let pressing = m.press[p.team] === p.i;
     // o'yinchi o'z vazifasini tashlab ketsa, xavfli joyda sherik yordamga keladi
@@ -5739,7 +5758,16 @@ void main() {
       goTo(p, q.x, q.y, hyp(q.x - p.x, q.y - p.y) > 2.6);
       return;
     }
+    if (m.tk[p.team] && m.tk[p.team].qol && p.role === 'old') { goTo(p, clamp(b.x + p.s * 9, -9, 9), clamp(-b.y * 0.4, -5, 5), false); return; } // qarshi hujumni kutadi
     goTo(p, -p.s * 10, 0);
+  }
+
+  // Ikkinchi bosuvchi: eng yaqin pas yo'lini to'sib yaqinlashadi, to'p ochilsa tashlanadi
+  function siqish(m, p, o) {
+    const b = m.b; let q = null, bd = 99; for (const r of m.P) if (r.team === o.team && r !== o && r.role !== 'dv') { const d = hyp(r.x - b.x, r.y - b.y) + 0.6 * hyp(r.x - p.x, r.y - p.y); if (d < bd) { bd = d; q = r; } }
+    const l = q ? hyp(q.x - b.x, q.y - b.y) || 1 : 1, x = q ? b.x + ((q.x - b.x) / l) * 1.7 : b.x, y = q ? b.y + ((q.y - b.y) / l) * 1.7 : b.y, d = hyp(p.x - b.x, p.y - b.y);
+    goTo(p, x + o.vx * 0.2, y + o.vy * 0.2, hyp(x - p.x, y - p.y) > 1.8, 0.15);
+    if (d < 1.4 && m.o.kocha && p.tackT <= 0 && !p.hm && m.rnd() < 0.8 * DT) hamla(m, p);
   }
 
   function longThrow(m, p) {
@@ -6002,7 +6030,7 @@ void main() {
     p.jk = yaqin ? p.jk + dt : Math.max(0, p.jk - 2 * dt);
     if (p.tackT > 0 || p.hm) return;
     if (d < 1.55) {
-      const r = (p.team === 1 ? [0.6, 1, 1.5][m.o.rd] : 1) * (0.3 + 0.9 * clamp(p.jk - 0.3, 0, 1.2) + 1.5 * clamp((gap - 0.55) / 0.5, 0, 1) + xavf);
+      const r = (p.team === 1 ? [0.6, 1, 1.5][m.o.rd] : 1) * (m.tk[p.team] && m.tk[p.team].tash || 1) * (0.3 + 0.9 * clamp(p.jk - 0.3, 0, 1.2) + 1.5 * clamp((gap - 0.55) / 0.5, 0, 1) + xavf);
       if (m.rnd() < r * dt) hamla(m, p);
     } else if (d < 2 && hyp(p.vx, p.vy) > 4.6 && sp > 3.4 && m.rnd() < 1.1 * dt) tackle(m, p, false);
   }
@@ -6110,7 +6138,7 @@ void main() {
 
   // AI: qarshisida raqib tursa, uni bir tomonga tortib ikkinchi tomonga chiqadi, oyoq orasidan o'tkazadi yoki fint qiladi
   function aiKocha(m, p, o, dt) {
-    if (!o.p || o.d < 0.9 || o.d > 2.7 || ((o.p.x - p.x) * p.dx + (o.p.y - p.y) * p.dy) / o.d < 0.4 || m.rnd() > (p.team === 1 ? [0.6, 1, 1.4][m.o.rd] : 1) * dt * 1.6) return;
+    if (!o.p || o.d < 0.9 || o.d > 2.7 || ((o.p.x - p.x) * p.dx + (o.p.y - p.y) * p.dy) / o.d < 0.4 || m.rnd() > (p.team === 1 ? [0.6, 1, 1.4][m.o.rd] : 1) * (m.tk[p.team] && m.tk[p.team].fint || 1) * dt * 1.6) return;
     const r = m.rnd();
     if (r < 0.4) { const l = m.rnd() < 0.5 ? -1 : 1; p.reja = { t: 0, T: 0.3 + 0.3 * m.rnd(), s: l, q: o.p.i }; p.fintT = 1.8; p.sb = { t: 0 }; }
     else if (r < 0.52 && o.d < 2.1 && Math.abs(p.x) < 17) { if (!panna(m, p, o.p)) feint(m, p, 0, 0); }
@@ -6849,7 +6877,7 @@ void main() {
   }
 
   const ichki = { userMove, feintStep, kochaStep, integrate, ballStep, ballPhys, collide, ogirlik, teamBrain, passTo, own, goTo, leadPoint, aiKocha, rejaStep, nearestOpp };
-  return { L, W, GW, GH, DT, REQT, KON, almashtir, ballPhys, oldin, rejaTeg, laneToUser, isOpen, createMatch, step, resume, nearestOpp, lane, pickMate, devorJoy, GOALAIM, clamp, hyp };
+  return { L, W, GW, GH, DT, REQT, KON, TAKTIKA, almashtir, ballPhys, oldin, rejaTeg, laneToUser, isOpen, createMatch, step, resume, nearestOpp, lane, pickMate, devorJoy, GOALAIM, clamp, hyp };
 });
 </script>
 <script>
@@ -8114,7 +8142,13 @@ window.MosData={"nom":[["102_01",69,0],["102_02",43,0],["102_03",37,0],["102_04"
     const mat = [matl(false, tex, U, k), matl(true, tex, U, k)], bones = Array.from({ length: NB }, () => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; }), mesh = new T.SkinnedMesh(o.geo, mat);
     mesh.bind(new T.Skeleton(bones, bones.map(() => new T.Matrix4())), new T.Matrix4()); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false;
     const soch = []; if (!k || k.L[2] > 0.0015) soch.push(sochYasa(tex, U, o.sg, k, false)); if (k && k.sqL) soch.push(sochYasa(tex, U, o.sg, k, true)); for (const m of soch) mesh.add(m);
-    return Object.assign(o, { mesh, mat, bones, soch, yz: k ? yuzOl(k.yuz) : null });
+    // Sizning formangiz: null bo'lsa tayyor (Anorzor) tekstura, k bo'lsa boshqa klub ranglari. Yuz, qo'l va bilak bog'lami o'zgarmaydi
+    const asl = mat[0]; let klubM = null, kq = null;
+    const kiyin = (q) => {
+      if (q) { if (klubM) { kq.u.uC.value = q.C; kq.u.uAt.value.dispose(); kq.u.uAt.value = q.at; } else { kq = { u: { uC: { value: q.C }, uTr: { value: new T.Vector3(1, 1, 1) }, uSo: { value: q.so[0] }, uKz: { value: new T.Vector3(1, 1, 1) }, uKy: { value: new T.Vector4(0, 1, 0, 0) }, uYz: { value: new T.Vector4(0, 0, 0, 0) }, uAt: { value: q.at } } }; klubM = matl(false, tex, U, kq); } }
+      mat[0] = q ? klubM : asl; mesh.material = mat.slice();
+    };
+    return Object.assign(o, { mesh, mat, bones, soch, kiyin, yz: k ? yuzOl(k.yuz) : null });
   }
   // yuz shakli: bosh va yuz suyaklarining o'lchami va o'rni ozgina o'zgaradi. f: { b: [eni, bo'yi, chuqurligi], jag: [eni, bo'yi], burun: [eni, uzunligi], yonoq, qosh, chayna }
   function yuzOl(f) {
@@ -8918,6 +8952,15 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     bizDv: { shirt: '#00897c', naqsh: '#00b3a3', zar: '#0f2042', shorts: '#07504d', yol: '#e9f5f2', sock: '#00897c', ink: '#f2fbf8', koyu: '#0f2042', inkS: '#f2fbf8', koyuS: '#0f2042', elka: 1 },
     ularDv: { shirt: '#5f3fa8', naqsh: '#7c5cc8', zar: '#e3d6ff', shorts: '#2b2342', yol: '#e3d6ff', sock: '#5f3fa8', ink: '#f4efff', koyu: '#2b2342', inkS: '#f4efff', koyuS: '#2b2342', elka: 1 },
   };
+  // Ikki jamoa va ikki darvozabon bir-biridan ajralib turishi kerak: ranglar yaqin bo'lsa, raqib ikkinchi formasida, darvozabon boshqa rangda chiqadi
+  const RGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), uzoq = (a, b) => { const p = RGB(a), q = RGB(b), m = (p[0] + q[0]) / 2; return Math.sqrt((2 + m) * (p[0] - q[0]) ** 2 + 4 * (p[1] - q[1]) ** 2 + (3 - m) * (p[2] - q[2]) ** 2); }; // ko'zga ko'rinadigan farq, 0..3
+  const DV = [FORMA.bizDv, FORMA.ularDv, { ...FORMA.bizDv, shirt: '#e2661c', naqsh: '#c4520f', zar: '#1b1c22', shorts: '#1b1c22', sock: '#e2661c', yol: '#ffd9bd' }, { ...FORMA.bizDv, shirt: '#b7d334', naqsh: '#9dba22', zar: '#20301a', shorts: '#20301a', sock: '#b7d334', yol: '#eef7c4', ink: '#20301a', koyu: '#e6f2a8' }, { ...FORMA.bizDv, shirt: '#df5796', naqsh: '#c63f7e', zar: '#23232b', shorts: '#23232b', sock: '#df5796', yol: '#fbdbe8' }];
+  function juftlik(b, f) {
+    const B = { ...(b || FORMA.biz), elka: 1 }; let R = { ...(f || FORMA.ular), elka: 1 };
+    const al = (sh, za, ink) => ({ ...R, shirt: sh, naqsh: sh, zar: za, shorts: za, sock: sh, yol: sh, ink, koyu: sh, inkS: sh, koyuS: ink }), V = [R, al(R.zar, R.shirt, R.shirt), al('#eceef2', R.shirt, uzoq(R.shirt, '#eceef2') > 0.8 ? R.shirt : '#23262f'), al('#23262f', R.shirt, '#f1f2f5')], U = V.map((q) => uzoq(B.shirt, q.shirt)), t = U.findIndex((u, i) => u > (i ? 0.95 : 0.75)); R = V[t < 0 ? U.indexOf(Math.max(...U)) : t];
+    const ol = (taqiq) => DV.slice().sort((x, y) => Math.min(...taqiq.map((t) => uzoq(y.shirt, t))) - Math.min(...taqiq.map((t) => uzoq(x.shirt, t))))[0], yet = (d, q) => q.every((t) => uzoq(d.shirt, t) > 0.6);
+    const BD = yet(DV[0], [B.shirt, R.shirt]) ? DV[0] : ol([B.shirt, R.shirt]), RD = yet(DV[1], [B.shirt, R.shirt, BD.shirt]) ? DV[1] : ol([B.shirt, R.shirt, BD.shirt]); return [B, R, BD, RD];
+  }
   // sizning futbolchingiz: namunadagi yuz, soch, bog'ich va bilak bog'lami
   const SIZ = { num: '10', name: 'SIZ', soch: 2, soqol: 0, jag: 1, skin: '#d39d78', hair: '#34241a', boot: '#2b4a6c', butsiYol: '#f4b400', soya: 0.42, bogich: true, tasma: true, hi: true };
   // yangi modeldagi o'n futbolchi: L soch uzunligi [yon, tepa orqasi, tepa oldi, jingalak], yo tepa soch yo'nalishi, kal sochi olingan, sq soqol quyuqligi, sqL soqol uzunligi, gv gavda qalinligi, yuz o'lchamlar
@@ -8951,11 +8994,12 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
       kiy(q, spec); list.push(q);
     }
     const to = (v, a) => v.set(a[1], a[2], -a[0]); // o'yin o'qlaridan sahna o'qlariga
-    // raqib klubining formasi (karyera). null: odatdagi oq-qizil. Tekstura qayta yasalmaydi, faqat ranglar va raqam rasmi almashadi
+    // Karyera formalari: f raqibniki, b sizning klubingizniki (null: odatdagi). Tekstura qayta yasalmaydi, faqat ranglar va raqam rasmi almashadi
     let hozir = null;
-    function raqibForma(f) {
-      if (!haq || f === hozir) return; hozir = f;
-      for (let i = 6; i < 10; i++) { const [k, spec] = kor[i], s = { ...spec, ...(f || FORMA.ular) }, y = kiyim(i, s), u = k.u; u.uC.value = y.C; u.uAt.value.dispose(); u.uAt.value = y.at; }
+    function formalar(f, b, ism) {
+      if (!haq) return; const [B, R, BD, RD] = juftlik(b, f), kalit = [B, R, BD, RD, ism].map((q) => (q && q.shirt ? q.shirt + q.zar : q)).join(); if (kalit === hozir) return; hozir = kalit;
+      for (let i = 0; i < 10; i++) { const [k, spec] = kor[i], y = kiyim(i, { ...spec, ...(i === 0 ? BD : i === 5 ? RD : i < 5 ? B : R) }), u = k.u; u.uC.value = y.C; u.uAt.value.dispose(); u.uAt.value = y.at; }
+      const S = { ...SIZ, ...B, name: (ism || SIZ.name).toUpperCase().slice(0, 12) }, y = b ? kiyim(3, S) : null; if (y) { const c = [SIZ.boot, SIZ.butsiYol].map((h) => new T.Color(h)); y.C[6].set(c[0].r, c[0].g, c[0].b); y.C[7].set(c[1].r, c[1].g, c[1].b); } haq.O.kiyin(y);
     }
     let user = -1, own = null;
     function siz(u) { // tanlangan futbolchi sizning ko'rinishingizni oladi, oldingisi o'zinikiga qaytadi
@@ -8977,7 +9021,7 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
         solve(J, p.vw.h, q.B, q.mats, q.old, uz2 ? 9 : 0.12 + 44 * Math.min(0.05, p.vw.dt)); q.mat.userData.u.uV.value += (clamp((p.vw.sp || 0) / 5, 0.08, 1.15) - q.mat.userData.u.uV.value) * 0.12;
       }
     }
-    return { list, yangi, update, haq, raqibForma };
+    return { list, yangi, update, haq, formalar };
   }
 
   /* ---------- Tomoshabin holatlari ---------- */
@@ -8999,7 +9043,7 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     return { bosh: pose(kind).H, ust: G.bake(mats, ['futbolka', 'yeng', 'jiyak']), past: G.bake(mats, ['shortik', 'paypoq']), teri: G.bake(mats, ['teri']), soch: G.bake(mats, ['soch', 'butsi']) };
   }
 
-  window.Tana = { odamlar, crowdGeo };
+  window.Tana = { juftlik, uzoq, odamlar, crowdGeo };
 })();
 </script>
 <script>
@@ -9064,9 +9108,10 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     c+=vec3(1.0,.36,.095)*exp(-y*10.)*(.10+.90*pow(s,2.6));c+=vec3(.26,.085,.095)*exp(-y*4.6)*(.16+.84*s*s);c+=vec3(1.9,.85,.28)*pow(max(dot(v,sun),0.),26.)*.55;
     vec2 q=v.xz/(v.y+.16);float cl=texture2D(n,q*vec2(.055,.13)+t*.0006).r*.6+texture2D(n,q*vec2(.15,.34)-t*.001).b*.4;cl=smoothstep(.5,.78,cl)*smoothstep(.015,.14,v.y)*smoothstep(1.,.35,v.y);
     vec3 cc=mix(vec3(.040,.046,.085),vec3(1.05,.36,.16),exp(-y*5.)*(.12+.88*s*s));c=mix(c,cc,cl*.62);
+    if(uKr>.5){vec3 k=uKr<1.5?mix(vec3(.060,.080,.155),vec3(.007,.016,.050),pow(y,.45)):mix(vec3(.020,.026,.046),vec3(.004,.007,.018),pow(y,.5));k+=(uKr<1.5?vec3(.40,.19,.085):vec3(.05,.055,.075))*exp(-y*12.);c=mix(k,k*1.5+vec3(.012,.012,.018),cl*.7);} // shahar: ko'k kech, respublika: tun
     vec3 g=v*170.,id=floor(g);float r=fract(sin(dot(id,vec3(12.98,78.23,37.71)))*43758.5);c+=vec3(.8,.9,1.2)*smoothstep(.32,0.,length(fract(g)-.5))*step(.9965,r)*(.6+.4*sin(t*2.+r*900.))*smoothstep(.22,.6,v.y)*(1.-cl);return c;}`;
-  function buildSky(scene, noise) {
-    const m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { n: { value: noise }, t: { value: 0 }, sun: { value: SUN } }, vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}', fragmentShader: 'varying vec3 d;uniform sampler2D n;uniform float t;uniform vec3 sun;' + SKY + 'void main(){gl_FragColor=vec4(sky(normalize(d),n,t,sun),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
+  function buildSky(scene, noise, kor) {
+    const m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { n: { value: noise }, t: { value: 0 }, sun: { value: SUN }, uKr: kor || { value: 0 } }, vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}', fragmentShader: 'varying vec3 d;uniform sampler2D n;uniform float t,uKr;uniform vec3 sun;' + SKY + 'void main(){gl_FragColor=vec4(sky(normalize(d),n,t,sun),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
     const s = new T.Mesh(new T.SphereGeometry(300, 40, 24), m); s.frustumCulled = false; s.renderOrder = 5; scene.add(s); return m;
   }
   function buildEnv(r, noise) {
@@ -9080,16 +9125,16 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   /* ---------- Maydon ---------- */
 
   // turf(o'yindagi nuqta, piksel eni): o't rangi va chiziqlar. Chiziqlar formula bilan chiziladi, shuning uchun yaqindan ham tiniq
-  const TURF = `uniform sampler2D uN;
+  const TURF = `uniform sampler2D uN;uniform float uKr;
     float ln(float d,float w){return 1.-smoothstep(.05-w,.05+w,d);}
     vec4 turf(vec2 g,float w){vec2 a=abs(g);float n=texture2D(uN,g*.043).r,m=texture2D(uN,g*.21+.3).b,f=texture2D(uN,g*.9).g;
       vec3 c=mix(vec3(.030,.092,.024),vec3(.070,.158,.032),n*.6+m*.4);
-      float sp=(g.x+${L.toFixed(1)})/4.+(m-.5)*.10+(f-.5)*.05,st=smoothstep(-.035,.035,abs(fract(sp*.5)-.5)-.25);c*=mix(vec3(.66,.77,.80),vec3(1.26,1.19,1.04),st); // o'rim yo'llari: o't ikki tomonga yotgan
-      c=mix(c,c*vec3(1.35,1.12,.72),smoothstep(.58,.86,texture2D(uN,g*.085+.61).g*.45+n*.55)*.55);c*=.82+.36*f;
-      float wr=max(smoothstep(4.6,.6,length((a-vec2(${(L - 1.2).toFixed(1)},0.))*vec2(1.,.85))),smoothstep(3.2,.2,length(g))*.55);wr=max(wr,smoothstep(1.3,0.,${W.toFixed(1)}-a.y)*.42);wr*=smoothstep(.36,.72,m*.6+f*.4+wr*.28);c=mix(c,vec3(.118,.092,.050)*(.7+.6*f),wr*.72);
+      float sp=(g.x+${L.toFixed(1)})/4.+(m-.5)*.10+(f-.5)*.05,st=smoothstep(-.035,.035,abs(fract(sp*.5)-.5)-.25);if(uKr>1.5){float s2=smoothstep(-.03,.03,abs(fract((g.y+2.)/8.+(m-.5)*.02)-.5)-.25);st=mix(st,1.-st,s2);c*=vec3(.80,1.10,1.02);}c*=mix(vec3(.66,.77,.80),vec3(1.26,1.19,1.04),st); // o'rim yo'llari: o't ikki tomonga yotgan
+      c=mix(c,c*vec3(1.35,1.12,.72),smoothstep(.58,.86,texture2D(uN,g*.085+.61).g*.45+n*.55)*(uKr<.5?.55:uKr<1.5?.22:.04));c*=.82+.36*f;
+      float wr=max(smoothstep(4.6,.6,length((a-vec2(${(L - 1.2).toFixed(1)},0.))*vec2(1.,.85))),smoothstep(3.2,.2,length(g))*.55);wr=max(wr,smoothstep(1.3,0.,${W.toFixed(1)}-a.y)*.42);wr*=smoothstep(.36,.72,m*.6+f*.4+wr*.28);wr*=uKr<.5?1.:uKr<1.5?.30:.0;c=mix(c,vec3(.118,.092,.050)*(.7+.6*f),wr*.72);
       float l=0.;if(a.y<${W.toFixed(1)})l=max(l,ln(a.x,w));l=max(l,ln(abs(length(g)-3.2),w));l=max(l,1.-smoothstep(.16-w,.16+w,length(g)));
       float bx=${(L - 6).toFixed(1)};if(a.y<6.05)l=max(l,ln(abs(a.x-bx),w));if(a.x>bx-.05)l=max(l,ln(abs(a.y-6.),w));if(a.y<${GW.toFixed(1)})l=max(l,ln(abs(a.x-${(L - 0.02).toFixed(2)}),w));l=max(l,1.-smoothstep(.13-w,.13+w,length(a-vec2(bx+1.,0.))));
-      l*=.62+.38*smoothstep(.12,.5,f*.6+m*.4);c=mix(c,vec3(.80,.80,.74),l*.9);return vec4(c,l);}`;
+      l*=uKr<.5?.62+.38*smoothstep(.12,.5,f*.6+m*.4):.92;c=mix(c,vec3(.80,.80,.74),l*.9);return vec4(c,l);}`;
   function pitch(scene, noise, U) {
     const s = 1024, rnd = seeded(5), H = new Float32Array(s * s), hc = document.createElement('canvas'); hc.width = hc.height = s; const g = hc.getContext('2d', { willReadFrequently: true });
     g.fillStyle = '#1c1c1c'; g.fillRect(0, 0, s, s); g.lineCap = 'round'; // o't tolalari balandligi: normal xarita shundan
@@ -9100,7 +9145,7 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     const nd = new Uint8Array(s * s * 4), w = s - 1; for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { const dx = (H[y * s + ((x + 1) & w)] - H[y * s + ((x - 1) & w)]) * 1.5, dy = (H[((y + 1) & w) * s + x] - H[((y - 1) & w) * s + x]) * 1.5, l = 1 / Math.hypot(dx, dy, 1), i = (y * s + x) * 4; nd[i] = (-dx * l * 0.5 + 0.5) * 255; nd[i + 1] = (-dy * l * 0.5 + 0.5) * 255; nd[i + 2] = (l * 0.5 + 0.5) * 255; nd[i + 3] = H[y * s + x] * 255; }
     const nt = new T.DataTexture(nd, s, s); nt.wrapS = nt.wrapT = T.RepeatWrapping; nt.magFilter = T.LinearFilter; nt.minFilter = T.LinearMipmapLinearFilter; nt.generateMipmaps = true; nt.anisotropy = 8; nt.needsUpdate = true;
     const m = new T.MeshStandardMaterial({ normalMap: nt, roughness: 0.92, envMapIntensity: 0.35, normalScale: new T.Vector2(0.8, 0.8) }), geo = new T.PlaneGeometry(2 * W + 0.4, 2 * L + 3.2); geo.rotateX(-PI / 2); const uv = geo.attributes.uv, p = geo.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 2.3, -p.getZ(i) / 2.3);
-    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, { uN: { value: noise }, uB: U.b }); sh.vertexShader = 'varying vec2 vG;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvG=vec2(-position.z,position.x);'); sh.fragmentShader = 'varying vec2 vG;uniform vec3 uB;\n' + TURF + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `vec4 tf=turf(vG,length(fwidth(vG))*.55);vec2 gu=vNormalMapUv;float uz=smoothstep(3.,13.,vViewPosition.z),bs=uB.x*smoothstep(1.5,7.,vViewPosition.z);float ga=texture2D(normalMap,gu,bs).a,gb=texture2D(normalMap,vec2(gu.x*.53-gu.y*.31,gu.x*.31+gu.y*.53)+.37,bs).a,gh=ga*.55+gb*.45;gh=mix(gh,.40,uz*uB.y);
+    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, { uN: { value: noise }, uB: U.b, uKr: U.kor }); sh.vertexShader = 'varying vec2 vG;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvG=vec2(-position.z,position.x);'); sh.fragmentShader = 'varying vec2 vG;uniform vec3 uB;\n' + TURF + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `vec4 tf=turf(vG,length(fwidth(vG))*.55);vec2 gu=vNormalMapUv;float uz=smoothstep(3.,13.,vViewPosition.z),bs=uB.x*smoothstep(1.5,7.,vViewPosition.z);float ga=texture2D(normalMap,gu,bs).a,gb=texture2D(normalMap,vec2(gu.x*.53-gu.y*.31,gu.x*.31+gu.y*.53)+.37,bs).a,gh=ga*.55+gb*.45;gh=mix(gh,.40,uz*uB.y);
       vec3 gv=inverseTransformDirection(normalize(vViewPosition),viewMatrix);float gz=pow(1.-clamp(gv.y,0.,1.),3.);
       diffuseColor.rgb=tf.rgb*mix(vec3(.20,.26,.24),vec3(1.95,1.80,1.42),smoothstep(.10,.80,gh))*mix(1.,1.28,gz);`).replace('#include <normal_fragment_maps>', T.ShaderChunk.normal_fragment_maps.replace('texture2D( normalMap, vNormalMapUv )', 'texture2D(normalMap,vNormalMapUv,bs)').replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale*(1.-uB.z*uz);')).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.93,.62,tf.a);'); };
     const me = new T.Mesh(geo, m); me.receiveShadow = true; scene.add(me);
@@ -9111,7 +9156,7 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     b.setAttribute('io', new T.InstancedBufferAttribute(io, 4)); b.instanceCount = N;
     const bm = new T.MeshLambertMaterial({ side: T.DoubleSide });
     bm.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, { uN: { value: noise }, uF: U.focus, uTm: U.t, uKn: U.kn });
+      Object.assign(sh.uniforms, { uN: { value: noise }, uKr: U.kor, uF: U.focus, uTm: U.t, uKn: U.kn });
       sh.vertexShader = 'attribute vec4 io;uniform vec2 uF;uniform float uTm,uKn;centroid varying vec3 vC;\n' + TURF + '\n' + sh.vertexShader.replace('#include <begin_vertex>', `vec2 P=vec2(${PX}.,${PZ}.),c=mod(io.xy-uF+P*.5,P)-P*.5+uF;vec2 e=abs(c-uF)/(P*.5);float fdE=smoothstep(1.,.72,max(e.x,e.y)),hh=(.026+.030*io.z)*fdE*step(.22,fdE)*step(abs(c.x),${(W - 0.05).toFixed(2)})*step(abs(c.y),${(L - 0.02).toFixed(2)});
         vec4 tf=turf(vec2(-c.y,c.x),.02);hh*=1.-.35*tf.a;float ca=cos(io.w),sa=sin(io.w);vec3 transformed=vec3(position.x*ca-position.z*sa,position.y*hh,position.x*sa+position.z*ca);transformed.x+=position.y*.006*sin(uTm*1.7+c.x*.6+c.y*.4);transformed.xz*=step(.001,hh);transformed+=vec3(c.x,0.,c.y);vC=tf.rgb*mix(vec3(1.),mix(vec3(.55,.60,.56),vec3(1.95,1.78,1.36),position.y)*(.80+.42*fract(io.z*7.3)),fdE*mix(1.,uKn,smoothstep(3.,11.,distance(cameraPosition,vec3(c.x,0.,c.y)))));`);
       sh.fragmentShader = 'centroid varying vec3 vC;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb=clamp(vC,vec3(.01),vec3(.95));').replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
@@ -9122,13 +9167,15 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   /* ---------- Bortlar, to'r devor, darvoza ---------- */
 
   const ADS = [['ANOR CHOYXONASI', '#8d1830', '#ffd98a'], ['MAHALLA KUBOGI', '#123f63', '#f3ead9'], ['OWFOOTBALL', '#c41f38', '#fff4dc'], ["NON VA NAVVOT", '#d9962a', '#2a1c1c'], ['CHORSU SPORT', '#0f5f5c', '#f3ead9']];
+  const ADS1 = [['SHAHAR KUBOGI', '#17386b', '#f2f5fa'], ['TRAMVAY NON', '#c9402e', '#fff2df'], ['OWFOOTBALL', '#0f7a74', '#eafaf6'], ['IPAK YO\'LI BUTSI', '#ece6d8', '#5a2a7a'], ['SOYBO\'YI SUVI', '#2f7fc4', '#f4faff']];
+  const ADS2 = [['RESPUBLIKA LIGASI', '#0b1024', '#ffd05a'], ['OWFOOTBALL', '#0b1024', '#ff5a6e'], ['SHERDIL ENERGIYA', '#0b1024', '#ffb14a'], ['OLTIN VODIY BANK', '#0b1024', '#7fe6d0'], ['CHAQMOQ TELEKOM', '#0b1024', '#6fd3ff']];
   function arena(scene, U) {
-    const rnd = seeded(31), Y = new Yig();
-    const adT = canvasTex(1024, 256 * ADS.length, (g) => ADS.forEach(([t, bg, fg], i) => {
+    let rnd = seeded(31); const Y = new Yig();
+    const adChiz = (g, A) => A.forEach(([t, bg, fg], i) => {
       const y = i * 256; g.fillStyle = bg; g.fillRect(0, y, 1024, 256); g.fillStyle = 'rgba(255,255,255,.07)'; for (let k = 0; k < 14; k++) { g.beginPath(); g.moveTo(k * 90 - 60, y + 256); g.lineTo(k * 90, y); g.lineTo(k * 90 + 30, y); g.lineTo(k * 90 - 30, y + 256); g.fill(); }
       g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 104px Bahnschrift, "Arial Narrow", sans-serif'; g.fillText(t, 512, y + 134, 930); g.fillStyle = 'rgba(0,0,0,.16)'; for (let k = 0; k < 40; k++) g.fillRect(rnd() * 1024, y + 180 + rnd() * 76, 20 + rnd() * 90, 2 + rnd() * 4); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, y + 236, 1024, 20); g.fillRect(1018, y, 6, 256);
-    }));
-    const ad = (tr) => new T.MeshStandardMaterial({ map: adT, roughness: 0.42, transparent: !!tr, envMapIntensity: 0.8 }), adM = ad(), steel = new T.MeshStandardMaterial({ color: 0x7f8896, roughness: 0.42, metalness: 0.75 }), gold = new T.MeshStandardMaterial({ color: 0xe0a53c, roughness: 0.4, metalness: 0.35 }), wood = new T.MeshStandardMaterial({ color: 0x5a4232, roughness: 0.85 });
+    }), adT = canvasTex(1024, 256 * ADS.length, (g) => adChiz(g, ADS));
+    const ad = (tr) => new T.MeshStandardMaterial({ map: adT, roughness: 0.42, transparent: !!tr, envMapIntensity: 0.8, emissive: 0x000000, emissiveMap: adT }), adM = ad(), steel = new T.MeshStandardMaterial({ color: 0x7f8896, roughness: 0.42, metalness: 0.75 }), gold = new T.MeshStandardMaterial({ color: 0xe0a53c, roughness: 0.4, metalness: 0.35 }), wood = new T.MeshStandardMaterial({ color: 0x5a4232, roughness: 0.85 });
     let an = 0; // har bir bort: reklama yuzasi maydonga qaragan
     const boards = (to, mat, x0, y0, x1, y1) => { const len = Math.hypot(x1 - x0, y1 - y0), g = new T.PlaneGeometry(len, 1.06), k = an++ % ADS.length, uv = g.attributes.uv, f = clamp(len / 4, 0, 1), o = (1 - f) / 2; for (let i = 0; i < 4; i++) uv.setXY(i, o + uv.getX(i) * f, 1 - (k + 1 - uv.getY(i)) / ADS.length); const a = V(x0, y0), b = V(x1, y1), d = b.clone().sub(a); g.rotateY(Math.atan2(-d.z, d.x)); to.add(mat, g, (x0 + x1) / 2, (y0 + y1) / 2, 0.55); };
     const end = (to, mats, s) => { // darvoza ortidagi devor
@@ -9161,13 +9208,17 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
       m.onBeforeCompile = (sh) => { sh.uniforms.uH = hit; sh.uniforms.uD = dir; sh.vertexShader = 'uniform vec4 uH;uniform vec3 uD;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{float q=distance(position,uH.xyz);transformed+=uD*uH.w*exp(-q*q*1.6);}'); };
       const me = new T.Mesh(g, m); me.renderOrder = s > 0 ? 5 : 8; me.frustumCulled = false; scene.add(me); nets.push({ s, hit, dir, t: 9 });
     }
-    return { nets, nearSet: (on) => { for (const k in nm) { nm[k].opacity = on ? (k === 'ad' ? 0.2 : 0.16) : 1; } nl.opacity = on ? 0.06 : 0.75; } };
+    const kor = (n) => { // liga ko'rinishi: reklama, bort va to'siq rangi. Respublikada bortlar yorug' ekran
+      rnd = seeded(31 + n * 7); adChiz(adT.image.getContext('2d'), [ADS, ADS1, ADS2][n]); adT.needsUpdate = true;
+      for (const m of [adM, nm.ad]) m.emissive.setScalar(n === 2 ? 0.9 : 0); for (const m of [gold, nm.gold]) m.color.set([0xe0a53c, 0xc9d0da, 0x2a3144][n]); for (const m of [wood, nm.wood]) m.color.set([0x5a4232, 0x4a5260, 0x1d2230][n]);
+    };
+    return { nets, kor, nearSet: (on) => { for (const k in nm) { nm[k].opacity = on ? (k === 'ad' ? 0.2 : 0.16) : 1; } nl.opacity = on ? 0.06 : 0.75; } };
   }
 
   /* ---------- Mahalla: uylar, teraklar, tog'lar, chiroqlar ---------- */
 
   function city(scene, noise, U) {
-    let raqibBayroq = null;
+    let bayroqlar = null; const G0 = new T.Group(), GT = new T.Group(), GP = new T.Group(); scene.add(G0, GT, GP); // G0: mahalla uylari, GT: daraxt va tog'lar (mahalla va shahar), GP: projektor ustunlari
     const rnd = seeded(77), Y = new Yig(), R = (a, b) => a + rnd() * (b - a), S = (o) => { const { roughness, metalness, envMapIntensity, ...q } = o, m = new T.MeshLambertMaterial(q); // projektorlar faqat maydonga qaragan: uylarga alacakaranlik va chiroqlar shu'lasi tushadi
       m.onBeforeCompile = (sh) => { sh.vertexShader = 'varying vec3 vSh;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSh=position;'); sh.fragmentShader = 'varying vec3 vSh;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'float dq=length(vSh.xz*vec2(1.,.72));float yq=smoothstep(52.,17.,dq);outgoingLight*=mix(vec3(.26,.27,.36),vec3(.78,.74,.68),yq)*(.55+.45*smoothstep(0.,1.6,vSh.y));outgoingLight+=diffuseColor.rgb*vec3(1.,.50,.20)*.34*exp(-max(0.,vSh.y-.2)*.42)*smoothstep(64.,26.,dq);\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'shahar'; return m; };
     const plaster = (a, b) => canvasTex(512, 512, (g, w, h) => { g.fillStyle = a; g.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${rnd() < 0.5 ? '40,22,20' : '255,236,205'},${0.03 + rnd() * 0.05})`; g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 10 + rnd() * 70, 6 + rnd() * 34, rnd() * 3, 0, 7); g.fill(); } const q = g.createLinearGradient(0, h, 0, h * 0.62); q.addColorStop(0, b); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(40,20,18,.35)'; for (let i = 0; i < 9; i++) { g.lineWidth = 0.6 + rnd(); g.beginPath(); let x = rnd() * w, y = rnd() * h; g.moveTo(x, y); for (let k = 0; k < 7; k++) g.lineTo((x += (rnd() - 0.5) * 40), (y += rnd() * 26)); g.stroke(); } }, { rep: true });
@@ -9176,7 +9227,7 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     const wood = S({ color: 0x4a2f22 }), turq = S({ color: 0x1f8f8a, roughness: 0.5 }), dark = S({ color: 0x1b1a22, roughness: 0.4 }), lit = new T.MeshBasicMaterial({ color: new T.Color(1.9, 0.98, 0.36) }), lit2 = new T.MeshBasicMaterial({ color: new T.Color(1.05, 0.98, 0.78) }), steel = S({ color: 0x59606c, metalness: 0.6, roughness: 0.5 });
     // yerlar
     const gt = canvasTex(1024, 1024, (g, w, h) => { g.fillStyle = '#5d4a40'; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const v = rnd(); g.fillStyle = v < 0.5 ? `rgba(30,20,20,${0.05 + rnd() * 0.12})` : `rgba(200,170,140,${0.03 + rnd() * 0.08})`; g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 1 + rnd() * 9, 1 + rnd() * 5, rnd() * 3, 0, 7); g.fill(); } }, { rep: true });
-    const gm = S({ map: gt }), gp = new T.PlaneGeometry(420, 420); gp.rotateX(-PI / 2); { const u = gp.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, u.getX(i) * 60, u.getY(i) * 60); } const gme = new T.Mesh(gp, gm); gme.position.set(0, -0.03, -40);  scene.add(gme);
+    const gm = S({ map: gt }), gp = new T.PlaneGeometry(420, 420); gp.rotateX(-PI / 2); { const u = gp.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, u.getX(i) * 60, u.getY(i) * 60); } const gme = new T.Mesh(gp, gm); gme.position.set(0, -0.03, -40); G0.add(gme);
     // uy: x0 maydonga qaragan devori
     const win = (x, y, z, w, h, side) => { const on = rnd() < 0.62; if (side) { Y.box(on ? (rnd() < 0.8 ? lit : lit2) : dark, x, y, z, w, 0.06, h); Y.box(wood, x, y - side * 0.05, z - 0.08, w + 0.24, 0.06, 0.08); Y.box(wood, x, y - side * 0.05, z, 0.05, 0.06, h); } else { Y.box(on ? (rnd() < 0.8 ? lit : lit2) : dark, x, y, z, 0.06, w, h); Y.box(wood, x - 0.05, y, z - 0.08, 0.1, w + 0.24, 0.08); Y.box(wood, x - 0.05, y, z + h, 0.1, w + 0.24, 0.08); for (const q of [-0.5, 0, 0.5]) Y.box(wood, x - 0.05, y + q * w, z, 0.06, 0.06, h); Y.box(wood, x - 0.05, y, z + h * 0.62, 0.06, w, 0.05); } };
     const gable = (x, y, z, lx, ly, h) => { const g = new T.BufferGeometry(), a = ly / 2 + 0.45, b = lx / 2 + 0.45, P = [[-b, -a, 0], [-b, a, 0], [0, a, h], [0, -a, h], [b, -a, 0], [b, a, 0]].map((p) => V(p[0], p[1], p[2])), quad = (i, j, k, l) => [i, j, k, i, k, l], id = [...quad(0, 1, 2, 3), ...quad(5, 4, 3, 2)], tri = [0, 3, 4, 1, 5, 2], pos = [], uv = []; for (const i of [...id, ...tri]) { pos.push(P[i].x, P[i].y, P[i].z); uv.push(P[i].x * 0.6, P[i].z * 0.4); } g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); Y.add(slate, g, x, y, z); };
@@ -9199,10 +9250,10 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     // minora va gumbaz: uzoqda
     { const x = 118, y = -44, tile = S({ color: 0x1fa09a, roughness: 0.35 }), br = S({ map: plaster('#a77f5f', 'rgba(60,34,26,.4)') }); Y.box(br, x + 8, y, 0, 18, 26, 13, 0.12); Y.box(br, x - 1.6, y, 0, 2, 13, 19, 0.12); Y.box(dark, x - 2.7, y, 0, 0.3, 6.4, 13); const dr = new T.CylinderGeometry(6.6, 6.8, 6, 28); Y.add(br, dr, x + 8, y, 16); const pts = []; for (let i = 0; i <= 20; i++) { const a = (i / 20) * PI * 0.5; pts.push(new T.Vector2(Math.cos(a) ** 0.82 * 7.2 * (1 + 0.1 * Math.sin(a * 2)), Math.sin(a) * 9.5)); } Y.add(tile, new T.LatheGeometry(pts, 32), x + 8, y, 19); for (const q of [-1, 1]) { Y.add(br, new T.CylinderGeometry(1.1, 1.75, 30, 18), x - 1.6, y + q * 10, 15); Y.add(tile, new T.CylinderGeometry(1.7, 1.2, 1.4, 18), x - 1.6, y + q * 10, 30.4); Y.add(tile, new T.SphereGeometry(1.15, 16, 10), x - 1.6, y + q * 10, 32); Y.add(lit, new T.CylinderGeometry(1.24, 1.24, 0.7, 18), x - 1.6, y + q * 10, 29); } }
     // skameykalar (tribuna)
-    const plank = S({ color: 0x7c5a3e, roughness: 0.8 }), seats = [];
-    const stand = (x, y, len, rows, ang) => { const c = Math.cos(ang), s = Math.sin(ang); for (let k = 0; k < rows; k++) { const off = k * 0.85, z = 0.45 + k * 0.42, px = x + c * off, py = y + s * off, along = Math.abs(c) > 0.5; Y.box(plank, px, py, z - 0.05, along ? 0.36 : len, along ? len : 0.36, 0.05); Y.box(plank, px - c * 0.42, py - s * 0.42, z - 0.46, along ? 0.4 : len, along ? len : 0.4, 0.05); for (let q = -len / 2 + 0.3; q <= len / 2; q += 2.4) Y.pipe(steel, along ? [px, py + q, 0] : [px + q, py, 0], along ? [px, py + q, z] : [px + q, py, z], 0.03, 6); for (let q = -len / 2 + 0.35; q < len / 2 - 0.2; q += 0.62) if (rnd() < 0.8) seats.push([along ? px : px + q + R(-0.08, 0.08), along ? py + q + R(-0.08, 0.08) : py, z, ang]); } };
+    Y.build(G0, false); const SY = new Yig(), plank = S({ color: 0x7c5a3e, roughness: 0.8 }), seats = [];
+    const stand = (x, y, len, rows, ang) => { const c = Math.cos(ang), s = Math.sin(ang); for (let k = 0; k < rows; k++) { const off = k * 0.85, z = 0.45 + k * 0.42, px = x + c * off, py = y + s * off, along = Math.abs(c) > 0.5; SY.box(plank, px, py, z - 0.05, along ? 0.36 : len, along ? len : 0.36, 0.05); SY.box(plank, px - c * 0.42, py - s * 0.42, z - 0.46, along ? 0.4 : len, along ? len : 0.4, 0.05); for (let q = -len / 2 + 0.3; q <= len / 2; q += 2.4) SY.pipe(steel, along ? [px, py + q, 0] : [px + q, py, 0], along ? [px, py + q, z] : [px + q, py, z], 0.03, 6); for (let q = -len / 2 + 0.35; q < len / 2 - 0.2; q += 0.62) if (rnd() < 0.8) seats.push([along ? px : px + q + R(-0.08, 0.08), along ? py + q + R(-0.08, 0.08) : py, z, ang]); } };
     stand(L + 3.4, -8.3, 10, 4, 0); stand(L + 3.4, 6.2, 9, 4, 0); for (const s of [-1, 1]) { stand(-9, s * (W + 1.5), 9, 2, (s * PI) / 2); stand(4, s * (W + 1.5), 10, 2, (s * PI) / 2); stand(16, s * (W + 1.5), 8, 2, (s * PI) / 2); }
-    Y.build(scene, false);
+    SY.build(scene, false);
 
     // tomoshabinlar
     const joy = U.joy, cm = (o, ust, H) => { const m = new T.MeshLambertMaterial(o); m.customProgramCacheKey = () => 'olomon' + (ust ? 1 : H ? 'b' + H.y.toFixed(3) + H.z.toFixed(3) : 0); m.onBeforeCompile = (sh) => { sh.uniforms.uJ = joy; sh.uniforms.uTm = U.t; sh.fragmentShader = 'varying vec3 vK;varying float vH;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (ust ? 'float a1=fract(vH*7.31),a2=fract(vH*13.7);vec3 k0=diffuseColor.rgb;if(a1<.13)diffuseColor.rgb=mix(k0,vec3(.72,.70,.64),step(.5,fract(vK.y*13.)));else if(a1<.42)diffuseColor.rgb=mix(k0*.35,k0,step(vK.t0,.0));else if(a1<.60)diffuseColor.rgb=mix(k0,k0*.3+.02,smoothstep(.016,.010,abs(vK.x)));if(a2>.62){float sf=smoothstep(.0,.02,vK.y-.575)*step(abs(vK.x),.17);diffuseColor.rgb=mix(diffuseColor.rgb,mix(a2>.82?vec3(.80,.46,.02):vec3(.62,.02,.05),a2>.82?vec3(.02,.05,.16):vec3(.8,.8,.78),step(.5,fract(vK.x*16.))),sf);}'.replace('step(vK.t0,.0)', 'step(.36,vK.y)') : H ? `{vec3 q=vK-vec3(0.,${H.y.toFixed(4)},${H.z.toFixed(4)});if(length(q)<.17&&q.z<-.02){float ax=abs(q.x);float kz=smoothstep(.012,.006,length(vec2(ax-.032,(q.y-.0)*1.5)));float qo=smoothstep(.0065,.003,abs(q.y-.022+ax*.08))*smoothstep(.012,.016,ax)*smoothstep(.056,.048,ax);float og=smoothstep(.006,.002,abs(q.y+.072))*smoothstep(.026,.020,ax);diffuseColor.rgb*=1.-.86*max(kz,max(qo*.8,og*.62));diffuseColor.rgb*=1.-.30*smoothstep(.03,.012,length(vec2(ax-.032,(q.y-.008)*1.1)));if(fract(vH*5.7)<.42)diffuseColor.rgb*=1.-.68*smoothstep(-.045,-.062,q.y-ax*.35)*(1.-og);}}` : '') + 'diffuseColor.rgb*=.42+.58*smoothstep(-.35,.55,vK.y);'); sh.vertexShader = 'varying vec3 vK;varying float vH;uniform float uJ,uTm;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=position;vH=fract(sin(instanceMatrix[3].x*3.17+instanceMatrix[3].z*7.93)*917.3);{float h=fract(sin(instanceMatrix[3].x*12.9+instanceMatrix[3].z*78.2)*4375.);float up=smoothstep(.0,.5,position.y);transformed.y+=uJ*abs(sin(uTm*(5.+2.*h)+h*20.))*.24;transformed.x+=up*(.008*sin(uTm*(.8+h)+h*30.)+uJ*.04*sin(uTm*7.+h*9.));}'); }; return m; };
@@ -9218,7 +9269,9 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
       const fo = new T.Points(fg, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uTm: U.t, uJ: joy, H: U.vh }, vertexShader: 'attribute float h;uniform float uTm,uJ,H;varying float k;void main(){vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;float q=uTm*2.2+h*37.,s=fract(sin(floor(q)*12.9+h*781.)*4375.5);k=step(mix(.9965,.86,uJ),s)*smoothstep(.0,.08,fract(q))*smoothstep(.34,.10,fract(q));gl_PointSize=k*H*1.1/-m.z;}', fragmentShader: 'varying float k;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(5.,5.2,5.8)*pow(max(0.,1.-r),4.)*k,1.);}' })); fo.frustumCulled = false; fo.renderOrder = 6; scene.add(fo);
       const BY = [[L + 6.2, -13.8, 0], [L + 6.2, -3.1, 1], [L + 6.2, 11.4, 0], [L + 6.2, 1.9, 0], [-4.2, W + 2.9, 1], [10, W + 2.9, 0], [-4.2, -W - 2.9, 0], [10, -W - 2.9, 1], [20.6, W + 2.9, 1], [20.6, -W - 2.9, 0]], bg = new T.PlaneGeometry(1.55, 1, 12, 4); bg.translate(0.775, 0, 0); const FY = new Yig();
       const ft = canvasTex(512, 160, (g) => { g.fillStyle = '#12294f'; g.fillRect(0, 0, 256, 160); g.fillStyle = '#f4b400'; g.fillRect(0, 56, 256, 48); g.beginPath(); g.arc(128, 80, 44, 0, 7); g.fillStyle = '#12294f'; g.fill(); g.fillStyle = '#f4b400'; g.font = '700 44px Bahnschrift, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('OW', 128, 84); for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#e9ebf0' : '#b81d35'; g.fillRect(256, i * 40, 256, 40); } });
-      raqibBayroq = (a, b) => { const g = ft.image.getContext('2d'); for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect(256, i * 40, 256, 40); } ft.needsUpdate = true; };
+      bayroqlar = (r, b) => { // r: raqib, b: siz (null: Anorzor)
+        const g = ft.image.getContext('2d'); for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? r.shirt : r.zar; g.fillRect(256, i * 40, 256, 40); }
+        g.fillStyle = b ? b.shirt : '#12294f'; g.fillRect(0, 0, 256, 160); g.fillStyle = b ? b.zar : '#f4b400'; g.fillRect(0, 56, 256, 48); if (!b) { g.beginPath(); g.arc(128, 80, 44, 0, 7); g.fillStyle = '#12294f'; g.fill(); g.fillStyle = '#f4b400'; g.font = '700 44px Bahnschrift, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('OW', 128, 84); } ft.needsUpdate = true; };
       BY.forEach(([x, y, k], i) => { const uv = bg.clone(), u = uv.attributes.uv; for (let j = 0; j < u.count; j++) u.setX(j, (u.getX(j) + k) / 2); const m = new T.MeshLambertMaterial({ map: ft, side: 2 }); m.onBeforeCompile = (sh) => { sh.uniforms.uTm = U.t; sh.uniforms.uJ = joy; sh.uniforms.uK = { value: i * 1.7 }; sh.vertexShader = 'uniform float uTm,uJ,uK;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat w=position.x/1.55,ph=uTm*(3.4+uJ*3.)+uK-position.x*4.2;transformed.z+=sin(ph)*.20*w;transformed.y+=sin(ph*.7+1.)*.07*w-.16*w*w;').replace('#include <beginnormal_vertex>', 'vec3 objectNormal=normalize(vec3(-cos(uTm*(3.4+uJ*3.)+uK-position.x*4.2)*.84*position.x/1.55,0.,1.));'); }; m.customProgramCacheKey = () => 'bayroq'; const me = new T.Mesh(uv, m); me.position.copy(V(x, y, 3.75)); me.rotation.y = 0.25 * Math.sin(i * 2.3); me.frustumCulled = false; scene.add(me); FY.pipe(steel, [x, y, 0], [x, y, 4.3], 0.022, 6); }); FY.build(scene, false);
     }
 
@@ -9227,7 +9280,7 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     const bargT = canvasTex(256, 256, (g) => { const r3 = seeded(41); g.clearRect(0, 0, 256, 256); for (let i = 0; i < 150; i++) { const a = r3() * TAU, d = Math.sqrt(r3()) * 104, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d, l = 11 + r3() * 10, w = l * (0.42 + r3() * 0.2), v = 90 + (i / 150) * 120 + r3() * 45; g.save(); g.translate(x, y); g.rotate(r3() * TAU); const q = g.createLinearGradient(0, -w, 0, w); q.addColorStop(0, `rgb(${v},${v},${v})`); q.addColorStop(0.5, `rgb(${v * 0.9},${v * 0.9},${v * 0.9})`); q.addColorStop(0.52, `rgb(${v * 0.66},${v * 0.66},${v * 0.66})`); q.addColorStop(1, `rgb(${v * 0.74},${v * 0.74},${v * 0.74})`); g.fillStyle = q; g.beginPath(); g.moveTo(-l, 0); g.quadraticCurveTo(-l * 0.2, -w * 1.3, l, 0); g.quadraticCurveTo(-l * 0.2, w * 1.3, -l, 0); g.fill(); g.restore(); } }, { data: true });
     const tg = new T.IcosahedronGeometry(1, 4), tp = tg.attributes.position, r1 = seeded(9), lump = Array.from({ length: 26 }, () => new T.Vector3(r1() - 0.5, r1() * 2 - 1, r1() - 0.5).normalize()), tv = new T.Vector3(); for (let i = 0; i < tp.count; i++) { tv.fromBufferAttribute(tp, i); let k = 0.82; for (const l of lump) k += 0.2 * Math.max(0, tv.dot(l) - 0.86) / 0.14; const up = (tv.y + 1) / 2, rad = Math.sin(PI * Math.pow(up, 0.62)) * 0.5 + 0.12; k *= 0.95 + 0.1 * Math.abs(Math.sin(Math.round(tv.x * 90) * 12.9 + Math.round(tv.y * 90) * 78.2 + Math.round(tv.z * 90) * 37.7) * 43.7 % 1); tp.setXYZ(i, tv.x * k * (0.55 + rad), tv.y * (0.9 + 0.1 * k), tv.z * k * (0.55 + rad)); } silliq(tg);
     const trees = []; for (let i = 0; i < 34; i++) trees.push([R(47, 54), -84 + i * 5 + R(-1, 1), R(11, 17), 0.115]); for (const s of [-1, 1]) for (let i = 0; i < 9; i++) trees.push([-12 + i * 6 + R(-1, 1), s * R(27, 29), R(7, 12), 0.13]); for (const [x, y] of [[27.5, -17], [29, 3], [28.5, -21], [30, 24]]) trees.push([x, y, R(4.5, 6), 0.36]);
-    const ti = new T.InstancedMesh(tg, leaf, trees.length), TY = new Yig(); trees.forEach(([x, y, h, w], i) => { M.compose(V(x, y, h * 0.56), q.setFromEuler(e.set(0, rnd() * 6, 0)), one.set(h * w * (w > 0.3 ? 0.72 : 0.84), h * (w > 0.3 ? 0.39 : 0.45), h * w * (w > 0.3 ? 0.72 : 0.84))); ti.setMatrixAt(i, M); ti.setColorAt(i, col.setRGB(1, 1, 1)); TY.add(wood, new T.CylinderGeometry(0.09, 0.17, h * 0.3, 8), x, y, h * 0.15); }); ti.frustumCulled = false; scene.add(ti); TY.build(scene, false);
+    const ti = new T.InstancedMesh(tg, leaf, trees.length), TY = new Yig(); trees.forEach(([x, y, h, w], i) => { M.compose(V(x, y, h * 0.56), q.setFromEuler(e.set(0, rnd() * 6, 0)), one.set(h * w * (w > 0.3 ? 0.72 : 0.84), h * (w > 0.3 ? 0.39 : 0.45), h * w * (w > 0.3 ? 0.72 : 0.84))); ti.setMatrixAt(i, M); ti.setColorAt(i, col.setRGB(1, 1, 1)); TY.add(wood, new T.CylinderGeometry(0.09, 0.17, h * 0.3, 8), x, y, h * 0.15); }); ti.frustumCulled = false; GT.add(ti); TY.build(GT, false);
     { // barg to'dalari: kameraga qaragan kartalar, yorug'ligi toj yuzasining yo'nalishidan
       const at1 = [], at2 = [], at3 = [], r4 = seeded(63); trees.forEach(([x, y, h, w], ti2) => {
         const tup = w > 0.3, n = tup ? 330 : 124, yR = h * 0.47, hue = r4(); for (let i = 0; i < n; i++) { const u = r4() * 2 - 1, a = r4() * TAU, up = (u + 1) / 2, rad = tup ? Math.sqrt(1 - u * u) : (Math.sin(PI * Math.pow(up, 0.62)) * 0.5 + 0.12) * 1.05 + 0.32 * Math.sqrt(1 - u * u), k = 0.74 + 0.34 * r4(), rr = rad * k * h * w * (tup ? 1.0 : 1.12);
@@ -9244,28 +9297,30 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
           }` });
-      const me = new T.Mesh(g, bm); me.frustumCulled = false; me.renderOrder = 1; scene.add(me);
+      const me = new T.Mesh(g, bm); me.frustumCulled = false; me.renderOrder = 1; GT.add(me);
     }
 
     // tog'lar: ikki qavat
-    for (const [dist, h0, h1, c0, c1, sd] of [[250, 24, 44, '#2b2c44', '#5a4150', 3], [205, 10, 22, '#1c2036', '#33304a', 8]]) { const r2 = seeded(sd), n = 90, pos = [], cl = [], idx = [], a = new T.Color(c0), b = new T.Color(c1), ph = [r2() * 9, r2() * 9, r2() * 9]; for (let i = 0; i <= n; i++) { const an = mix(-1.35, 1.35, i / n), rg = 0.5 + 0.5 * Math.sin(an * 7 + ph[0]) * Math.sin(an * 3.1 + ph[1]), h = h0 + (h1 - h0) * rg + (r2() - 0.5) * 5 + 4 * Math.sin(an * 23 + ph[2]); const p = V(Math.cos(an) * dist, Math.sin(an) * dist, h), q2 = V(Math.cos(an) * dist, Math.sin(an) * dist, -4); pos.push(p.x, p.y, p.z, q2.x, q2.y, q2.z); cl.push(a.r, a.g, a.b, b.r, b.g, b.b); if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(cl, 3)); g.setIndex(idx); const me = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: 2, fog: false })); me.frustumCulled = false; scene.add(me); }
+    for (const [dist, h0, h1, c0, c1, sd] of [[250, 24, 44, '#2b2c44', '#5a4150', 3], [205, 10, 22, '#1c2036', '#33304a', 8]]) { const r2 = seeded(sd), n = 90, pos = [], cl = [], idx = [], a = new T.Color(c0), b = new T.Color(c1), ph = [r2() * 9, r2() * 9, r2() * 9]; for (let i = 0; i <= n; i++) { const an = mix(-1.35, 1.35, i / n), rg = 0.5 + 0.5 * Math.sin(an * 7 + ph[0]) * Math.sin(an * 3.1 + ph[1]), h = h0 + (h1 - h0) * rg + (r2() - 0.5) * 5 + 4 * Math.sin(an * 23 + ph[2]); const p = V(Math.cos(an) * dist, Math.sin(an) * dist, h), q2 = V(Math.cos(an) * dist, Math.sin(an) * dist, -4); pos.push(p.x, p.y, p.z, q2.x, q2.y, q2.z); cl.push(a.r, a.g, a.b, b.r, b.g, b.b); if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(cl, 3)); g.setIndex(idx); const me = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: 2, fog: false })); me.frustumCulled = false; GT.add(me); }
 
     // projektorlar
     const glow = canvasTex(128, 128, (g) => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(0.15, 'rgba(255,246,228,.55)'); q.addColorStop(0.45, 'rgba(255,220,170,.12)'); q.addColorStop(1, 'rgba(255,200,140,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); }), PY = new Yig(), lampM = new T.MeshBasicMaterial({ color: new T.Color(9, 8.2, 7), fog: false }), box = S({ color: 0x2b2f3a, metalness: 0.5 });
     const cone = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexShader: 'varying vec2 v;varying vec3 n,e;void main(){v=uv;vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);e=normalize(-m.xyz);gl_Position=projectionMatrix*m;}', fragmentShader: 'varying vec2 v;varying vec3 n,e;void main(){float f=pow(clamp(abs(dot(normalize(n),normalize(e))),0.,1.),1.6);gl_FragColor=vec4(vec3(1.,.86,.66)*f*pow(clamp(v.y,0.,1.),2.2)*.16,1.);}' });
     for (const [x, y] of [[-13, -17.6], [-13, 17.6], [15, -17.6], [15, 17.6]]) {
       PY.add(steel, new T.CylinderGeometry(0.09, 0.16, 10.5, 12), x, y, 5.25); const a = V(x, y, 10.6), t = V(x * 0.45, y * 0.12, 0), h = new T.Group(); h.position.copy(a); h.lookAt(t);
-      const bx = new T.Mesh(new T.BoxGeometry(2.5, 1.35, 0.16), box); h.add(bx); for (let i = 0; i < 6; i++) { const l = new T.Mesh(new T.CircleGeometry(0.29, 20), lampM); l.position.set(((i % 3) - 1) * 0.78, ((i / 3 | 0) - 0.5) * 0.64, 0.1); h.add(l); } scene.add(h);
-      const sp = new T.Sprite(new T.SpriteMaterial({ map: glow, color: new T.Color(1.5, 1.35, 1.15), blending: T.AdditiveBlending, depthWrite: false, fog: false })); sp.scale.setScalar(5.5); sp.position.copy(a).add(t.clone().sub(a).normalize().multiplyScalar(0.4)); scene.add(sp);
-      if (x < 0) continue; const len = 12, cg = new T.CylinderGeometry(1, 5.6, len, 28, 1, true); cg.translate(0, -len / 2, 0); const cn = new T.Mesh(cg, cone); cn.position.copy(a); cn.quaternion.setFromUnitVectors(new T.Vector3(0, -1, 0), t.clone().sub(a).normalize()); cn.renderOrder = 9; scene.add(cn);
+      const bx = new T.Mesh(new T.BoxGeometry(2.5, 1.35, 0.16), box); h.add(bx); for (let i = 0; i < 6; i++) { const l = new T.Mesh(new T.CircleGeometry(0.29, 20), lampM); l.position.set(((i % 3) - 1) * 0.78, ((i / 3 | 0) - 0.5) * 0.64, 0.1); h.add(l); } GP.add(h);
+      const sp = new T.Sprite(new T.SpriteMaterial({ map: glow, color: new T.Color(1.5, 1.35, 1.15), blending: T.AdditiveBlending, depthWrite: false, fog: false })); sp.scale.setScalar(5.5); sp.position.copy(a).add(t.clone().sub(a).normalize().multiplyScalar(0.4)); GP.add(sp);
+      if (x < 0) continue; const len = 12, cg = new T.CylinderGeometry(1, 5.6, len, 28, 1, true); cg.translate(0, -len / 2, 0); const cn = new T.Mesh(cg, cone); cn.position.copy(a); cn.quaternion.setFromUnitVectors(new T.Vector3(0, -1, 0), t.clone().sub(a).normalize()); cn.renderOrder = 9; GP.add(cn);
     }
-    PY.build(scene, false);
+    PY.build(GP, false);
     // chiroq iplari: to'r devor tepasida
     const bulbs = [], wire = []; const string = (x0, y0, x1, y1, z, sag) => { const len = Math.hypot(x1 - x0, y1 - y0), n = Math.round(len / 0.55); let pv = null; for (let i = 0; i <= n; i++) { const k = i / n, p = V(mix(x0, x1, k), mix(y0, y1, k), z - sag * 4 * k * (1 - k)); if (pv) wire.push(pv.x, pv.y, pv.z, p.x, p.y, p.z); pv = p; if (i && i < n) bulbs.push(p.clone().setY(p.y - 0.06)); } };
     for (let i = 0; i < 11; i++) for (const s of [-1, 1]) string(-L + i * 4, s * (W + 0.1), -L + i * 4 + 4, s * (W + 0.1), 3.95, 0.35); for (let k = 0; k < 7; k++) string(L + 0.1, -W + k * 4, L + 0.1, -W + k * 4 + 4, 3.95, 0.35); string(26, 12.6, L, W, 3.6, 0.4); string(26, 12.6, 26, 20.4, 3, 0.2);
-    const bi = new T.InstancedMesh(new T.SphereGeometry(0.048, 8, 6), new T.MeshBasicMaterial({ color: 0xffffff }), bulbs.length); bulbs.forEach((p, i) => { bi.setMatrixAt(i, M.makeTranslation(p.x, p.y, p.z)); bi.setColorAt(i, col.setRGB(5.2, 2.7, 0.95).multiplyScalar(0.75 + rnd() * 0.5)); }); bi.frustumCulled = false; scene.add(bi);
-    const wg = new T.BufferGeometry(); wg.setAttribute('position', new T.Float32BufferAttribute(wire, 3)); scene.add(new T.LineSegments(wg, new T.LineBasicMaterial({ color: 0x14131a })));
-    return { seats: seats.length, raqibBayroq };
+    const bi = new T.InstancedMesh(new T.SphereGeometry(0.048, 8, 6), new T.MeshBasicMaterial({ color: 0xffffff }), bulbs.length); bulbs.forEach((p, i) => { bi.setMatrixAt(i, M.makeTranslation(p.x, p.y, p.z)); bi.setColorAt(i, col.setRGB(5.2, 2.7, 0.95).multiplyScalar(0.75 + rnd() * 0.5)); }); bi.frustumCulled = false; G0.add(bi);
+    const wg = new T.BufferGeometry(); wg.setAttribute('position', new T.Float32BufferAttribute(wire, 3)); G0.add(new T.LineSegments(wg, new T.LineBasicMaterial({ color: 0x14131a })));
+    // Boshqa ikki ko'rinish birinchi kerak bo'lganda yasaladi
+    let G1 = null, G2 = null; const kor = (n) => { if (n === 1 && !G1) scene.add((G1 = shaharYasa(S, U, glow))); if (n === 2 && !G2) scene.add((G2 = stadionYasa(U, glow))); G0.visible = n === 0; GT.visible = n < 2; GP.visible = n < 2; if (G1) G1.visible = n === 1; if (G2) G2.visible = n === 2; };
+    return { seats: seats.length, bayroqlar, kor };
   }
 
   /* ---------- To'p ---------- */
@@ -9341,13 +9396,73 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     }
   }
 
+  /* ---------- Shahar ligasi: baland uylar ---------- */
+  function shaharYasa(S, U, glow) {
+    const G = new T.Group(), rnd = seeded(211), R = (a, b) => a + rnd() * (b - a), Y = new Yig();
+    // bitta devor rasmi: 8 deraza eni, 8 qavat. Yongan derazalar alohida rasmda (emissive)
+    const devor = (rang, seed) => { const q = seeded(seed), on = []; for (let i = 0; i < 64; i++) on.push(q() < 0.46 ? (q() < 0.75 ? '#ffc879' : '#dfe9ff') : ''); const chiz = (yoruq) => canvasTex(512, 512, (g) => { g.fillStyle = yoruq ? '#000' : rang; g.fillRect(0, 0, 512, 512); if (!yoruq) { g.fillStyle = 'rgba(0,0,0,.16)'; for (let y = 0; y < 8; y++) g.fillRect(0, y * 64 + 58, 512, 6); } for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const o = on[y * 8 + x], X = x * 64 + 14, Z = y * 64 + 12; if (yoruq) { if (!o) continue; g.fillStyle = o; g.globalAlpha = 0.55 + 0.45 * ((x * 7 + y * 3) % 5) / 5; g.fillRect(X, Z, 36, 36); g.globalAlpha = 1; } else { g.fillStyle = o ? '#6b5636' : '#1c2230'; g.fillRect(X, Z, 36, 36); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(X + 17, Z, 2, 36); if ((x + y) % 3 === 0) { g.fillStyle = 'rgba(255,255,255,.13)'; g.fillRect(X - 6, Z + 30, 48, 14); } } } }, { rep: true }); return S({ map: chiz(false), emissive: 0xffffff, emissiveMap: chiz(true), emissiveIntensity: 0.9 }); };
+    const M = [devor('#8b8f9a', 3), devor('#a3917d', 5), devor('#76808f', 9)], tom = S({ color: 0x343b49 }), qizil = new T.MeshBasicMaterial({ color: new T.Color(4, 0.5, 0.35) }), steel = S({ color: 0x5b6472 }), beton = S({ color: 0x7b828e }), kok = S({ color: 0x1c5a9c }), lampa = new T.MeshBasicMaterial({ color: new T.Color(4.6, 3.9, 2.9) });
+    const uy = (x, y, lx, ly, qavat) => { const h = qavat * 3; Y.box(M[(rnd() * 3) | 0], x, y, 0, lx, ly, h, 1 / 24); Y.box(tom, x, y, h, lx + 0.5, ly + 0.5, 0.7); Y.box(tom, x, y + ly * 0.2, h + 0.7, 3, 3, 2.4); if (qavat > 13) { Y.pipe(steel, [x, y, h], [x, y, h + 7], 0.09, 6); Y.add(qizil, new T.SphereGeometry(0.28, 8, 6), x, y, h + 7.1); } };
+    for (let y = -92; y < 92;) { const ly = R(16, 28); uy(R(64, 74), y + ly / 2, R(12, 15), ly, Math.round(R(7, 12))); y += ly + R(5, 12); }
+    for (let y = -130; y < 130;) { const ly = R(14, 22); uy(R(104, 122), y + ly / 2, 14, ly, Math.round(R(12, 21))); y += ly + R(6, 16); }
+    for (const s of [-1, 1]) for (let x = -18; x < 48;) { const lx = R(18, 26); uy(x + lx / 2, s * R(47, 54), lx, 13, Math.round(R(6, 11))); x += lx + R(5, 10); }
+    // teleminora: uzoqda
+    { const x = 150, y = 38; Y.add(beton, new T.CylinderGeometry(1.2, 4.4, 46, 16), x, y, 23); Y.add(kok, new T.CylinderGeometry(5.2, 3.2, 5, 20), x, y, 48); Y.add(lampa, new T.CylinderGeometry(5.25, 5.25, 0.5, 20), x, y, 49); Y.add(steel, new T.CylinderGeometry(0.3, 1, 28, 8), x, y, 64); for (const z of [58, 68, 78]) Y.add(qizil, new T.SphereGeometry(0.6, 8, 6), x, y, z); }
+    // sport maydonchasi devori va yo'lak chiroqlari
+    for (const [x, y, lx, ly] of [[33, 0, 0.3, 58], [6, 28, 54, 0.3], [6, -28, 54, 0.3]]) { Y.box(beton, x, y, 0, lx, ly, 1.1); Y.box(kok, x, y, 1.1, lx, ly, 1.2); Y.box(beton, x, y, 2.3, lx + 0.12, ly + 0.12, 0.12); }
+    const chiroq = (x, y) => { Y.pipe(steel, [x, y, 0], [x, y, 5.6], 0.07, 8); Y.box(steel, x, y, 5.6, 0.5, 1.3, 0.1); Y.box(lampa, x, y, 5.52, 0.34, 1.0, 0.08); const sp = new T.Sprite(new T.SpriteMaterial({ map: glow, color: new T.Color(0.9, 0.72, 0.48), blending: T.AdditiveBlending, depthWrite: false, fog: false })); sp.scale.setScalar(2.6); sp.position.copy(V(x, y, 5.4)); G.add(sp); };
+    for (let y = -24; y <= 24; y += 12) chiroq(36, y); for (const s of [-1, 1]) for (let x = -8; x <= 28; x += 12) chiroq(x, s * 30);
+    const asf = S({ map: canvasTex(512, 512, (g) => { const q = seeded(71); g.fillStyle = '#7b828f'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 5000; i++) { g.fillStyle = q() < 0.5 ? 'rgba(0,0,0,.16)' : 'rgba(220,226,238,.07)'; g.fillRect(q() * 512, q() * 512, 1 + q() * 3, 1 + q() * 3); } g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 3; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, 512); g.moveTo(0, i * 128); g.lineTo(512, i * 128); g.stroke(); } }, { rep: true }) }), gp = new T.PlaneGeometry(420, 420); gp.rotateX(-PI / 2); { const u = gp.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, u.getX(i) * 100, u.getY(i) * 100); } const gm = new T.Mesh(gp, asf); gm.position.set(0, -0.03, -40); G.add(gm);
+    Y.build(G, false); return G;
+  }
+
+  /* ---------- Respublika ligasi: stadion ---------- */
+  function stadionYasa(U, glow) {
+    const G = new T.Group(), AX = 33, AY = 20, RR = 9; // tribuna oldi: yumaloq burchakli to'rtburchak
+    const yol = []; { const N = 9; for (const [sx, sy, a0] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let i = 0; i <= N; i++) { const a = (a0 + i / N) * PI / 2; yol.push([sx * (AX - RR), sy * (AY - RR), Math.cos(a), Math.sin(a)]); } yol.push(yol[0]); }
+    // profil: [tashqariga masofa, balandlik] nuqtalari orasidagi lenta. uv: u yo'l bo'yicha metr, v kesim bo'yicha metr
+    // bir nechta kesim bitta to'rga yig'iladi (bitta chizish)
+    const lenta = (profs, mat, ku, kv, v0) => {
+      const pos = [], uv = [], idx = [];
+      profs.forEach((prof, pi) => { let s = pi * 3.7; const b0 = pos.length / 3, w = prof.length;
+        yol.forEach(([cx, cy, c, n], i) => { if (i) { const q = yol[i - 1], r = RR + (prof[0][0] + prof[w - 1][0]) / 2; s += Math.hypot(cx + c * r - q[0] - q[2] * r, cy + n * r - q[1] - q[3] * r); } let v = v0 ? v0(pi) : 0;
+          prof.forEach(([d, h], j) => { if (j) v += Math.hypot(d - prof[j - 1][0], h - prof[j - 1][1]) * kv; const p = V(cx + c * (RR + d), cy + n * (RR + d), h); pos.push(p.x, p.y, p.z); uv.push(s * ku, v); if (i && j) { const a = b0 + i * w + j; idx.push(a, a - 1, a - w, a - 1, a - w - 1, a - w); } }); }); });
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); const m = new T.Mesh(g, mat); m.frustumCulled = false; m.matrixAutoUpdate = false; G.add(m); return m;
+    };
+    // tomoshabinlar: har qator tik turgan bitta lenta. Rasm 25,6 metr, 4 xil qator, har biri 1 metr balandlikda; bo'sh joy shaffof
+    const odam = canvasTex(2048, 512, (g) => {
+      const q = seeded(17), KI = ['#c02a42', '#d8d3c8', '#2a62a8', '#454f64', '#d9a03a', '#7d8b9c', '#8c3a3e', '#22908b', '#b9b2a4', '#2c3140', '#e0702c', '#5a3f8c'], TE = ['#dba981', '#c48a62', '#e8bf9e', '#a06d4a'], SO = ['#17120f', '#17120f', '#2a1d15', '#5b4a3a', '#8d8d90'];
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 51; c++) {
+        const x = c * 40 + 24, y = r * 128, X = x + (q() - 0.5) * 6; if (c % 17 === 8 || q() < 0.08) continue; // yo'lak va bo'sh joylar
+        const u = 6 + q() * 12, k = KI[(q() * KI.length) | 0], t = TE[(q() * 4) | 0], z = q(); g.save(); g.beginPath(); g.rect(x - 20, y + 1, 40, 126); g.clip();
+        g.fillStyle = '#1e2433'; g.fillRect(X - 14, y + 96 + u * 0.4, 28, 40); // tizza
+        g.fillStyle = k; g.beginPath(); g.moveTo(X - 17, y + 108); g.quadraticCurveTo(X - 18, y + 52 + u, X - 7, y + 46 + u); g.lineTo(X + 7, y + 46 + u); g.quadraticCurveTo(X + 18, y + 52 + u, X + 17, y + 108); g.fill();
+        if (z < 0.3) { g.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 3; i++) g.fillRect(X - 15, y + 60 + u + i * 13, 30, 5); } g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(X - 17, y + 90 + u * 0.4, 34, 12);
+        g.fillStyle = t; g.fillRect(X - 4, y + 38 + u, 8, 10); g.beginPath(); g.ellipse(X, y + 28 + u, 9.5, 12.5, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(X - 9, y + 98 + u * 0.3, 5, 5, 0, 0, 7); g.ellipse(X + 9, y + 98 + u * 0.3, 5, 5, 0, 0, 7); g.fill();
+        g.fillStyle = SO[(q() * 5) | 0]; g.beginPath(); g.ellipse(X, y + 21 + u, 10.5, 8, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(20,12,10,.5)'; g.fillRect(X - 6, y + 28 + u, 4, 2.5); g.fillRect(X + 2, y + 28 + u, 4, 2.5); g.restore();
+      }
+    }, { rep: true });
+    const TM = new T.MeshBasicMaterial({ map: odam, side: 2, alphaTest: 0.4 }); TM.onBeforeCompile = (sh) => { sh.uniforms.uTm = U.t; sh.uniforms.uJ = U.joy; sh.fragmentShader = 'uniform float uTm,uJ;float h1(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5);}\n' + sh.fragmentShader.replace('#include <map_fragment>', `vec2 kt=vec2(vMapUv.x*51.2-.1,vMapUv.y*4.),id=floor(kt);float hh=h1(id),jm=uJ*abs(sin(uTm*(5.+3.*hh)+hh*20.))*.22*step(.3,hh),yq=fract(kt.y)-jm;vec4 tx=textureGrad(map,vec2(vMapUv.x,(id.y+max(yq,.004))*.25),dFdx(vMapUv),dFdy(vMapUv));
+      float fl=step(mix(.9994,.986,uJ),h1(id+floor(uTm*3.+hh*9.)))*step(length((fract(kt)-vec2(.5,.6))*vec2(1.,2.4)),.2);diffuseColor=vec4(mix(vec3(dot(tx.rgb,vec3(.3,.6,.1))),tx.rgb,.8)*(.23+.2*uJ)*(.5+.5*smoothstep(0.,.55,yq))+vec3(3.2,3.4,3.8)*fl,max(tx.a,fl));`); }; TM.customProgramCacheKey = () => 'stadion';
+    const oriq = new T.MeshLambertMaterial({ map: canvasTex(64, 128, (g) => { g.fillStyle = '#1c2740'; g.fillRect(0, 0, 64, 128); g.fillStyle = '#1b2f58'; g.fillRect(3, 14, 26, 70); g.fillRect(35, 14, 26, 70); g.fillStyle = '#0d1220'; g.fillRect(0, 0, 64, 8); }, { rep: true }), side: 2 });
+    const beton = new T.MeshLambertMaterial({ color: 0x2a3146, side: 2 }), qora = new T.MeshLambertMaterial({ color: 0x141926, side: 2 }), chiroq = new T.MeshBasicMaterial({ color: new T.Color(6.4, 6.5, 6.9), side: 2, fog: false });
+    const led = canvasTex(2048, 64, (g) => { g.fillStyle = '#070b18'; g.fillRect(0, 0, 2048, 64); g.font = '700 46px Bahnschrift, "Arial Narrow", sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; [['RESPUBLIKA LIGASI', '#ffd05a'], ['OWFOOTBALL', '#ff5a6e'], ['OLDINGA!', '#6fd3ff'], ['RESPUBLIKA KUBOGI', '#7fe6d0']].forEach(([t, c], i) => { g.fillStyle = c; g.fillText(t, 256 + i * 512, 34); }); }, { rep: true }), ledM = new T.MeshBasicMaterial({ map: led, side: 2 }); ledM.color.setScalar(1.7);
+    // qatorlar: chuqurligi 0,85 metr, balandligi 0,5 va 0,66 metr
+    const qator = (d0, h0, n, dh) => Array.from({ length: n }, (_, i) => [d0 + i * 0.85, h0 + i * dh]), A = qator(0.4, 1.5, 13, 0.5), B = qator(12.6, 9.8, 13, 0.7);
+    lenta([[[0, 0], [0, 1.5]], [[24, 19.4], [24, 23.5]], [[11.4, 8], [12.4, 8.6]]], beton, 0.25, 0.25); for (const [Q, dh] of [[A, 0.5], [B, 0.7]]) lenta([[Q[0], [Q[0][0] + Q.length * 0.85, Q[0][1] + Q.length * dh]]], oriq, 1, 1 / Math.hypot(0.85, dh));
+    lenta(A.concat(B).map(([d, h]) => [[d, h + 0.02], [d + 0.06, h + 1.02]]), TM, 1 / 25.6, 0.25, (i) => ((i * 7 + (i >> 2)) % 4) / 4 + 0.0001);
+    lenta([[[12.4, 8.5], [12.4, 9.8]]], ledM, 1 / 40, 1 / 1.3); lenta([[[24, 23.5], [25, 24.4], [6, 21.4], [6, 22]]], qora, 0.1, 0.1); lenta([[[6.6, 21.4], [7.7, 21.56]]], chiroq, 1, 1);
+    for (const [x, y] of [[-20, -26], [0, -26], [20, -26], [-20, 26], [0, 26], [20, 26], [39, -10], [39, 10]]) { const sp = new T.Sprite(new T.SpriteMaterial({ map: glow, color: new T.Color(1.15, 1.2, 1.35), blending: T.AdditiveBlending, depthWrite: false, fog: false })); sp.scale.set(9, 5, 1); sp.position.copy(V(x, y, 21)); G.add(sp); }
+    const gp = new T.PlaneGeometry(120, 120); gp.rotateX(-PI / 2); const gm = new T.Mesh(gp, new T.MeshLambertMaterial({ color: 0x232c47 })); gm.position.set(0, -0.03, 0); G.add(gm); return G;
+  }
+
   /* ---------- Hammasi ---------- */
 
   window.Sahna = function (canvas) {
     const r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.2; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(54, 1, 0.3, 700), noise = noiseTex(), post = new Post(r);
-    const U = { b: { value: new T.Vector3(1.1, 0.2, 0.7) }, kn: { value: 0.3 }, vh: { value: 800 }, t: { value: 0 }, focus: { value: new T.Vector2() }, joy: { value: 0 }, rim: { value: new T.Color(1.25, 0.56, 0.26) }, sun: { value: SUN }, key: { value: KEY } };
-    const sky = buildSky(scene, noise); scene.fog = new T.FogExp2(0x34304a, 0.0062); scene.environment = buildEnv(r, noise); scene.environmentIntensity = 0.55;
+    const U = { kor: { value: 0 }, b: { value: new T.Vector3(1.1, 0.2, 0.7) }, kn: { value: 0.3 }, vh: { value: 800 }, t: { value: 0 }, focus: { value: new T.Vector2() }, joy: { value: 0 }, rim: { value: new T.Color(1.25, 0.56, 0.26) }, sun: { value: SUN }, key: { value: KEY } };
+    const sky = buildSky(scene, noise, U.kor); scene.fog = new T.FogExp2(0x34304a, 0.0062); scene.environment = buildEnv(r, noise); scene.environmentIntensity = 0.55;
     const key = new T.DirectionalLight(0xfff3e4, 3.7); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); const SB = 19; Object.assign(key.shadow.camera, { left: -SB, right: SB, top: SB, bottom: -SB, near: 1, far: 70 }); key.shadow.bias = -0.0007; key.shadow.normalBias = 0.034; key.shadow.radius = 2.2;
     const sun = new T.DirectionalLight(0xff9a55, 1.35); sun.position.copy(SUN).multiplyScalar(50); scene.add(key, key.target, sun, new T.HemisphereLight(0x9db4e6, 0x3f4a30, 0.85));
     const field = pitch(scene, noise, U), ar = arena(scene, U), ct = city(scene, noise, U), odam = window.Tana.odamlar(scene, noise, U, camera), ball = ballMesh(scene);
@@ -9358,7 +9473,12 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     const BL = field.blades.geometry.instanceCount;
     // kompyuter ulgurmasa, avval o't tolalari va chet silliqligi, keyin aniqlik kamayadi
     function setLevel(n) { level = clamp(n, 0, 3); field.blades.geometry.instanceCount = [BL, BL * 0.45, 0, 0][level] | 0; field.blades.visible = level < 2; const q = level ? 2 : 4; if (post.main.samples !== q) { post.main.samples = q; post.main.dispose(); } pr = Math.min(base, [base, base, 0.85, 0.7][level]); size(); }
-    let base = 1;
+    let base = 1, korN = 0;
+    // Liga ko'rinishi: 0 mahalla maydoni (shom), 1 shahar (ko'k kech, baland uylar), 2 respublika (tungi stadion)
+    function kor(n) {
+      if (n === korN) return; korN = n; U.kor.value = n; ar.kor(n); ct.kor(n); scene.fog.color.set([0x34304a, 0x1d2540, 0x0d111d][n]); U.rim.value.setRGB(...[[1.25, 0.56, 0.26], [0.62, 0.74, 1.10], [0.95, 1.0, 1.12]][n]); sun.color.set([0xff9a55, 0x86a2e0, 0xdfe8ff][n]); sun.intensity = [1.35, 0.95, 1.15][n];
+      if (post.tayyor) { r.setRenderTarget(post.on ? post.main : null); r.compile(scene, camera); r.setRenderTarget(null); }
+    }
     return {
       r, scene, post, camera, U, odam, marks, fx, dust, soya, setLevel, get level() { return level; }, seats: ct.seats,
       resize(w, h, ratio) { VW = w; VH = h; base = ratio; pr = Math.min(base, [base, base, 0.85, 0.7][level]); size(); },
@@ -9372,7 +9492,8 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
       },
       get yuk() { return { past: K.past, eng: K.eng }; }, yangiMatch() { K.past = 0; K.eng = level; },
       cheer(v) { joyT = v; },
-      raqib(f) { odam.raqibForma(f); ct.raqibBayroq(f ? f.shirt : '#e9ebf0', f ? f.zar : '#b81d35'); }, // raqib klubining ranglari: forma va bayroqlar
+      kor, get korN() { return korN; },
+      raqib(f, b, ism) { odam.formalar(f || null, b || null, ism); ct.bayroqlar(f || { shirt: '#e9ebf0', zar: '#b81d35' }, b || null); }, // f: raqib klubi ranglari, b: sizniki (null: Anorzor), ism: orqadagi yozuv
       netHit(x, y, z, vx, vy) { const n = ar.nets[x > 0 ? 1 : 0]; if (n.t < 0.4) return; const v = Math.hypot(vx, vy); if (v < 1) return; n.t = 0; n.a = clamp(v * 0.03, 0.12, 0.55); n.hit.value.set(y, Math.max(0.2, z), -x, 0); n.dir.value.set((vy / v) * 0.6, 0.1, -vx / v).normalize(); },
       ballAt(x, y, z, R, k = 1) { const c = (a) => [-a.z, a.x, a.y], e = [new T.Vector3(1, 0, 0), new T.Vector3(0, 1, 0), new T.Vector3(0, 0, 1)].map((v) => { const g = c(v), o = [0, 1, 2].map((i) => R[i * 3] * g[0] + R[i * 3 + 1] * g[1] + R[i * 3 + 2] * g[2]); return new T.Vector3(o[1], o[2], -o[0]); }); ball.matrix.makeBasis(...e.map((v) => v.multiplyScalar(k))).setPosition(y, z + 0.11 * k, -x); ball.matrixWorldNeedsUpdate = true; },
       render(cam, dt, t) {
@@ -9405,6 +9526,7 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   let VW = 0, VH = 0, K = 1, m = null, mode = 'menyu', opts = {}, camMode = 0, sound = true;
   let acc = 0, last = 0, slowT = 0, ff = false, ffTime = 0, realTime = 0, t = 0;
   let trail = [], zoneV = { x: 0, y: 0 }, netV = [0, 0], bigT = 0, answers = {}, streak = 0, laneV = 1, frames = 0, drilled = false, rawDt = 0;
+  let kiyim = null; // karyeradagi o'z formangiz va ismingiz: { forma, ism }
   let kar = null; // karyera matchi: { soz, tugadi, kirdi } yoki { mashq, tugadi }. Sinov sahifasida doim null
   const hist = [];
   const cam = { x: -30, y: 0, h: 14, pitch: 0.6, F: 800 }, menuCam = { x: 0, y: 0, h: 2, pitch: 0, yaw: 0, F: 800, fx: 0, fy: 0 };
@@ -10017,8 +10139,8 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     for (const k in keys) keys[k] = false;
     mouse.l = false; edge.pass = edge.through = edge.tackle = edge.osh = edge.scan = false; bigT = 0; uslubT = 0; $('uslub').hidden = true;
     const q = kar && kar.soz, sn = kar && kar.sinov; if (kar) kar.kirdi = q && q.tushish ? -1 : 0;
-    m = S.createMatch(Object.assign({ tabiiy: true, kocha: true, mashq: drill, seed: (Math.random() * 1e9) | 0, role: opts.role, rel: +opts.rel, energy: +opts.energy, diff: +opts.diff, half: +opts.half }, q && !drill ? { seed: q.seed, rd: q.rd, rey: 1, oltin: q.oltin, vazifa: q.vazifa, user: !q.tushish, kon: q.tushish || !q.kon ? q.kon : q.kon.map((k, i) => (i === (q.role === 'hujumchi' ? 4 : 3) ? q.sizK : k)), usul: q.usul } : sn ? { rd: 1, kon: sn.kon, usul: sn.usul, sinov: window.Sinovlar, tur: sn.tur } : null));
-    jihozQoy(m.mg); if (kar) { sahna.raqib(q && q.forma || null); document.documentElement.style.setProperty('--raqib', q && q.forma ? q.forma.belgi : '#d3283f'); }
+    m = S.createMatch(Object.assign({ tabiiy: true, kocha: true, mashq: drill, seed: (Math.random() * 1e9) | 0, role: opts.role, rel: +opts.rel, energy: +opts.energy, diff: +opts.diff, half: +opts.half }, q && !drill ? { seed: q.seed, rd: q.rd, rey: 1, oltin: q.oltin, uslub: q.uslub ? [null, q.uslub] : undefined, vazifa: q.vazifa, user: !q.tushish, kon: q.tushish || !q.kon ? q.kon : q.kon.map((k, i) => (i === (q.role === 'hujumchi' ? 4 : 3) ? q.sizK : k)), usul: q.usul } : sn ? { rd: 1, kon: sn.kon, usul: sn.usul, sinov: window.Sinovlar, tur: sn.tur } : null));
+    jihozQoy(m.mg); if (kar) { const z = q || sn; if (z && z.kor !== undefined) sahna.kor(z.kor); sahna.raqib(q && q.forma || null, kiyim && kiyim.forma, kiyim && kiyim.ism); document.documentElement.style.setProperty('--raqib', q && q.forma ? q.forma.belgi : '#d3283f'); }
     if (q) { $('hisob').querySelector('.biz').textContent = q.nom[0]; $('hisob').querySelector('.ular').textContent = q.nom[1]; }
     zoneV = { x: m.zone.x, y: m.zone.y }; trail = []; acc = 0; slowT = 0; ffTime = 0; realTime = 0; frames = 0; sahna.yangiMatch(); laneV = 1; answers = {}; taskTxt = ''; taskT = 1; $('vazifa').hidden = true; if (!drill) streak++;
     $('mashq').hidden = !drill && !sn; $('hisob').hidden = drill || !!sn; $('holat').hidden = drill || !!sn || m.u < 0;
@@ -10046,7 +10168,7 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   }
   // Sinov natijasi: ball 0..1. O'rtada chiqib ketilsa, karyera uni avtomat o'tkazilgandek hisoblaydi
   function sinovTugat(tashladi) { const G = m.mg; if (!tashladi) whistle(2); karYop(tashladi ? null : { tur: G.tur, ball: G.ball, ochko: G.ochko }); }
-  function karYop(r) { const f = kar.tugadi; kar = null; mode = 'menyu'; attract(); jihozQoy(null); sahna.raqib(null); sahna.yangiMatch(); show('karyera'); f(r); }
+  function karYop(r) { const f = kar.tugadi; kar = null; mode = 'menyu'; attract(); jihozQoy(null); sahna.raqib(null, kiyim && kiyim.forma, kiyim && kiyim.ism); sahna.yangiMatch(); show('karyera'); f(r); }
 
   function pause() {
     mode = 'pauza'; $('davom').textContent = 'Davom etish'; $('tSarlavha').textContent = 'Tanaffusda'; $('tHisob').textContent = m.score.join(':');
@@ -10166,7 +10288,8 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   cam.x = -L - 9; cs = Math.cos(cam.pitch); sn = Math.sin(cam.pitch);
   requestAnimationFrame(frame);
   window.OWF = { get m() { return m; }, get mode() { return mode; }, get ff() { return ff; }, get slow() { return slowT; }, ground, aim: aimPt, proj, cam, tick, report, sahna,
-    karyera: { // karyera/ui.js shu to'rtta funksiya orqali ishlaydi
+    karyera: { // karyera/ui.js shu funksiyalar orqali ishlaydi
+      korinish(liga, forma, ism) { kiyim = { forma, ism }; document.documentElement.style.setProperty('--biz', forma ? forma.belgi : '#f4b400'); sahna.kor(liga); sahna.raqib(null, forma, ism); }, // qaysi ligada va qaysi klubdasiz: maydon ko'rinishi va formangiz
       menyu() { mode = 'menyu'; show('karyera'); },
       match(soz, ekran, tugadi) { opts = { role: soz.role, rel: soz.rel, energy: soz.energy, diff: soz.diff, half: soz.half, zona: '1', ekran }; kar = { soz, tugadi }; fullscreen(); start(); },
       sinov(soz, ekran, tugadi) { opts = { role: soz.role, rel: 50, energy: soz.energy, diff: soz.diff, half: 120, zona: '1', ekran }; kar = { sinov: soz, tugadi }; fullscreen(); begin(false); },
@@ -10326,28 +10449,81 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   if (typeof module === 'object' && module.exports) module.exports = factory(); else root.Malumot = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  // kuch: jamoaning umumiy darajasi. uslub: qaysi ko'nikmasi kuchli va zaif. forma: maydondagi ranglari (belgi: yozuvlar yonidagi chiziq). Birinchisi sizning klubingiz
+  // kuch: jamoaning umumiy darajasi. uslub: qaysi ko'nikmasi kuchli va zaif. forma: maydondagi ranglari (belgi: yozuvlar yonidagi chiziq). Birinchisi siz boshlaydigan klub.
+  // taktika: raqib bo'lganda maydonda o'zini qanday tutadi (sim.js, TAKTIKA). Tartib raqami saqlashda ishlatiladi: 0-7 Mahalla, 8-15 Shahar, 16-23 Respublika ligasidan boshlaydi
   const KLUBLAR = [
-    { nom: 'Anorzor', qisqa: 'ANR', kuch: 46 },
-    { nom: 'Bozorboshi', qisqa: 'BZR', kuch: 52, uslub: { zarba: 4, chidam: -4 },
+    { nom: 'Anorzor', qisqa: 'ANR', kuch: 46, taktika: 'bosim' },
+    { nom: 'Bozorboshi', qisqa: 'BZR', kuch: 52, uslub: { zarba: 4, chidam: -4 }, taktika: 'kocha',
       forma: { shirt: '#e6e9ef', naqsh: '#c3cad8', zar: '#b81d35', shorts: '#b81d35', yol: '#eef0f4', sock: '#e6e9ef', ink: '#a81a30', koyu: '#f4f6fa', inkS: '#f4f6fa', koyuS: '#a81a30', belgi: '#d3283f' } },
-    { nom: "Temiryo'l", qisqa: 'TMR', kuch: 50, uslub: { chidam: 5, pas: -5 },
+    { nom: "Temiryo'l", qisqa: 'TMR', kuch: 50, uslub: { chidam: 5, pas: -5 }, taktika: 'bosim',
       forma: { shirt: '#d9661c', naqsh: '#b84f10', zar: '#1d1f26', shorts: '#1d1f26', yol: '#e8772b', sock: '#1d1f26', ink: '#16181e', koyu: '#f3e9dc', inkS: '#f08a3c', koyuS: '#16181e', belgi: '#e8772b' } },
-    { nom: 'Tegirmon', qisqa: 'TGR', kuch: 48, uslub: { pas: 5, tezlik: -5 },
+    { nom: 'Tegirmon', qisqa: 'TGR', kuch: 48, uslub: { pas: 5, tezlik: -5 }, taktika: 'chuqur',
       forma: { shirt: '#e9ece4', naqsh: '#c2d3bf', zar: '#1f7a45', shorts: '#1f7a45', yol: '#e9ece4', sock: '#1f7a45', ink: '#1a6a3b', koyu: '#f4f6ee', inkS: '#f4f6ee', koyuS: '#1a6a3b', belgi: '#3fa869' } },
-    { nom: "Ko'prikboshi", qisqa: 'KPR', kuch: 47, uslub: { himoya: 5, zarba: -5 },
+    { nom: "Ko'prikboshi", qisqa: 'KPR', kuch: 47, uslub: { himoya: 5, zarba: -5 }, taktika: 'chuqur',
       forma: { shirt: '#84bfe2', naqsh: '#a9d5ee', zar: '#f3f6f8', shorts: '#f3f6f8', yol: '#4f94bd', sock: '#84bfe2', ink: '#17324a', koyu: '#f3f6f8', inkS: '#17324a', koyuS: '#f3f6f8', belgi: '#84bfe2' } },
-    { nom: "G'ishtzavod", qisqa: 'GSH', kuch: 45, uslub: { himoya: 4, dribling: -4 },
+    { nom: "G'ishtzavod", qisqa: 'GSH', kuch: 45, uslub: { himoya: 4, dribling: -4 }, taktika: 'qarshi',
       forma: { shirt: '#a8301d', naqsh: '#8c2415', zar: '#eadfcb', shorts: '#eadfcb', yol: '#a8301d', sock: '#a8301d', ink: '#f4eada', koyu: '#7c1d10', inkS: '#8c2415', koyuS: '#f4eada', belgi: '#c5442e' } },
-    { nom: 'Choyxona', qisqa: 'CHX', kuch: 44, uslub: { pas: 4, chidam: -4 },
+    { nom: 'Choyxona', qisqa: 'CHX', kuch: 44, uslub: { pas: 4, chidam: -4 }, taktika: 'qarshi',
       forma: { shirt: '#efc21f', naqsh: '#d9a90f', zar: '#1c5a3a', shorts: '#1c5a3a', yol: '#efc21f', sock: '#efc21f', ink: '#174b30', koyu: '#fbe58a', inkS: '#f2cf4a', koyuS: '#174b30', belgi: '#efc21f' } },
-    { nom: "Yangi ko'cha", qisqa: 'YNG', kuch: 42, uslub: { dribling: 5, himoya: -5 },
+    { nom: "Yangi ko'cha", qisqa: 'YNG', kuch: 42, uslub: { dribling: 5, himoya: -5 }, taktika: 'kocha',
       forma: { shirt: '#e48aae', naqsh: '#d06e97', zar: '#23232b', shorts: '#23232b', yol: '#f3c3d6', sock: '#e48aae', ink: '#1d1d24', koyu: '#fbe6ee', inkS: '#f3c3d6', koyuS: '#1d1d24', belgi: '#e48aae' } },
+    /* Shahar ligasi */
+    { nom: 'Tramvay', qisqa: 'TRM', kuch: 63, uslub: { tezlik: 5, dribling: -5 }, taktika: 'bosim',
+      forma: { shirt: '#b3202c', naqsh: '#8d1520', zar: '#f2c230', shorts: '#1c1d24', yol: '#b3202c', sock: '#b3202c', ink: '#fbe9b0', koyu: '#7c1019', inkS: '#f2c230', koyuS: '#1c1d24', belgi: '#d63a45' } },
+    { nom: 'Chinor', qisqa: 'CHN', kuch: 61, uslub: { himoya: 5, tezlik: -5 }, taktika: 'chuqur',
+      forma: { shirt: '#1f6b46', naqsh: '#17563a', zar: '#e8dfc4', shorts: '#e8dfc4', yol: '#1f6b46', sock: '#1f6b46', ink: '#f3ecd6', koyu: '#124430', inkS: '#17563a', koyuS: '#f3ecd6', belgi: '#3f9a6c' } },
+    { nom: 'Ipakchi', qisqa: 'IPK', kuch: 60, uslub: { pas: 5, himoya: -5 }, taktika: 'qarshi',
+      forma: { shirt: '#6d3fa0', naqsh: '#8658bb', zar: '#f0d9ff', shorts: '#f0e9f7', yol: '#6d3fa0', sock: '#6d3fa0', ink: '#f7ecff', koyu: '#4a2673', inkS: '#5a3189', koyuS: '#f7ecff', belgi: '#9a6bd0' } },
+    { nom: 'Universitet', qisqa: 'UNV', kuch: 59, uslub: { pas: 4, chidam: -4 }, taktika: 'bosim',
+      forma: { shirt: '#f1f2f5', naqsh: '#d3dae6', zar: '#2a4f9c', shorts: '#2a4f9c', yol: '#f1f2f5', sock: '#f1f2f5', ink: '#24468c', koyu: '#ffffff', inkS: '#f1f2f5', koyuS: '#2a4f9c', belgi: '#5b82cf' } },
+    { nom: 'Eski shahar', qisqa: 'ESK', kuch: 57, uslub: { dribling: 5, chidam: -5 }, taktika: 'kocha',
+      forma: { shirt: '#17908c', naqsh: '#0f7571', zar: '#f4e3b8', shorts: '#123f45', yol: '#17908c', sock: '#17908c', ink: '#fbf1d6', koyu: '#0b5552', inkS: '#f4e3b8', koyuS: '#123f45', belgi: '#35b5b0' } },
+    { nom: "Soybo'yi", qisqa: 'SOY', kuch: 56, uslub: { zarba: 5, pas: -5 }, taktika: 'qarshi',
+      forma: { shirt: '#4a8fd0', naqsh: '#377ab8', zar: '#ffffff', shorts: '#ffffff', yol: '#4a8fd0', sock: '#4a8fd0', ink: '#ffffff', koyu: '#255a8e', inkS: '#2f6ba6', koyuS: '#ffffff', belgi: '#6aa9e4' } },
+    { nom: 'Shamol', qisqa: 'SHM', kuch: 55, uslub: { dribling: 4, zarba: -4 }, taktika: 'kocha',
+      forma: { shirt: '#f0f1ee', naqsh: '#d5d8d2', zar: '#e0762a', shorts: '#22252c', yol: '#f0f1ee', sock: '#e0762a', ink: '#c95f16', koyu: '#ffffff', inkS: '#f0a366', koyuS: '#22252c', belgi: '#e98a45' } },
+    { nom: 'Yulduztepa', qisqa: 'YLD', kuch: 53, uslub: { chidam: 5, dribling: -5 }, taktika: 'chuqur',
+      forma: { shirt: '#2b2d36', naqsh: '#3b3e4a', zar: '#f0b429', shorts: '#2b2d36', yol: '#2b2d36', sock: '#2b2d36', ink: '#f6c653', koyu: '#17181e', inkS: '#f0b429', koyuS: '#2b2d36', belgi: '#f0b429' } },
+    /* Respublika ligasi */
+    { nom: 'Sherdil', qisqa: 'SHD', kuch: 76, uslub: { zarba: 5, himoya: -5 }, taktika: 'bosim',
+      forma: { shirt: '#d99a1c', naqsh: '#bf8210', zar: '#1b1a20', shorts: '#1b1a20', yol: '#d99a1c', sock: '#d99a1c', ink: '#17161b', koyu: '#f3cf7c', inkS: '#1b1a20', koyuS: '#1b1a20', belgi: '#e9b44a' } },
+    { nom: 'Qalqon', qisqa: 'QLQ', kuch: 74, uslub: { himoya: 5, dribling: -5 }, taktika: 'chuqur',
+      forma: { shirt: '#8f1d2c', naqsh: '#721421', zar: '#dfe3ea', shorts: '#dfe3ea', yol: '#8f1d2c', sock: '#8f1d2c', ink: '#f1f3f7', koyu: '#5c0d18', inkS: '#7c1724', koyuS: '#f1f3f7', belgi: '#b93a4b' } },
+    { nom: 'Oltin vodiy', qisqa: 'OLV', kuch: 72, uslub: { pas: 5, chidam: -5 }, taktika: 'qarshi',
+      forma: { shirt: '#f3f0e4', naqsh: '#e2dabd', zar: '#b98a1d', shorts: '#f3f0e4', yol: '#f3f0e4', sock: '#b98a1d', ink: '#8f6810', koyu: '#ffffff', inkS: '#8f6810', koyuS: '#ffffff', belgi: '#d6a93f' } },
+    { nom: 'Chaqmoq', qisqa: 'CHQ', kuch: 71, uslub: { tezlik: 5, pas: -5 }, taktika: 'qarshi',
+      forma: { shirt: '#1a1c23', naqsh: '#2a2d38', zar: '#35c4e8', shorts: '#1a1c23', yol: '#1a1c23', sock: '#35c4e8', ink: '#5ad4f2', koyu: '#0e0f14', inkS: '#35c4e8', koyuS: '#1a1c23', belgi: '#35c4e8' } },
+    { nom: 'Sarbon', qisqa: 'SRB', kuch: 69, uslub: { chidam: 5, tezlik: -5 }, taktika: 'bosim',
+      forma: { shirt: '#b5673a', naqsh: '#99522a', zar: '#f5e8d2', shorts: '#4a2a1b', yol: '#b5673a', sock: '#b5673a', ink: '#fff3dd', koyu: '#7a3d1c', inkS: '#f5e8d2', koyuS: '#4a2a1b', belgi: '#cf8456' } },
+    { nom: "Dasht yo'li", qisqa: 'DSH', kuch: 68, uslub: { dribling: 5, himoya: -5 }, taktika: 'kocha',
+      forma: { shirt: '#cdb98e', naqsh: '#b8a274', zar: '#3c4a2b', shorts: '#3c4a2b', yol: '#cdb98e', sock: '#cdb98e', ink: '#333f24', koyu: '#efe3c4', inkS: '#3c4a2b', koyuS: '#3c4a2b', belgi: '#d9c79d' } },
+    { nom: 'Kumushkent', qisqa: 'KMS', kuch: 66, uslub: { pas: 4, zarba: -4 }, taktika: 'chuqur',
+      forma: { shirt: '#aeb7c4', naqsh: '#98a2b1', zar: '#1d3a5f', shorts: '#1d3a5f', yol: '#aeb7c4', sock: '#aeb7c4', ink: '#17304f', koyu: '#dfe5ec', inkS: '#1d3a5f', koyuS: '#1d3a5f', belgi: '#b9c3d1' } },
+    { nom: 'Anhor', qisqa: 'ANH', kuch: 64, uslub: { dribling: 4, chidam: -4 }, taktika: 'kocha',
+      forma: { shirt: '#1c5fb0', naqsh: '#164d92', zar: '#f3f5f8', shorts: '#f3f5f8', yol: '#1c5fb0', sock: '#1c5fb0', ink: '#ffffff', koyu: '#0f3a70', inkS: '#17508f', koyuS: '#ffffff', belgi: '#4a86d0' } },
   ];
+  // orta: ligadagi o'rtacha kuch, pul: maosh va mukofotlar necha barobar, narx: do'kon necha barobar qimmat, yuq: skautni tinglaydigan klublar, ish: qo'shimcha ish va haqi
+  const LIGA = [
+    { nom: 'Mahalla ligasi', qisqa: 'Mahalla', kubok: 'Mahalla kubogi', orta: 47, pul: 1, narx: 1, yuq: 'shahar klublari', ish: ['Novvoyxonada ish', 'Ish: novvoyxona', 120] },
+    { nom: 'Shahar ligasi', qisqa: 'Shahar', kubok: 'Shahar kubogi', orta: 58, pul: 2.5, narx: 2.4, yuq: 'respublika klublari', ish: ["Bolalarga mashq o'tish", "Ish: bolalar to'garagi", 260] },
+    { nom: 'Respublika ligasi', qisqa: 'Respublika', kubok: 'Respublika kubogi', orta: 70, pul: 7, narx: 6.5, yuq: 'eng kuchli klublar', ish: ['Reklama suratga olish', 'Ish: reklama', 700] },
+  ];
+  // raqib uslubi: nomi va unga qarshi nima qilish kerakligi
+  const TAKTIKA = {
+    bosim: ['Bosim', "Ikki kishi bo'lib siqadi. To'pni ushlab turmang: tez pas bering, orqasi ochiq qoladi."],
+    chuqur: ['Chuqur himoya', "Darvozasi oldida to'planadi. Uzoqdan uring yoki fint bilan bittasini chiqarib yuboring."],
+    qarshi: ['Qarshi hujum', "To'pni olgach darrov oldinga ketadi. Yo'qotsangiz, tez orqaga qayting."],
+    kocha: ["Ko'cha uslubi", "Fint qiladi va tez-tez tashlanadi. Shoshmay kuting, tashlanganida o'tib keting."],
+  };
   // jamoadoshlar: rol va ism. Raqobatchi sizning o'rningizda o'ynaydi
   const JAMOA = [{ rol: 'dv', ism: 'Rustam' }, { rol: 'orqa', ism: 'Bekzod' }, { rol: 'chap', ism: 'Doniyor' }, { rol: 'ong', ism: 'Sardor' }, { rol: 'old', ism: 'Jahongir' }, { rol: 'dv', ism: 'Aziz' }, { rol: 'zaxira', ism: 'Umid' }];
-  const RAQOBATCHI = { qanot: 'Sardor', hujumchi: 'Jahongir' };
-  const MURABBIY = 'Karim aka';
+  // Boshqa klublardagi odamlar: ism klub raqamidan kelib chiqadi, har safar bir xil. Qo'shimchalar to'g'ri tushishi uchun k, q, g bilan tugaydigan ism yo'q
+  const ISM = ['Akmal', 'Alisher', 'Anvar', 'Asror', 'Azamat', 'Behruz', 'Davron', 'Dilshod', 'Diyor', 'Eldor', 'Farhod', 'Feruz', 'Ilhom', 'Islom', 'Jamshid', 'Jasur', 'Javohir', 'Kamron', 'Komil', 'Laziz', 'Mansur', 'Murod', 'Nodir', 'Odil', 'Ravshan', 'Sanjar', 'Sarvar', 'Sherzod', 'Shohruh', 'Sunnat', 'Temur', 'Xurshid', 'Zafar', 'Ziyod'];
+  const MURABBIYLAR = ['Karim', 'Sobir', 'Nurmat', 'Hakim', 'Rahim', 'Vali', 'Tohir', 'Qodir', 'Yusuf', 'Bahodir', 'Shuhrat', 'Ilyos', 'Mahmud', 'Olim', 'Parviz', 'Sattor', 'Botir', 'Hamid', 'Ismoil', 'Latif', 'Nosir', 'Rasul', 'Sharif', 'Tolib'];
+  function odamlar(id) {
+    if (!id) return { mur: 'Karim aka', ...Object.fromEntries(JAMOA.slice(0, 5).map((q) => [q.rol, q.ism])) };
+    const a = ISM.slice(); let r = id * 7919 + 17; const o = { mur: MURABBIYLAR[id] + ' aka' }; for (const rol of ['dv', 'orqa', 'chap', 'ong', 'old']) { r = (r * 16807) % 2147483647; o[rol] = a.splice(r % a.length, 1)[0]; } return o;
+  }
   const KUN = ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba'];
   const KUBOK = ['Chorak final', 'Yarim final', 'Final'];
   const VAZIFA = {
@@ -10360,7 +10536,7 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     jamoa: { nom: 'Jamoadoshlar bilan vaqt', E: -6, izoh: "Sheriklar sizga ko'proq pas beradi" },
     organ: { nom: "Raqibni o'rganish", E: -6, izoh: "Raqib darajasini bilasiz, topshiriqni o'zingiz tanlaysiz" },
     kocha: { nom: "Ko'cha o'yini", E: -18, izoh: "Usul ochkosi, ozroq dribling, maydon tarafdorlari" },
-    ish: { nom: 'Novvoyxonada ish', E: -10, izoh: "120 ming so'm" },
+    ish: { nom: 'Ish', E: -10, izoh: '' }, // nomi va haqi ligaga bog'liq: LIGA.ish
     dam: { nom: 'Dam olish', E: 0, izoh: "Kuch tezroq tiklanadi" },
   };
   const KONIK = { zarba: 'Zarba', pas: 'Pas', dribling: 'Dribling', tezlik: 'Tezlik', chidam: 'Chidamlilik', himoya: 'Himoya' };
@@ -10371,8 +10547,8 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   };
   // usullar: matchda har muvaffaqiyatli bajarilgani shuncha ochko beradi. 1-darajadan boshlanadi, DARAJA_OCHKO ga yetganda ko'tariladi
   const USUL = { fint: { nom: 'Fint', ochko: 10 }, aldash: { nom: 'Taglik bilan aldash', ochko: 15 }, vaqt: { nom: 'Hamladan qochish', ochko: 15 }, panna: { nom: 'Oyoq orasidan', ochko: 30 }, osh: { nom: 'Ustidan oshirish', ochko: 25 } }, DARAJA_OCHKO = [0, 150, 450];
-  // Pul: ming so'm. Boshlang'ich shartnoma va do'kon
-  const PUL = { haq: 150, galaba: 200, gol: 50, kubok: 1500, final: 500, ish: 120 };
+  // Pul: ming so'm, Mahalla ligasida. Yuqori ligada LIGA.pul va LIGA.narx ga ko'paytiriladi. chiqish: yuqori ligaga chiqish yoki chempionlik mukofoti
+  const PUL = { haq: 150, galaba: 200, gol: 50, kubok: 1500, final: 500, chiqish: 1000 };
   const DOKON = {
     zarba: { nom: 'Zarba butsisi', narx: 900, izoh: 'Matchda zarba +4. Mavsum oxirigacha yetadi' },
     tezlik: { nom: 'Yengil butsi', narx: 900, izoh: 'Matchda tezlik +4. Mavsum oxirigacha yetadi' },
@@ -10380,20 +10556,21 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     murab: { nom: 'Shaxsiy murabbiy, 4 hafta', narx: 1200, izoh: "O'zingiz o'ynamagan mashg'ulot 80% emas, 95% foyda beradi" },
     maydon: { nom: 'Maydon himoyasiga yordam', narx: 500, izoh: "Varaqa va e'lonlar" },
   };
-  return { PUL, DOKON, KONIK, MASHQ, USUL, DARAJA_OCHKO, KLUBLAR, JAMOA, RAQOBATCHI, MURABBIY, KUN, KUBOK, VAZIFA, ISH };
+  return { PUL, DOKON, KONIK, MASHQ, USUL, DARAJA_OCHKO, KLUBLAR, LIGA, TAKTIKA, odamlar, KUN, KUBOK, VAZIFA, ISH };
 });
 </script>
 <script>
 /* Karyera voqealari. Matn va oqibatlar shu yerda, qachon chiqishini core.js hal qiladi. Hamma odam o'ylab topilgan.
    h: [birinchi, oxirgi hafta]; zanjir: maydon hikoyasi, tartib bilan va albatta chiqadi; w: tanlanish og'irligi; shart(K): qo'shimcha shart
    j: javoblar. t: tugma yozuvi, n: nima bo'ldi, f: oqibat, tas: tasodifiy oqibatlardan biri (p ehtimol), keyin: necha haftadan keyin nima bo'ladi (sina(K, v): 0 yoki 1, var: ikki xil oqibat)
-   f kalitlari: pul (ming so'm), E, ishonch, jamoa, ota, raqib, skaut, maydon, k: { ko'nikma }, usul: { ochko }, zaxira (shu hafta zaxirada), asos (shu hafta asosiy tarkibda), bayroq */
+   f kalitlari: pul (ming so'm), E, ishonch, jamoa, ota, raqib, skaut, maydon, k: { ko'nikma }, usul: { ochko }, zaxira (shu hafta zaxirada), asos (shu hafta asosiy tarkibda), bayroq
+   pul Mahalla ligasi narxida yoziladi: yuqori ligada oqibat ham, matndagi «200 ming» ham o'zi ko'payadi. n2: maydon taqdiri hal bo'lgandan keyingi matn. Ismlar va {klub}, {yuq}, {eski} core.js dagi yoz2 da almashadi */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(); else root.Voqealar = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const KIM = { ota: 'Otangiz', ona: 'Onangiz', murabbiy: 'Karim aka, murabbiy', raqib: '{raq}, raqobatchingiz', skaut: 'Olimov, skaut', bekzod: 'Bekzod, jamoadosh', doniyor: 'Doniyor, jamoadosh', rustam: 'Rustam, darvozabon', novvoy: 'Salim aka, novvoy', quruvchi: 'Quruvchilar vakili', muxbir: 'Mahalliy muxbir', mahalla: 'Mahalla bolalari', begona: 'Notanish odam' };
-  const S = (K) => K.siz.mavsum, oxir = (K, n) => K.natijalar.slice(-n), ulush = (K) => (S(K).o ? S(K).asosiy / S(K).o : 0), bor = (K, b) => !!K.bayroq[b];
+  const KIM = { ota: 'Otangiz', ona: 'Onangiz', murabbiy: 'Karim aka, murabbiy', raqib: '{raq}, raqobatchingiz', skaut: 'Olimov, skaut', bekzod: 'Bekzod, jamoadosh', doniyor: 'Doniyor, jamoadosh', rustam: 'Rustam, darvozabon', novvoy: 'Salim aka, novvoy', quruvchi: 'Quruvchilar vakili', muxbir: 'Mahalliy muxbir', mahalla: 'Mahalla bolalari', begona: 'Notanish odam', eski: '{eskiraq}, {eski} futbolchisi', vakil: 'Alimov, futbol vakili', homiy: "Kiyim do'koni vakili", terma: 'Yoshlar terma jamoasi' };
+  const S = (K) => K.siz.mavsum, oxir = (K, n) => K.natijalar.slice(-n), ulush = (K) => (S(K).o ? S(K).asosiy / S(K).o : 0), bor = (K, b) => !!K.bayroq[b], yangi = (K) => K.mavsum > 1 && K.klubdan === K.mavsum;
   const V = [
     /* ---------- Maydon hikoyasi ---------- */
     { id: 'maydon1', zanjir: 1, kim: 'ota', sar: 'Maydonga xat keldi', matn: "Tumandan xat keldi: maydonimiz o'rniga ko'p qavatli uy qurmoqchi. Mavsum oxirida mahalla ovoz beradi. Yarmidan ko'pi qarshi chiqsa, maydon qoladi. Hozir odamlarning ko'pi «baribir buzishadi» deb o'tiribdi.", j: [
@@ -10481,10 +10658,10 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
       { t: 'Gol urish mening ishim', n: "Doniyor kuldi, lekin hazilga olmadi. Karim aka eshitib, indamadi.", f: { jamoa: -7, ishonch: 2, k: { zarba: 0.3 } } }] },
 
     /* ---------- Skaut ---------- */
-    { id: 'skaut1', h: [9, 13], w: 6, shart: (K, y) => y.match, kim: 'murabbiy', sar: 'Tribunada notanish odam', matn: "«Yakshanba kuni skaut Olimov keladi. Shahar klublari uni tinglaydi. Qanday o'ynashni o'zing hal qil».", j: [
+    { id: 'skaut1', h: [9, 13], w: 6, shart: (K, y) => y.match, kim: 'murabbiy', sar: 'Tribunada notanish odam', matn: "«Yakshanba kuni skaut Olimov keladi, uni {yuq} tinglaydi. Qanday o'ynashni o'zing hal qil».", j: [
       { t: "O'zimni ko'rsataman", n: "Hafta bo'yi faqat shu haqda o'yladingiz.", f: { skaut: 5, bayroq: 'skaut' }, keyin: { n: 1, sina: (K) => { const q = oxir(K, 1)[0]; return q && (q.gol > 0 || q.rey >= 7.8) ? 1 : 0; }, var: [{ n: "Olimov tanaffusda ketib qolibdi. Karim aka: «Yana keladi, xavotir olma».", f: { skaut: -4, jamoa: -2 } }, { n: "Olimov daftariga ismingizni yozib, tagiga chizibdi.", f: { skaut: 18 } }] } },
       { t: "Jamoa uchun o'ynayman", n: "Karim aka jilmaydi: «Yaxshi skaut aynan shunga qaraydi».", f: { ishonch: 4, bayroq: 'skaut' }, keyin: { n: 1, sina: (K) => { const q = oxir(K, 1)[0]; return q && q.hisob[0] > q.hisob[1] ? 1 : 0; }, var: [{ n: "Olimov: «Jamoa yutqazsa, yaxshi harakatlar ham ko'rinmay ketadi». Lekin sizni eslab qolibdi.", f: { skaut: 5 } }, { n: "Olimov: «Jamoani yaxshi qiladigan bola ekan». Bu katta maqtov.", f: { skaut: 13, jamoa: 3 } }] } }] },
-    { id: 'skaut2', h: [11, 17], w: 5, shart: (K, y) => bor(K, 'skaut') && y.match, kim: 'skaut', sar: 'Shahardagi sinov', matn: "«Shanba kuni shaharda sinov mashg'uloti bor, bir o'rin ushlab turibman. Bilaman, yakshanba matching bor. Tanlov seniki».", j: [
+    { id: 'skaut2', h: [11, 17], w: 5, shart: (K, y) => !K.liga && bor(K, 'skaut') && y.match, kim: 'skaut', sar: 'Shahardagi sinov', matn: "«Shanba kuni shaharda sinov mashg'uloti bor, bir o'rin ushlab turibman. Bilaman, yakshanba matching bor. Tanlov seniki».", j: [
       { t: 'Sinovga boraman', n: "Ikki soat yo'l, bir yarim soat mashg'ulot. U yerdagi tezlik boshqacha ekan, lekin yo'qolib qolmadingiz.", f: { E: -20, skaut: 16, ishonch: -4 } },
       { t: 'Match muhimroq', n: "«Hurmat qilaman», dedi Olimov. Karim aka buni kimdandir eshitibdi.", f: { ishonch: 7, skaut: 3 } }] },
     { id: 'skaut3', h: [12, 18], w: 4, shart: (K) => bor(K, 'skaut'), kim: 'skaut', sar: 'U haqda nima deysan?', matn: "«{raq} haqida nima deysan? Ikkovingni ham kuzatyapman, lekin o'rin bitta bo'lishi mumkin».", j: [
@@ -10493,14 +10670,14 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
       { t: "O'zingiz ko'ring, deyman", n: "«To'g'ri javob», dedi u, lekin ko'proq kutgandi.", f: {} }] },
 
     /* ---------- Uy va mahalla ---------- */
-    { id: 'uy1', h: [4, 12], w: 1.5, kim: 'ona', sar: 'Ertaga imtihon', matn: "«Ertaga matematikadan imtihon. Yana futbol deb o'tirib qolma. Yiqilsang, otang bilan o'zing gaplashasan».", j: [
+    { id: 'uy1', h: [4, 12], w: 1.5, shart: (K) => K.siz.yosh <= 17, kim: 'ona', sar: 'Ertaga imtihon', matn: "«Ertaga matematikadan imtihon. Yana futbol deb o'tirib qolma. Yiqilsang, otang bilan o'zing gaplashasan».", j: [
       { t: "Yarim tungacha o'qiyman", n: "To'rt oldingiz. Ertasi kuni mashg'ulotda ko'zingiz yumilib ketdi.", f: { E: -12, ota: 7 } },
       { t: 'Uxlab, match uchun kuch yig\'aman', tas: [{ p: 0.45, n: "Omad: savollar tanish chiqdi, uch oldingiz.", f: { E: 5 } }, { p: 0.55, n: "Qayta topshirishga qoldingiz. Otangiz butsingizni ikki kunga olib qo'ydi.", f: { E: 5, ota: -10, ishonch: -2 } }] }] },
     { id: 'uy2', h: [5, 15], shart: (K) => K.siz.pul >= 300, kim: 'ona', sar: 'Muzlatkich buzildi', matn: "«Muzlatkich ishlamay qoldi, usta 400 ming so'radi. Otang maoshi hali kelmadi. Sendan so'rashga uyalaman-u...»", j: [
       { t: 'Hammasini beraman', n: "Onangiz pulni emas, sizni quchoqladi.", f: { pul: -400, ota: 12 } },
       { t: 'Yarmini beraman', n: "Qolganini qo'shnidan olib turishdi.", f: { pul: -200, ota: 5 } },
       { t: "O'zim yordamlashaman", n: "Usta bilan birga eski qismlarni tashidingiz, ish arzonga tushdi. Kechgacha belingiz og'ridi.", f: { E: -15, ota: 7 } }] },
-    { id: 'novvoy', h: [3, 14], w: 1.5, kim: 'novvoy', sar: 'Kichik homiy', matn: "«Yaxshi o'ynayapsan. Mashg'ulotga novvoyxonam nomi yozilgan ko'ylakda chiqsang, 300 ming beraman. Yoki boshqa taklifing bormi?»", j: [
+    { id: 'novvoy', h: [3, 14], w: 1.5, shart: (K) => !K.maydon.hal, kim: 'novvoy', sar: 'Kichik homiy', matn: "«Yaxshi o'ynayapsan. Mashg'ulotga novvoyxonam nomi yozilgan ko'ylakda chiqsang, 300 ming beraman. Yoki boshqa taklifing bormi?»", j: [
       { t: "Ko'ylakni kiyaman", n: "Jamoa uni «issiq non» deb atay boshladi. Pul cho'ntakda.", f: { pul: 300, jamoa: -3 } },
       { t: 'Yaxshisi, maydonga homiy bo\'ling', n: "Salim aka o'ylanib qoldi, keyin peshtaxtasiga imzo varag'ini qo'ydi: nonga kelgan har kim ko'radi.", f: { maydon: 6, ota: 3 } }] },
     { id: 'bolalar', h: [2, 16], kim: 'mahalla', sar: "Ko'chada bir o'yin", matn: "Uyga ketayotganingizda o'nta bola yo'lingizni to'sdi: «Bitta o'yin! Faqat bitta!»", j: [
@@ -10509,10 +10686,58 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
       { t: "Bugun ilojim yo'q", n: "Ular «xo'p» dedi va orqangizdan uzoq qarab qoldi.", f: { E: 2 } }] },
     { id: 'video', h: [4, 17], w: 3, shart: (K) => { const q = oxir(K, 1)[0]; return q && q.rey >= 7.8; }, kim: 'bekzod', sar: 'Videongiz tarqalyapti', matn: "«Oxirgi matchdagi harakating videoga tushibdi, ikki mingta odam ko'ribdi! Qayerga joylaymiz?»", j: [
       { t: "O'z sahifamga", n: "Obunachilar ko'paydi. Bekzod videoni o'zi olganini kimdir eslatib o'tdi.", f: { skaut: 7, jamoa: -5 } },
-      { t: 'Jamoa sahifasiga', n: "Tagida maydon haqida ham yozildi. Izohlarda mahalladan ko'chib ketganlar ham bor edi.", f: { jamoa: 5, maydon: 3 } }] },
-    { id: 'begona', h: [7, 16], w: 1.5, shart: (K, y) => y.match, kim: 'begona', sar: 'Yomon taklif', matn: "Avtobus bekatida bir kishi yoningizga o'tirdi: «Yakshanba kuni sekinroq o'ynasang, bir million so'm. Hech kim sezmaydi».", j: [
+      { t: 'Jamoa sahifasiga', n: "Tagida maydon haqida ham yozildi. Izohlarda mahalladan ko'chib ketganlar ham bor edi.", n2: "Bir kechada jamoa sahifasiga yuzlab odam qo'shildi. Yechinish xonasida hamma shu videoni ko'rsatib yurdi.", f: { jamoa: 5, maydon: 3 } }] },
+    { id: 'begona', h: [7, 16], w: 1.5, shart: (K, y) => y.match, kim: 'begona', sar: 'Yomon taklif', matn: "Avtobus bekatida bir kishi yoningizga o'tirdi: «Yakshanba kuni sekinroq o'ynasang, 1000 ming so'm. Hech kim sezmaydi».", j: [
       { t: 'Turib ketaman', n: "Orqangizga qaramay ketdingiz. Bu haqda hech kimga aytmadingiz.", f: {}, keyin: { n: 2, n0: "Kimdir sizni o'sha odam bilan ko'rgan ekan. Karim aka: «Nega darrov aytmading?»", f: { ishonch: -6 } } },
       { t: 'Murabbiyga aytaman', n: "Karim aka rahmat aytdi va kerakli joyga qo'ng'iroq qildi. Hafta savol-javob bilan o'tdi.", f: { E: -10, ishonch: 8 } }] },
+
+    /* ---------- Keyingi mavsumlar: yangi klub, yuqori liga ---------- */
+    { id: 'yangi1', h: [1, 4], w: 16, shart: yangi, kim: 'bekzod', sar: 'Yangi jamoadagi birinchi kunlar', matn: "«Bizda odat bor: yangi kelgan odam yechinish xonasida qo'shiq aytadi. Navbat senga keldi». Yigirma juft ko'z sizga qarab turibdi.", j: [
+      { t: 'Baland ovozda aytaman', n: "Ohangni topa olmadingiz, lekin oxirida hamma birga aytdi. Endi sizni ismingiz bilan chaqirishadi.", f: { E: -3, jamoa: 10 } },
+      { t: "Qo'shiq o'rniga hammaga somsa olaman", n: "Somsa besh daqiqada tugadi. «Qo'shiq qarz», dedi Bekzod.", f: { pul: -120, jamoa: 6 } },
+      { t: "Men bu yerga o'ynashga keldim", n: "Xona jim bo'ldi. Karim aka eshikdan eshitib turgan ekan, jilmayib qo'ydi.", f: { ishonch: 2, jamoa: -8 } }] },
+    { id: 'yangi2', h: [2, 7], w: 10, shart: yangi, kim: 'murabbiy', sar: "Bu yerda boshqacha o'ynashadi", matn: "«Eski jamoangda to'pni istagancha ushlab turgansan. Bizda ikki soniyada olib qo'yishadi. Qanday ishlaymiz?»", j: [
+      { t: "Har kuni ortiqcha ishlayman", n: "Mashg'ulotdan keyin yarim soat faqat bir tegishda pas berdingiz. Oyoqlaringiz og'ir, lekin to'p tezroq ketyapti.", f: { E: -12, ishonch: 4, k: { pas: 0.8 } } },
+      { t: "O'z uslubimni saqlayman", n: "«Ko'ramiz, qancha chidaysan», dedi u. Mashg'ulotda ikki kishini fint bilan o'tdingiz.", f: { ishonch: -3, k: { dribling: 0.7 } } },
+      { t: "Avval kuzatib, o'rganaman", n: "«To'g'ri. Uch haftadan keyin nimani ko'rganingni aytasan».", f: { ishonch: 1 }, keyin: { n: 3, sina: (K, v) => ((S(K).rey - v.rey) / Math.max(1, S(K).o - v.o) >= 6.8 ? 1 : 0), var: [{ n: "Karim aka: «Kuzatish yaxshi, lekin maydonda hali ko'rmadim».", f: { ishonch: -4 } }, { n: "Karim aka: «Tez o'rganar ekansan. Shunday davom et».", f: { ishonch: 8 } }] } }] },
+    { id: 'yangi3', h: [2, 10], w: 8, shart: (K) => yangi(K) && K.liga > 0, kim: 'ona', sar: 'Uydan uzoqda', matn: "«Har kuni ikki soat yo'l yurasan, ovqating ham o'z vaqtida emas. Klub yaqinidan xona topsakmi? Yoki uyda qolasanmi?»", j: [
+      { t: 'Xona olaman', n: "Xona kichkina, lekin mashg'ulotgacha besh daqiqa. Onangiz har kuni qo'ng'iroq qiladi.", f: { pul: -350, E: 12, ota: -3 } },
+      { t: 'Uyda qolaman', n: "Avtobusda uxlashga o'rgandingiz. Kechki ovqatda otangiz matchlarni bittalab so'raydi.", f: { E: -9, ota: 7 } },
+      { t: "Bekzod bilan birga turaman", n: "Ovqatni navbat bilan pishirasiz. Bekzodning galida hamma tashqarida ovqatlanadi.", f: { pul: -170, E: 4, jamoa: 6 } }] },
+    { id: 'eski1', h: [2, 17], w: 18, shart: (K, y) => !!K.eski && y.raqib === K.eski.id, kim: 'eski', sar: 'Eski jamoangiz bilan match', matn: "{eskiraq} yozdi: «Yakshanba kuni bir-birimizga qarshi chiqamiz. Bizga gol ursang, nishonlaysanmi?»", j: [
+      { t: 'Nishonlamayman', n: "Bu gap eski jamoangizda tarqaldi. Otangiz ham eshitib, xursand bo'libdi.", f: { ota: 7 } },
+      { t: 'Albatta nishonlayman', n: "Suhbat yangi jamoangizga yetib bordi. Mashg'ulotda sizga chapak chalishdi.", f: { jamoa: 6, ota: -4 } },
+      { t: "Javobini maydonda ko'rasan", n: "«Kutaman», deb yozdi {eskiraq}.", f: {}, keyin: { n: 1, sina: (K) => { const q = oxir(K, 1)[0]; return q && q.gol > 0 ? 1 : 0; }, var: [{ n: "{eskiraq} xabar yubordi: «Gol qani?» Uni yangi jamoadoshlaringiz ham o'qidi.", f: { jamoa: -3 } }, { n: "{eskiraq} bitta so'z yozdi: «Ko'rdim». Karim aka esa bu golni ikki marta qayta ko'rdi.", f: { ishonch: 6, skaut: 5 } }] } }] },
+    { id: 'turnir', h: [3, 14], w: 2.5, shart: (K) => K.mavsum > 1 && K.maydon.hal === 'bor', kim: 'mahalla', sar: 'Maydonda turnir', matn: "Saqlanib qolgan maydonda bolalar turniri bo'ladi. «Kubokni siz topshirasiz-a? Hammaga aytib qo'ydik!»", j: [
+      { t: 'Boraman', n: "Kubokni ko'targan bola sizning raqamingizni kiyib olgan ekan. Otangiz devor yonida turib, hech narsa demadi.", f: { E: -7, ota: 9 } },
+      { t: 'Sovrinlarga pul beraman', n: "Har bir bolaga yangi to'p tegdi. Kubokni otangiz topshirdi.", f: { pul: -250, ota: 7 } },
+      { t: "Vaqtim yo'q", n: "«Xo'p», deb yozishdi. Turnirda sizning o'rningizga plakatingizni osishibdi.", f: { E: 3, ota: -7 } }] },
+    { id: 'orni', h: [3, 14], w: 2.5, shart: (K) => K.mavsum > 1 && K.maydon.hal === 'yoq', kim: 'ota', sar: "Maydon o'rnida", matn: "Maydon o'rnida qurilish boshlandi, bolalar mashinalar orasida o'ynayapti. «Tumandan kichik maydoncha so'ramoqchimiz. Sen borsang, quloq solishadi».", j: [
+      { t: 'Birga boraman', n: "Ikki soat kutdingiz, o'n daqiqa gapirdingiz. Bog' yonidan joy ajratishga va'da berishdi.", f: { E: -10, ota: 13 } },
+      { t: "Pul bilan yordam beraman", n: "Ikkita kichik darvoza va to'r olindi. Bolalar uni har kuni o'zlari yig'ishtirib qo'yishadi.", f: { pul: -350, ota: 9 } },
+      { t: 'Endi kech, deyman', n: "Otangiz kiyimini kiydi va o'zi ketdi.", f: { ota: -9 } }] },
+    { id: 'vakil', h: [5, 15], w: 2.5, shart: (K) => K.mavsum > 1, kim: 'vakil', sar: 'Vakil taklifi', matn: "«Men futbolchilar nomidan klublar bilan gaplashaman. Xizmat haqim 500 ming so'm, foydasini mavsum oxirida ko'rasiz. O'zingiz gaplashib yursangiz, kim eshitadi?»", j: [
+      { t: 'Kelishdik', n: "Bir haftada uchta klubga videolaringizni yuboribdi.", f: { pul: -500, skaut: 16 } },
+      { t: "O'yinim o'zi gapiradi", n: "«Yaxshi gap, lekin uni ham kimdir eshitishi kerak», dedi u va raqamini qoldirdi.", f: { ishonch: 2 } },
+      { t: 'Avval otamga ko\'rsataman', n: "Otangiz shartnomani oxirigacha o'qidi va ikkita bandni o'chirtirdi. Vakil arzonroqqa rozi bo'ldi.", f: { pul: -300, skaut: 9, ota: 5 } }] },
+    { id: 'homiy', h: [3, 14], w: 2, shart: (K) => K.liga > 0, kim: 'homiy', sar: 'Kiyim reklamasi', matn: "«Bizning kiyimda uchta surat, 350 ming so'm. Bir kunlik ish, juma kuni kechqurun tugaydi».", j: [
+      { t: 'Suratga tushaman', n: "Uch surat o'n uch soatga cho'zildi. Bekatdagi katta suratda o'zingizni tanimay o'tib ketdingiz.", f: { pul: 350, E: -13, ishonch: -2 } },
+      { t: 'Butun jamoa bilan tushamiz', n: "Pul hammaga bo'lindi, kulgi ham. Eng yaxshi surat Rustamniki chiqdi.", f: { pul: 70, E: -6, jamoa: 8 } },
+      { t: 'Match oldidan yo\'q', n: "Karim aka bu haqda eshitib, bosh irg'adi.", f: { ishonch: 4 } }] },
+    { id: 'jurnal', h: [4, 15], w: 2, shart: (K) => K.liga > 0, kim: 'muxbir', sar: 'Kameralar oldida', matn: "«Ayrimlar sizni bu ligaga hali erta deyapti. Ularga nima deysiz?» Mikrofonlar sizga burildi.", j: [
+      { t: 'Javobni maydonda beraman', n: "Ertasi kuni shu gap sarlavhaga chiqdi. Endi hamma kutyapti.", f: { ishonch: 2 }, keyin: { n: 2, sina: (K, v) => ((S(K).rey - v.rey) / Math.max(1, S(K).o - v.o) >= 7 ? 1 : 0), var: [{ n: "O'sha muxbir yozdi: «Javobni hali kutyapmiz».", f: { skaut: -5 } }, { n: "Yangi sarlavha: «U javobini berdi».", f: { skaut: 11, ishonch: 3 } }] } },
+      { t: 'Jamoamni maqtayman', n: "Jamoadoshlar yozuvni xonada ovoz chiqarib o'qishdi.", f: { jamoa: 6 } },
+      { t: "Ular meni hali tanimaydi", n: "Video tez tarqaldi. Olimov ko'ribdi, Karim aka ham.", f: { skaut: 6, ishonch: -4 } }] },
+    { id: 'chiqish', h: [13, 17], w: 9, shart: (K, y) => y.orin <= 3 && K.liga < 2, kim: 'murabbiy', sar: 'Yuqori liga yaqin', matn: "«Birinchi ikki o'rin yuqoriga chiqadi, biz shu yerdamiz. Hammaning qo'li qaltirayapti. Shu haftani qanday o'tkazamiz?»", j: [
+      { t: "Jamoa bilan o'zim gaplashaman", n: "Uzoq gapirmadingiz: «Biz bu yerga tasodifan kelmadik». Keyin hamma kulib yubordi.", f: { E: -4, jamoa: 7 } },
+      { t: "Qo'shimcha mashq so'rayman", n: "Chiroqlar o'chguncha standart holatlarni takrorladingiz. Karim aka eng oxirida ketdi.", f: { E: -12, ishonch: 6, k: { chidam: 0.5 } } },
+      { t: 'Hamma dam olsin', n: "Ikki kun futbol haqida gapirilmadi. Kimdir yengil tortdi, kimdir yanada xavotir oldi.", f: { E: 8, ishonch: -2 } }] },
+    { id: 'tushish', h: [12, 17], w: 9, shart: (K, y) => y.orin >= 6 && K.liga > 0, kim: 'rustam', sar: "Pastdagi ikki o'rin", matn: "«Oxirgi ikki klub ligadan tushadi. Bittasi allaqachon boshqa jamoa bilan gaplashibdi. Sen-chi? Rostini ayt».", j: [
+      { t: 'Oxirigacha shu yerdaman', n: "Rustam qo'lingizni siqdi va buni hammaga aytdi. O'sha kuni mashg'ulot boshqacha o'tdi.", f: { jamoa: 9, ishonch: 4 } },
+      { t: 'Men ham gaplashyapman', n: "«Hech bo'lmasa yolg'on gapirmading», dedi u. Olimov esa ertasiga qo'ng'iroq qildi.", f: { skaut: 10, jamoa: -9 } }] },
+    { id: 'terma', h: [5, 15], w: 5, shart: (K, y) => K.liga === 2 && y.match && S(K).o >= 3 && S(K).rey / S(K).o >= 6.8, kim: 'terma', sar: 'Terma jamoaga chaqiruv', matn: "Sizni yoshlar terma jamoasining uch kunlik yig'iniga chaqirishdi. Klubda esa yakshanba kuni match bor, joyingizni boshqa odam kutyapti.", j: [
+      { t: 'Boraman', n: "Ko'kragida bayroq bor formani birinchi marta kiydingiz. Otangiz suratni devorga ilib qo'ydi.", f: { E: -18, skaut: 14, ota: 10, ishonch: -3 } },
+      { t: 'Bu safar klubda qolaman', n: "Karim aka buni kutmagan ekan: «Bunaqa gapni kam eshitganman». Terma jamoa yana chaqirishini aytdi.", f: { ishonch: 8, ota: -4 } }] },
 
     /* ---------- Shartnoma va'dasi ---------- */
     { id: 'vada', h: [8, 16], w: 9, shart: (K) => K.sh.vada > 0 && S(K).o >= 5 && ulush(K) < K.sh.vada, kim: 'murabbiy', sar: "Buzilgan va'da", matn: "Shartnomangizda asosiy tarkib va'da qilingan, siz esa ko'proq zaxiradasiz. Karim aka buni o'zi boshladi: «Haqsan. Qanday hal qilamiz?»", j: [
@@ -10529,7 +10754,7 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./malumot.js'), require('./voqealar.js')); else root.Karyera = factory(root.Malumot, root.Voqealar);
 })(typeof self !== 'undefined' ? self : this, function (M, VQ) {
   'use strict';
-  const V = 3, HAFTALAR = 18, KUBOK_HAFTA = [6, 11, 18];
+  const V = 4, HAFTALAR = 18, KUBOK_HAFTA = [6, 11, 18];
   // UYQU: bir kechada yetishmayotgan energiyaning qancha qismi tiklanadi. GOL: AI o'ziga qarshi o'ynaganda jamoa boshiga o'rtacha gol (sim.js da o'lchangan)
   const UYQU = 0.3, DAM = 0.2, JAMOA_E = 20, GOL = 2.25, KUCH = 0.03, UY = 1.06, POT = 80;
   // OSISH: bitta mashg'ulot va bitta hafta ko'nikmaning potentsialgacha qolgan yo'lini qancha qisqartiradi. AVTO: sinov o'ynalmasa, foydasi. UY_K: uy maydoni ko'nikma o'lchovida
@@ -10544,26 +10769,36 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   function puasson(K, l) { let k = 0, p = Math.exp(-l), s = p; const u = rnd(K); while (u > s && k < 25) { k++; p *= l / k; s += p; } return k; }
   function aralash(K, a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(K) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+  /* ---------- Klub va liga ---------- */
+  // K.klublar: hozirgi ligadagi 8 klub, id esa klubning doimiy raqami (malumot.js). K.dunyo: uchala liga tarkibi va hamma klub kuchi
+  const idK = (K, i) => K.klublar[i === undefined ? K.men : i].id, klub = (K, i) => M.KLUBLAR[idK(K, i)], liga = (K) => M.LIGA[K.liga], jamoa = (K) => M.odamlar(idK(K)), on10 = (v) => Math.round(v / 10) * 10;
+  const mukofot = (K, n) => on10(M.PUL[n] * liga(K).pul), ishHaq = (K) => liga(K).ish[2];
+  // Do'kon narxi ligaga qarab va har mavsum 15% ga o'sadi: maosh oshsa ham tanlov oson bo'lib qolmaydi
+  const narx = (K, id) => on10(M.DOKON[id].narx * liga(K).narx * (1 + 0.15 * Math.min(4, K.mavsum - 1)));
+  const TUZ = { bosim: 2, chuqur: 8, qarshi: 5, kocha: -6 }; // uslublar teng kuchda chiqishi uchun: AI matchlarida o'lchangan (docs/3, K4)
+  function ligaTuz(K, ids, n) { K.liga = n; K.klublar = ids.map((id) => ({ id, nom: M.KLUBLAR[id].nom, qisqa: M.KLUBLAR[id].qisqa, kuch: K.dunyo.kuch[id] })); }
+  const dunyoBosh = () => ({ kuch: M.KLUBLAR.map((k) => k.kuch), lig: [0, 1, 2].map((l) => [...Array(8).keys()].map((i) => l * 8 + i)) });
+
   /* ---------- Ko'nikma ---------- */
   const mahoratHisob = (s) => { s.mahorat = KN.reduce((a, n) => a + s.k[n], 0) / KN.length; }; // umumiy mahorat: oltitasining o'rtachasi
   // rolga xos farqlar: darvozabon va orqa himoyada, hujumchi zarbada kuchli
   const MOS = { dv: [-6, 2, -6, 0, 2, 8], orqa: [-5, 2, -3, -1, 1, 6], chap: [1, 1, 3, 3, 0, -8], ong: [1, 1, 3, 3, 0, -8], old: [6, -1, 3, 1, -1, -8] };
   // Klubning beshta futbolchisi: o'rtachasi klub kuchiga teng, har birining o'z kuchli va zaif tomoni bor. Mavsum davomida o'zgarmaydi
   function jamoaKon(K, kl) {
-    const T = { r: (kl + 1) * 7919 + K.mavsum * 104729 }, u = M.KLUBLAR[kl].uslub || {}, P = ROL.map((rol) => { const shax = 2.5 * gauss(T); return Object.fromEntries(KN.map((n, i) => [n, MOS[rol][i] + (u[n] || 0) + shax + 2.5 * gauss(T)])); });
+    const id = idK(K, kl), T = { r: (id + 1) * 7919 + K.mavsum * 104729 }, u = M.KLUBLAR[id].uslub || {}, P = ROL.map((rol) => { const shax = 2.5 * gauss(T); return Object.fromEntries(KN.map((n, i) => [n, MOS[rol][i] + (u[n] || 0) + shax + 2.5 * gauss(T)])); });
     const o = P.reduce((a, p) => a + KN.reduce((b, n) => b + p[n], 0), 0) / (5 * KN.length), kuch = K.klublar[kl].kuch; for (const p of P) for (const n of KN) p[n] = clamp(p[n] - o + kuch, 20, 95);
     return P;
   }
   // Uy maydonining foydasi. Maydon buzilsa yo'qoladi, saqlanib qolsa mahalla to'lib keladi
   // Mashg'ulot foydasi: avtomat 0,8, sinov 0,6-1,3. Shaxsiy murabbiy pastki chegarani ko'taradi, do'st raqobatchi 10% qo'shadi
   const foyda = (K, ball) => Math.max(K.siz.murab > 0 ? 0.95 : 0, ball === null || ball === undefined ? AVTO : 0.6 + 0.7 * clamp(ball, 0, 1)) * (K.odam.raqib >= 65 ? 1.1 : 1);
-  const uyK = (K) => (K.maydon.hal === 'yoq' ? 0 : K.maydon.hal === 'bor' ? UY_K * 1.4 : UY_K);
+  const uyK = (K) => (idK(K) ? UY_K : K.maydon.hal === 'yoq' ? 0 : K.maydon.hal === 'bor' ? UY_K * 1.4 : UY_K);
   const sizKon = (K) => { const k = { ...K.siz.k }, b = K.siz.butsi; if (b) k[b] = Math.min(95, k[b] + BUTSI); return k; };
   const SLOT = (K) => (K.siz.poz === 'hujumchi' ? 4 : 3);
   // Matchdagi o'n futbolchi. Sizning o'rningizda raqobatchingiz turadi, siz tushganda o'rnini sizning ko'nikmangiz oladi
   function matchKon(K, r) {
     const biz = jamoaKon(K, K.men), ular = jamoaKon(K, r.klub), i = SLOT(K), o = KN.reduce((a, n) => a + biz[i][n], 0) / KN.length; for (const n of KN) biz[i][n] = clamp(biz[i][n] - o + K.raq.mahorat, 20, 95);
-    const uy = r.tur === 'liga' ? (r.uy ? uyK(K) : -UY_K) : 0; return biz.map((p) => Object.fromEntries(KN.map((n) => [n, p[n] + uy]))).concat(ular.map((p) => Object.fromEntries(KN.map((n) => [n, p[n] - uy]))));
+    const uy = r.tur === 'liga' ? (r.uy ? uyK(K) : -UY_K) : 0, tz = TUZ[klub(K, r.klub).taktika] || 0; return biz.map((p) => Object.fromEntries(KN.map((n) => [n, p[n] + uy]))).concat(ular.map((p) => Object.fromEntries(KN.map((n) => [n, p[n] - uy + tz]))));
   }
   const usulDaraja = (ochko) => 1 + (ochko >= M.DARAJA_OCHKO[1]) + (ochko >= M.DARAJA_OCHKO[2]);
   const usullar = (K) => Object.fromEntries(Object.keys(M.USUL).map((u) => [u, usulDaraja(K.siz.usul[u])]));
@@ -10597,11 +10832,11 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   // K3: odamlar bilan munosabat (0..100), maydon taqdiri, shartnoma va oldingi tanlovlar
   const boshHayot = () => ({ odam: { ota: 55, raqib: 45, skaut: 0 }, maydon: { ovoz: 20, hal: null }, sh: { haq: M.PUL.haq, imzo: 0, muddat: 1, vada: 0 }, bayroq: {}, korilgan: {} });
   function yangi(o) {
-    const K = { ...boshHayot(), v: V, r: (o.seed === undefined ? Math.floor(Math.random() * 1e9) : o.seed) | 0, mavsum: 1, klublar: M.KLUBLAR.map((k) => ({ ...k })), men: 0, xabar: [], tarix: [],
+    const K = { ...boshHayot(), v: V, r: (o.seed === undefined ? Math.floor(Math.random() * 1e9) : o.seed) | 0, mavsum: 1, dunyo: dunyoBosh(), liga: 0, klublar: [], men: 0, klubdan: 1, eski: null, xabar: [], tarix: [],
       siz: { ism: (o.ism || '').trim() || 'Futbolchi', poz: o.poz === 'hujumchi' ? 'hujumchi' : 'qanot', yosh: 16, E: 80, k: Object.fromEntries(KN.map((n) => [n, 45])), usul: Object.fromEntries(Object.keys(M.USUL).map((u) => [u, 0])), mahorat: 45, ishonch: 40, munosabat: 50, pul: 0, murab: 0 }, mashg: { tur: 'zarba', oyna: true }, sinovN: null, yordam: clamp(o.yordam | 0, 0, 2),
-      raq: { ism: M.RAQOBATCHI[o.poz === 'hujumchi' ? 'hujumchi' : 'qanot'], mahorat: 52, ishonch: 55 } };
-    mavsumBoshi(K);
-    xabar(K, M.MURABBIY, `Xush kelibsiz. Hozircha asosiy tarkibda ${K.raq.ism} o'ynaydi, siz zaxiradan tushasiz. Mashg'ulot va matchda o'zingizni ko'rsating, o'rin sizniki bo'ladi.`);
+      raq: { ism: M.odamlar(0)[o.poz === 'hujumchi' ? 'old' : 'ong'], mahorat: 52, ishonch: 55 } };
+    ligaTuz(K, K.dunyo.lig[0], 0); mavsumBoshi(K);
+    xabar(K, jamoa(K).mur, `Xush kelibsiz. Hozircha asosiy tarkibda ${K.raq.ism} o'ynaydi, siz zaxiradan tushasiz. Mashg'ulot va matchda o'zingizni ko'rsating, o'rin sizniki bo'ladi.`);
     return K;
   }
   function xabar(K, kim, matn) { K.xabar.unshift({ m: K.mavsum, h: K.hafta, k: K.kun, kim, matn, yangi: true }); if (K.xabar.length > 60) K.xabar.length = 60; }
@@ -10641,11 +10876,11 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   function tanla(K, ish, sinov) {
     if (K.navbat.length) throw new Error('Avval voqeaga javob bering');
     if (K.hol !== 'kun' || !BOSH.includes(K.kun) || !M.ISH[ish]) throw new Error('Hozir tanlab bo\'lmaydi: ' + ish);
-    const s = K.siz, kun = K.kun, i = M.ISH[ish]; let matn = i.nom;
+    const s = K.siz, kun = K.kun, i = M.ISH[ish]; let matn = ish === 'ish' ? liga(K).ish[0] : i.nom;
     if (ish === 'mashq') { const q = s.E < 30 ? 0.5 : 1; K.hafta_.mashq += q; const tur = sinov && M.MASHQ[sinov.tur] ? sinov.tur : K.mashg.tur; osish(K, tur, sinov ? sinov.ball : null, q < 1); matn = M.MASHQ[tur].nom; if (q < 1) matn += '. Charchagansiz, foydasi yarim'; }
     else if (ish === 'jamoa') { s.munosabat = Math.min(100, s.munosabat + 6 * (1 - s.munosabat / 130)); K.odam.raqib = Math.min(100, K.odam.raqib + 1.5); }
     else if (ish === 'kocha') { const T = Object.keys(M.USUL); s.usul.fint += 20; s.usul[T[1 + Math.floor(rnd(K) * (T.length - 1))]] += 20; s.k.dribling += OSISH * 0.4 * (POT - s.k.dribling); mahoratHisob(s); ovoz(K, 0.7); }
-    else if (ish === 'ish') { pul(K, M.PUL.ish); K.odam.ota = Math.min(100, K.odam.ota + 1); }
+    else if (ish === 'ish') { pul(K, ishHaq(K)); K.odam.ota = Math.min(100, K.odam.ota + 1); }
     else if (ish === 'organ') K.hafta_.organ = true;
     else s.E += DAM * (100 - s.E);
     s.E = clamp(s.E + i.E, 0, 100); uxla(K);
@@ -10658,11 +10893,11 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   function dokon(K, id) {
     const s = K.siz, x = M.DOKON[id]; if (!x) return 'yopiq';
     if (K.hol === 'yakun') return 'yopiq'; if (id === 'maydon' && K.maydon.hal) return 'yopiq'; if (s.butsi === id || (id === 'massaj' && K.hafta_.massaj) || (id === 'murab' && s.murab > 0)) return 'bor'; if (id === 'massaj' && (K.hol !== 'kun')) return 'yopiq';
-    return s.pul < x.narx ? 'kam' : 'ol';
+    return s.pul < narx(K, id) ? 'kam' : 'ol';
   }
   const maydonFoyda = (K) => 5 * 1.25 * (1 - K.maydon.ovoz / 100); // do'kondagi yordam hozir necha foiz qo'shishi
   function sotibOl(K, id) {
-    if (dokon(K, id) !== 'ol') return false; pul(K, -M.DOKON[id].narx);
+    if (dokon(K, id) !== 'ol') return false; pul(K, -narx(K, id));
     if (id === 'massaj') K.hafta_.massaj = true; else if (id === 'murab') K.siz.murab = 4; else if (id === 'maydon') { ovoz(K, 5); K.odam.ota = Math.min(100, K.odam.ota + 3); } else K.siz.butsi = id; return true;
   }
 
@@ -10670,11 +10905,17 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   // Tarafdor ko'paygani sari yangisini topish qiyinlashadi, munosabat ham shunday
   const ovoz = (K, n) => { const v = K.maydon.ovoz; if (!K.maydon.hal) K.maydon.ovoz = clamp(v + (n > 0 ? n * 1.25 * (1 - v / 100) : n), 0, 100); }, kop = (a, n) => clamp(a + (n > 0 ? n * Math.min(1, 1.5 - a / 100) : n), 0, 100);
   const mavzu = (id) => VQ.BY[id].sar.replace(/([^?!])$/, '$1.') + ' '; // xabarlarda oqibat oldidan voqea nomi turadi
-  const yoz2 = (K, t) => t.replace(/\{raq\}/g, K.raq.ism);
+  // Voqeadagi pul Mahalla ligasi narxida yozilgan, yuqori ligada ko'payadi. Matndagi «200 ming» ham shunga mos o'zgaradi
+  const vPul = (K, n) => (n ? on10(n * liga(K).pul) : 0), pulM = (n) => (n >= 1000 ? `${String(Math.round(n / 10) / 100).replace('.', ',')} mln` : `${n} ming`);
+  // Matnlar Anorzor odamlari bilan yozilgan, boshqa klubda o'sha roldagi odamning ismi qo'yiladi. {klub}, {liga}, {yuq}: hozirgi klub, liga va skautni tinglaydigan klublar
+  function yoz2(K, t) {
+    const o = jamoa(K), q = { raq: K.raq.ism, klub: klub(K).nom, liga: liga(K).qisqa, yuq: liga(K).yuq, eski: K.eski ? M.KLUBLAR[K.eski.id].nom : '', eskiraq: K.eski ? K.eski.raq : '' };
+    return t.replace(/\{(\w+)\}/g, (a, k) => (k in q ? q[k] : a)).replace(/(\d+) ming/g, (a, n) => pulM(vPul(K, +n))).replace(/Karim aka/g, o.mur).replace(/Rustam/g, o.dv).replace(/Bekzod/g, o.orqa).replace(/Doniyor/g, o.chap);
+  }
   // Oqibatni qo'llaydi va nima o'zgarganini qaytaradi: [[kalit, farq], ...]
   function oqibat(K, f) {
     const s = K.siz, o = K.odam, D = [], q = (n, a, b) => { if (Math.abs(b - a) >= 0.05) D.push([n, b - a]); }; let a;
-    if (f.pul) { a = s.pul; pul(K, f.pul); q('pul', a, s.pul); }
+    if (f.pul) { a = s.pul; pul(K, vPul(K, f.pul)); q('pul', a, s.pul); }
     if (f.E) { a = s.E; s.E = clamp(s.E + f.E, 0, 100); K.tong[K.kun] = s.E; q('E', a, s.E); }
     if (f.ishonch) { a = s.ishonch; s.ishonch = kop(a, f.ishonch); q('ishonch', a, s.ishonch); }
     if (f.jamoa) { a = s.munosabat; s.munosabat = kop(a, f.jamoa); q('jamoa', a, s.munosabat); }
@@ -10690,7 +10931,7 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   function voqealar(K) {
     if (K.jim || K.navbat.length || K.hafta_.vq === K.kun || (K.kun !== 2 && K.kun !== 4)) return; K.hafta_.vq = K.kun;
     if (K.kun === 2) { const q = K.kutil.filter((x) => x.h <= K.hafta); K.kutil = K.kutil.filter((x) => x.h > K.hafta); for (const x of q) { const c = VQ.BY[x.id].j[x.j].keyin, r = c.sina ? c.var[c.sina(K, x.v) ? 1 : 0] : { n: c.n0, f: c.f }; K.navbat.push({ id: x.id, j: x.j, n: yoz2(K, r.n), d: oqibat(K, r.f), eski: true }); xabar(K, yoz2(K, VQ.KIM[VQ.BY[x.id].kim]), mavzu(x.id) + yoz2(K, r.n)); K.xabar[0].yangi = false; } }
-    const r = raqib(K), t = tanlov(K), y = { match: !!r, kubok: !!r && r.tur === 'kubok', asosiy: t.asosiy }, kor = (e) => K.korilgan[e.id] === K.mavsum;
+    const r = raqib(K), t = tanlov(K), y = { match: !!r, kubok: !!r && r.tur === 'kubok', asosiy: t.asosiy, raqib: r ? idK(K, r.klub) : -1, orin: orin(K) }, kor = (e) => K.korilgan[e.id] === K.mavsum;
     let e = K.kun === 2 && !K.maydon.hal && VQ.V.find((x) => x.zanjir && !K.korilgan[x.id] && K.hafta >= x.zanjir && (!x.shart || x.shart(K, y)));
     if (!e && rnd(K) < (K.kun === 2 ? 0.72 : 0.46) && (K.hafta > 1 || K.kun === 4)) {
       const Q = VQ.V.filter((x) => !x.zanjir && !kor(x) && K.hafta >= x.h[0] && K.hafta <= x.h[1] && !K.kutil.some((z) => z.id === x.id) && (!x.shart || x.shart(K, y))).map((x) => [x, (x.w || 1) * (K.korilgan[x.id] ? 0.25 : 1) * (x.kim === K.oxirgiKim ? 0.35 : 1)]);
@@ -10701,13 +10942,13 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   // Hozirgi voqea, ekran uchun tayyor matnlar bilan. Yo'q bo'lsa null
   function voqea(K) {
     const v = K.navbat[0]; if (!v) return null; const e = VQ.BY[v.id];
-    return { id: v.id, kim: yoz2(K, VQ.KIM[e.kim]), sar: e.sar, matn: yoz2(K, e.matn), eski: !!v.eski, tanlandi: v.n !== undefined ? yoz2(K, e.j[v.j].t) : '', natija: v.n, d: v.d || [], j: e.j.map((x) => { const f = x.f || {}, T = x.tas || []; return { t: yoz2(K, x.t), pul: f.pul < 0 ? f.pul : 0, E: f.E < 0 ? f.E : T.length && T.every((q) => q.f.E < 0) ? Math.max(...T.map((q) => q.f.E)) : 0, zaxira: !!f.zaxira, olsa: !(f.pul < 0 && K.siz.pul < -f.pul) }; }) };
+    return { id: v.id, kim: yoz2(K, VQ.KIM[e.kim]), sar: e.sar, matn: yoz2(K, e.matn), eski: !!v.eski, tanlandi: v.n !== undefined ? yoz2(K, e.j[v.j].t) : '', natija: v.n, d: v.d || [], j: e.j.map((x) => { const f = x.f || {}, T = x.tas || []; return { t: yoz2(K, x.t), pul: f.pul < 0 ? vPul(K, f.pul) : 0, E: f.E < 0 ? f.E : T.length && T.every((q) => q.f.E < 0) ? Math.max(...T.map((q) => q.f.E)) : 0, zaxira: !!f.zaxira, olsa: !(f.pul < 0 && K.siz.pul < -vPul(K, f.pul)) }; }) };
   }
   function javob(K, i) {
     const v = K.navbat[0]; if (!v || v.n !== undefined) throw new Error('Savol yo\'q'); const x = VQ.BY[v.id].j[i]; if (!x) throw new Error('Bunday javob yo\'q');
-    if (x.f && x.f.pul < 0 && K.siz.pul < -x.f.pul) throw new Error('Pul yetmaydi');
+    if (x.f && x.f.pul < 0 && K.siz.pul < -vPul(K, x.f.pul)) throw new Error('Pul yetmaydi');
     let r = x; if (x.tas) { let u = rnd(K); r = x.tas[x.tas.length - 1]; for (const q of x.tas) { u -= q.p; if (u <= 0) { r = q; break; } } }
-    v.j = i; v.n = yoz2(K, r.n); v.d = oqibat(K, r.f); const S = K.siz.mavsum;
+    v.j = i; v.n = yoz2(K, (K.maydon.hal && r.n2) || r.n); v.d = oqibat(K, r.f); const S = K.siz.mavsum;
     if (x.keyin) K.kutil.push({ id: v.id, j: i, h: K.hafta + x.keyin.n, v: { o: S.o, rey: S.rey, gol: S.gol, pas: S.pas } });
     xabar(K, yoz2(K, VQ.KIM[VQ.BY[v.id].kim]), mavzu(v.id) + v.n); K.xabar[0].yangi = false; return v;
   }
@@ -10718,12 +10959,25 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     xabar(K, yoz2(K, VQ.KIM.ota), bor ? `Mahalla ovoz berdi: ${Math.round(K.maydon.ovoz)}% maydon tarafida. Maydon qoladi!` : `Mahalla ovoz berdi: maydon tarafida atigi ${Math.round(K.maydon.ovoz)}%. Maydon buziladi.`);
   }
 
-  /* ---------- Shartnoma ---------- */
-  // Mavsumdagi o'yiningizga qarab 1-3 taklif. vada: asosiy tarkibda chiqadigan matchlar ulushi
+  /* ---------- Shartnoma va transfer ---------- */
+  // Boshqa klublar sizga qanchalik qiziqadi: reyting va skaut fikri. 55 dan boshlab taklif keladi
+  const qiziqish = (K) => { const S = K.siz.mavsum, rey = S.o ? S.rey / S.o : 6; return S.o < 5 ? 0 : 45 + (rey - 6.8) * 28 + (K.odam.skaut - 25) * 0.5; };
+  /* Mavsum oxirida 1-4 taklif. O'z klubingiz: uzoq, maosh, vaqt yoki davom (amaldagi shartnoma). Boshqalar: yuqori (bir liga yuqorida yoki kuchliroq klub), zaxira (eng kuchli klub, joy kafolatsiz),
+     boshqa (shu ligadagi klub, va'da bilan: va'dangiz buzilgan yoki klubingiz tushib ketgan bo'lsa). klub: klub raqami, liga: keyingi mavsumdagi ligasi, vada: asosiy tarkibda chiqadigan matchlar ulushi */
   function takliflar(K) {
-    const S = K.siz.mavsum, rey = S.o ? S.rey / S.o : 6, as = S.o ? S.asosiy / S.o : 0, on = (v) => Math.round(v / 10) * 10; if (K.sh.muddat > 1) return [{ tur: 'davom', haq: K.sh.haq, imzo: 0, muddat: K.sh.muddat - 1, vada: K.sh.vada }];
-    const q = clamp(150 * (1 + 0.25 * (rey - 6.5) + 0.3 * as + K.odam.skaut / 250), 130, 400), T = [{ tur: 'uzoq', haq: on(q), imzo: on(q * 4), muddat: 2, vada: 0 }];
-    if (rey >= 6.6 || K.odam.skaut >= 35) T.push({ tur: 'maosh', haq: on(q * 1.3), imzo: 0, muddat: 1, vada: 0 }); if (K.siz.ishonch >= 45 || as >= 0.35) T.push({ tur: 'vaqt', haq: on(q * 0.85), imzo: 0, muddat: 1, vada: 0.7 }); return T;
+    const S = K.siz.mavsum, rey = S.o ? S.rey / S.o : 6, as = S.o ? S.asosiy / S.o : 0, men = idK(K), lig = K.keyingi.lig, qayer = (id) => lig.findIndex((l) => l.includes(id)), kuch = (id) => K.dunyo.kuch[id], x = qayer(men), T = [], mah = K.siz.mahorat;
+    const q = clamp(150 * (1 + 0.25 * (rey - 6.5) + 0.3 * as + K.odam.skaut / 250), 130, 400), haq = (l, k) => on10(q * k * M.LIGA[l].pul), band = K.sh.muddat > 1, buzildi = K.sh.vada > 0 && as < K.sh.vada, ol = (o) => T.push({ klub: men, liga: x, imzo: 0, muddat: 1, vada: 0, ...o });
+    if (band) ol({ tur: 'davom', haq: Math.max(K.sh.haq, on10(K.sh.haq * (M.LIGA[x].pul / liga(K).pul))), muddat: K.sh.muddat - 1, vada: K.sh.vada }); // klub yuqoriga chiqsa, maosh ham ko'tariladi
+    else {
+      ol({ tur: 'uzoq', haq: haq(x, 1), imzo: haq(x, 4), muddat: 2 });
+      if (rey >= 6.6 || K.odam.skaut >= 35) ol({ tur: 'maosh', haq: haq(x, 1.3) }); if (K.siz.ishonch >= 45 || as >= 0.35) ol({ tur: 'vaqt', haq: haq(x, 0.85), vada: 0.7 });
+    }
+    const Q = qiziqish(K) - (band && !buzildi ? 15 : 0), y = Math.min(2, K.liga + 1), bor = (l, f) => lig[l].filter((id) => id !== men && !T.some((t) => t.klub === id) && f(kuch(id))), yaqin = (a, v) => a.sort((c, d) => Math.abs(kuch(c) - v) - Math.abs(kuch(d) - v) || c - d)[0], C = []; let id;
+    if (Q >= 55 && (id = yaqin(bor(y, (k) => k <= mah + 10 && (x < y || k > kuch(men) + 2)), mah + 5)) !== undefined) C.push({ tur: 'yuqori', klub: id, liga: y, haq: haq(y, 1.1), imzo: haq(y, 2), muddat: 2 });
+    if (Q >= 72 && (id = bor(y, (k) => k > kuch(men) + 4 && !C.some((c) => kuch(c.klub) >= k)).sort((a, b) => kuch(b) - kuch(a))[0]) !== undefined) C.push({ tur: 'zaxira', klub: id, liga: y, haq: haq(y, 1.6), imzo: haq(y, 3), muddat: 1 });
+    if ((buzildi || x < K.liga) && (id = yaqin(bor(K.liga, (k) => k <= mah + 8).filter((i) => !C.some((c) => c.klub === i)), mah + 1)) !== undefined) C.push({ tur: 'boshqa', klub: id, liga: K.liga, haq: haq(K.liga, 0.95), vada: 0.7 });
+    if (C.length > 1 && T.length > 2) T.splice(1, 1); // ko'pi bilan to'rtta: o'z klubingizdan ikkitasi qoladi
+    for (const c of C.slice(0, 4 - T.length)) ol(c); return T;
   }
 
   /* ---------- Match ---------- */
@@ -10733,11 +10987,13 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     if (q.tur === 'liga') { const j = K.turlar[q.n].find((x) => x.includes(K.men)); return { tur: 'liga', n: q.n, uy: j[0] === K.men, klub: j[0] === K.men ? j[1] : j[0] }; }
     if (K.kubok.b !== q.b) return null; const j = K.kubok.juft.find((x) => x.includes(K.men)); return j ? { tur: 'kubok', b: q.b, uy: true, klub: j[0] === K.men ? j[1] : j[0] } : null;
   }
-  const daraja = (K, i) => { const k = K.klublar[i].kuch; return k >= 51 ? 2 : k <= 44 ? 0 : 1; };
+  const daraja = (K, i) => { const f = K.klublar[i].kuch - K.klublar[K.men].kuch; return f >= 5 ? 2 : f <= -2 ? 0 : 1; };
+  // Uslubi ma'lummi: o'rgangansiz yoki shu klub bilan shu mavsumda o'ynagansiz
+  const uslubi = (K, i) => (K.hafta_.organ || K.natijalar.some((x) => x.klub === i) ? klub(K, i).taktika : '');
   // sim.js va ko'rinish uchun match sozlamasi
   function matchSozi(K) {
     const r = raqib(K), t = tanlov(K); if (!r || K.hol !== 'match') return null;
-    return { role: K.siz.poz, rel: Math.round(K.siz.munosabat), energy: Math.round(K.siz.E), diff: K.yordam, rd: 1, kon: matchKon(K, r), sizK: sizKon(K), usul: usullar(K), forma: M.KLUBLAR[r.klub].forma, half: YARIM, rey: 1, oltin: r.tur === 'kubok', vazifa: K.hafta_.vazifa || undefined, tushish: t.tushish, nom: [K.klublar[K.men].nom, K.klublar[r.klub].nom], almash: K.raq.ism, seed: Math.floor(rnd({ r: K.r }) * 1e9) };
+    return { role: K.siz.poz, rel: Math.round(K.siz.munosabat), energy: Math.round(K.siz.E), diff: K.yordam, rd: 1, kon: matchKon(K, r), sizK: sizKon(K), usul: usullar(K), forma: klub(K, r.klub).forma, kor: K.liga, uslub: klub(K, r.klub).taktika, half: YARIM, rey: 1, oltin: r.tur === 'kubok', vazifa: K.hafta_.vazifa || undefined, tushish: t.tushish, nom: [K.klublar[K.men].nom, K.klublar[r.klub].nom], almash: K.raq.ism, seed: Math.floor(rnd({ r: K.r }) * 1e9) };
   }
   function hisobla(K, a, b, uy) { const d = K.klublar[a].kuch - K.klublar[b].kuch, u = uy ? UY : 1; return [puasson(K, GOL * Math.exp((KUCH * d) / 2) * u), puasson(K, (GOL * Math.exp((-KUCH * d) / 2)) / u)]; }
   function yoz(K, a, b, x, y) { const f = (i, q, z) => { const t = K.jadval[i]; t.o++; t.u += q; t.t += z; if (q > z) t.g++; else if (q === z) t.d++; else t.m++; }; f(a, x, y); f(b, y, x); }
@@ -10746,7 +11002,7 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   const orin = (K) => tartib(K).findIndex((q) => q.i === K.men) + 1;
 
   // Mashg'ulot sinovi uchun: maydondagi o'n futbolchi va sizning ko'nikmangiz
-  function sinovSozi(K, tur) { const kon = jamoaKon(K, K.men).concat(jamoaKon(K, 4)); kon[SLOT(K)] = sizKon(K); return { tur, role: K.siz.poz, energy: Math.round(K.siz.E), diff: K.yordam, kon, usul: usullar(K) }; }
+  function sinovSozi(K, tur) { const kon = jamoaKon(K, K.men).concat(jamoaKon({ mavsum: K.mavsum, klublar: [{ id: 4, kuch: M.KLUBLAR[4].kuch }] }, 0)); /* sinov raqibi hamma ligada bir xil: ball solishtirsa bo'ladi */ kon[SLOT(K)] = sizKon(K); return { tur, role: K.siz.poz, energy: Math.round(K.siz.E), diff: K.yordam, kon, usul: usullar(K), kor: K.liga }; }
 
   /* usul: { fint: nechta, panna: ... } shu matchda. r: { hisob: [biz, ular], rey, gol, pas, ulush (0..1 maydonda o'tgan vaqt), sprint (soniya), vazifaOk, log, tashladi } */
   function matchTugadi(K, r) {
@@ -10760,7 +11016,7 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     const yangiU = []; for (const u of Object.keys(M.USUL)) { const n = Math.min(40, Math.max(0, (r.usul && r.usul[u]) | 0)), a0 = usulDaraja(s.usul[u]); s.usul[u] += n * M.USUL[u].ochko; if (usulDaraja(s.usul[u]) > a0) yangiU.push([u, usulDaraja(s.usul[u])]); }
     S.o++; if (t.asosiy) S.asosiy++; S.gol += r.gol || 0; S.pas += r.pas || 0; S.rey += r.rey; S.eng = Math.max(S.eng, r.rey);
     const N = { h: K.hafta, tur: q.tur, b: q.b, uy: q.uy, klub: q.klub, hisob: [a, b], pen, rey: r.rey, gol: r.gol || 0, pas: r.pas || 0, asosiy: t.asosiy, ulush, vazifaOk: !!r.vazifaOk, tashladi: !!r.tashladi, log: (r.log || []).slice(0, 12), oldin, usul: yangiU };
-    N.pul = { haq: K.sh.haq, galaba: a > b ? M.PUL.galaba : 0, gol: (r.gol || 0) * M.PUL.gol, kubok: q.tur === 'kubok' && q.b === 2 ? (a > b ? M.PUL.kubok : M.PUL.final) : 0 }; pul(K, N.pul.galaba + N.pul.gol + N.pul.kubok);
+    N.pul = { haq: K.sh.haq, galaba: a > b ? mukofot(K, 'galaba') : 0, gol: (r.gol || 0) * mukofot(K, 'gol'), kubok: q.tur === 'kubok' && q.b === 2 ? mukofot(K, a > b ? 'kubok' : 'final') : 0 }; pul(K, N.pul.galaba + N.pul.gol + N.pul.kubok);
     if (K.hafta >= 9) K.odam.skaut = clamp(K.odam.skaut + (r.rey - 6.8) * 2.2, 0, 100);
     if (q.tur === 'kubok' && a > b) { const v = K.maydon.ovoz; ovoz(K, [3, 5, 8][q.b] * (K.bayroq.oyin ? 1.5 : 1)); N.ovoz = K.maydon.ovoz - v; }
     haftaYop(K, N);
@@ -10783,14 +11039,14 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
         if (h[0] === h[1]) h = rnd(K) < 0.5 + 0.01 * (K.klublar[x].kuch - K.klublar[y].kuch) ? [h[0] + 1, h[1]] : [h[0], h[1] + 1]; // oltin gol
         R.push([x, y, h[0], h[1]]); g.push(h[0] > h[1] ? x : y);
       }
-      K.kubok.tarix.push(R); K.kubok.b++; if (g.length > 1) { K.kubok.juft = []; for (let i = 0; i < g.length; i += 2) K.kubok.juft.push([g[i], g[i + 1]]); } else { K.kubok.juft = []; K.kubok.golib = g[0]; xabar(K, 'Mahalla kubogi', g[0] === K.men ? "Kubok sizniki! Butun mahalla ko'chaga chiqdi." : `Kubokni ${K.klublar[g[0]].nom} oldi.`); }
+      K.kubok.tarix.push(R); K.kubok.b++; if (g.length > 1) { K.kubok.juft = []; for (let i = 0; i < g.length; i += 2) K.kubok.juft.push([g[i], g[i + 1]]); } else { K.kubok.juft = []; K.kubok.golib = g[0]; xabar(K, liga(K).kubok, g[0] === K.men ? (K.liga ? `Kubok sizniki! ${klub(K).nom} tarixiga ismingiz yozildi.` : "Kubok sizniki! Butun mahalla ko'chaga chiqdi.") : `Kubokni ${K.klublar[g[0]].nom} oldi.`); }
     }
     K.oxirgiTur = R;
     const w = K.raq; w.forma.push(clamp(6.6 + 0.8 * gauss(K), 3, 10)); w.forma = w.forma.slice(-6); w.ishonch = clamp(w.ishonch + (w.forma[w.forma.length - 1] - 6.4) * 2 + (55 - w.ishonch) * 0.05, 30, 80); w.mashq = Math.round(clamp(70 + 12 * gauss(K), 40, 100)); w.mahorat += 0.1;
     for (const n of KN) K.siz.k[n] += HAFTA_OSISH * (POT - K.siz.k[n]); mahoratHisob(K.siz); const h = K.hafta;
-    if (N) xabar(K, M.MURABBIY, murabbiyFikri(K, N, tanlov(K))); // shu haftadagi mashg'ulot hali hisobda
+    if (N) xabar(K, jamoa(K).mur, murabbiyFikri(K, N, tanlov(K))); // shu haftadagi mashg'ulot hali hisobda
     pul(K, K.sh.haq); if (K.siz.murab > 0) K.siz.murab--; if (K.odam.raqib <= 25) K.siz.munosabat = Math.max(0, K.siz.munosabat - 1); if (!K.maydon.hal) ovoz(K, (K.odam.ota - 60) / 40 - 0.3);
-    if (h >= HAFTALAR) maydonHal(K);
+    if (h >= HAFTALAR && !idK(K)) maydonHal(K);
     K.hafta_ = { mashq: 0, organ: false, vazifa: '' };
     uxla(K); K.kun = 0; K.tong = [K.siz.E]; if (h >= HAFTALAR) { mavsumYakuni(K); return; } K.hafta++;
   }
@@ -10798,19 +11054,37 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   function davom(K) { if (K.hol === 'natija') K.hol = K.yakun ? 'yakun' : 'kun'; return K.hol === 'kun' ? yur(K) : []; }
 
   /* ---------- Mavsum oxiri ---------- */
+  // Boshqa ikki liganing mavsumi: faqat yakuniy o'rinlar kerak
+  function ligaYakuni(K, ids) {
+    const T = ids.map((id) => ({ id, o: 0, f: 0 })); for (const a of T) for (const b of T) if (a !== b) { const d = K.dunyo.kuch[a.id] - K.dunyo.kuch[b.id], x = puasson(K, GOL * Math.exp((KUCH * d) / 2) * UY), y = puasson(K, (GOL * Math.exp((-KUCH * d) / 2)) / UY); a.f += x - y; b.f += y - x; if (x > y) a.o += 3; else if (x < y) b.o += 3; else { a.o++; b.o++; } }
+    return T.sort((a, b) => b.o - a.o || b.f - a.f || a.id - b.id).map((t) => t.id);
+  }
+  // Har ligadan birinchi ikkitasi yuqoriga chiqadi, oxirgi ikkitasi pastga tushadi
+  function kochish(K) {
+    const J = [0, 1, 2].map((l) => (l === K.liga ? tartib(K).map((t) => idK(K, t.i)) : ligaYakuni(K, K.dunyo.lig[l]))), chiq = [0, 1].map((l) => J[l].slice(0, 2)), tush = [1, 2].map((l) => J[l].slice(6));
+    K.keyingi = { chemp: J.map((j) => j[0]), chiq, tush, lig: [J[0].slice(2).concat(tush[0]), chiq[0].concat(J[1].slice(2, 6), tush[1]), chiq[1].concat(J[2].slice(0, 6))] };
+  }
   function mavsumYakuni(K) {
     const S = K.siz.mavsum, o = orin(K), kb = K.kubok.golib === K.men ? "g'olib" : (() => { let q = ''; K.kubok.tarix.forEach((R, i) => { if (R.some((x) => x[0] === K.men || x[1] === K.men)) q = M.KUBOK[i].toLowerCase(); }); return q; })();
-    K.yakun = { mavsum: K.mavsum, yosh: K.siz.yosh, klub: K.klublar[K.men].nom, orin: o, ochko: ochko(K.jadval[K.men]), kubok: kb, o: S.o, asosiy: S.asosiy, gol: S.gol, pas: S.pas, rey: S.o ? S.rey / S.o : 0, eng: S.eng, mahorat: K.siz.mahorat, k: { ...K.siz.k }, chempion: tartib(K)[0].i, kirim: S.kirim, chiqim: S.chiqim, maydon: K.maydon.yangi ? K.maydon.hal : '', ovoz: Math.round(K.maydon.ovoz), vada: K.sh.vada, asosiyF: S.o ? S.asosiy / S.o : 0 };
+    kochish(K); const x = K.keyingi.lig.findIndex((l) => l.includes(idK(K))), chiqish = x > K.liga ? 'yuqori' : x < K.liga ? 'quyi' : '', sov = chiqish === 'yuqori' || o === 1 ? mukofot(K, 'chiqish') : 0; if (sov) pul(K, sov);
+    K.yakun = { mavsum: K.mavsum, liga: K.liga, chiqish, sov, yosh: K.siz.yosh, klub: K.klublar[K.men].nom, orin: o, ochko: ochko(K.jadval[K.men]), kubok: kb, o: S.o, asosiy: S.asosiy, gol: S.gol, pas: S.pas, rey: S.o ? S.rey / S.o : 0, eng: S.eng, mahorat: K.siz.mahorat, k: { ...K.siz.k }, chempion: idK(K, tartib(K)[0].i), kirim: S.kirim, chiqim: S.chiqim, maydon: K.maydon.yangi ? K.maydon.hal : '', ovoz: Math.round(K.maydon.ovoz), vada: K.sh.vada, asosiyF: S.o ? S.asosiy / S.o : 0 };
     K.maydon.yangi = false; K.takliflar = takliflar(K); K.taklif = tanlanmagan(K);
     K.tarix.push(K.yakun); K.hol = 'yakun';
   }
   const tanlanmagan = (K) => (K.takliflar.length > 1 ? -1 : 0); // bir nechta taklif bo'lsa, o'yinchi o'zi tanlaydi
   function keyingiMavsum(K, i) {
     if (K.hol !== 'yakun') throw new Error('Mavsum tugamagan');
-    const T = K.takliflar[i === undefined ? K.taklif : i]; if (!T) throw new Error('Shartnoma tanlanmagan'); K.sh = { haq: T.haq, imzo: T.imzo, muddat: T.muddat, vada: T.vada };
-    K.klublar.forEach((k, i) => { k.kuch = Math.round(clamp(k.kuch + 1.5 * gauss(K) + (M.KLUBLAR[i].kuch - k.kuch) * 0.3, 40, 55)); });
-    K.mavsum++; K.siz.yosh++; K.siz.E = 90; K.siz.ishonch += (50 - K.siz.ishonch) * 0.3; K.raq.ishonch = 55; K.raq.mahorat = Math.max(K.raq.mahorat, K.siz.mahorat - 2);
-    const f = K.siz.forma.slice(-2); mavsumBoshi(K); K.siz.forma = f; if (T.imzo) pul(K, T.imzo); K.odam.skaut *= 0.6; xabar(K, M.MURABBIY, `${K.mavsum}-mavsum boshlandi. O'tgan yilgi ishonch saqlanadi, lekin o'rin har hafta yangidan yutiladi.`);
+    const T = K.takliflar[i === undefined ? K.taklif : i]; if (!T) throw new Error('Shartnoma tanlanmagan'); const eskiLiga = K.liga; K.sh = { haq: T.haq, imzo: T.imzo, muddat: T.muddat, vada: T.vada };
+    // Klub kuchi asl kuchi bilan yangi ligasining o'rtachasi orasiga intiladi: yuqoriga chiqqan klub futbolchi oladi, tushgani sotadi
+    const N = K.keyingi, D = K.dunyo, kocha = T.klub !== idK(K), old = klub(K).nom; D.lig = N.lig; D.lig.forEach((l, n) => l.forEach((id) => { const b = M.KLUBLAR[id].kuch, q = b + (M.LIGA[n].orta - M.LIGA[(id / 8) | 0].orta) * 0.6; D.kuch[id] = Math.round(clamp(D.kuch[id] + 1.5 * gauss(K) + (q - D.kuch[id]) * (n === ((id / 8) | 0) ? 0.3 : 0.6), q - 5, q + 5)); }));
+    K.mavsum++; K.siz.yosh++; K.siz.E = 90; const s = K.siz;
+    if (kocha) K.eski = { id: idK(K), raq: K.raq.ism };
+    ligaTuz(K, D.lig[T.liga], T.liga); K.men = D.lig[T.liga].indexOf(T.klub); K.keyingi = null; const kuch = K.klublar[K.men].kuch;
+    if (kocha) { // yangi jamoa: ishonch va munosabat noldan yig'iladi, raqobatchi ham boshqa
+      const o = jamoa(K); K.klubdan = K.mavsum; s.ishonch = { yuqori: 42, zaxira: 32, boshqa: 55 }[T.tur] || 45; s.munosabat = 45; s.murab = 0; K.odam.raqib = 45; K.raq = { ism: s.poz === 'hujumchi' ? o.old : o.ong, mahorat: T.tur === 'boshqa' ? Math.max(kuch, s.mahorat - 2) : Math.max(kuch + (T.tur === 'zaxira' ? 5 : 2), s.mahorat + 2), ishonch: 55 };
+    } else { s.ishonch += (50 - s.ishonch) * 0.3; K.raq.ishonch = 55; K.raq.mahorat = Math.max(K.raq.mahorat, s.mahorat - 2, kuch + 1); }
+    const f = s.forma.slice(-2); mavsumBoshi(K); s.forma = kocha ? [6.2, 6.2] : f; if (T.imzo) pul(K, T.imzo); K.odam.skaut *= 0.6;
+    xabar(K, jamoa(K).mur, kocha ? `${klub(K).nom} jamoasiga xush kelibsiz. ${old}da yaxshi o'ynaganingizni bilaman, lekin bu yerda o'rinni ${K.raq.ism} egallab turibdi. ${T.vada ? "Va'damiz kuchda: o'ynaysiz." : "Mashg'ulotda ko'rsating, keyin gaplashamiz."}` : `${K.mavsum}-mavsum boshlandi${T.liga > eskiLiga ? `, endi ${liga(K).nom.toLowerCase()}damiz` : T.liga < eskiLiga ? `. ${liga(K).nom}ga tushdik, maqsad bitta: darrov qaytish` : ''}. O'tgan yilgi ishonch saqlanadi, lekin o'rin har hafta yangidan yutiladi.`);
     return K;
   }
 
@@ -10828,14 +11102,21 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
       K.siz.k = Object.fromEntries(KN.map((n) => [n, K.siz.mahorat])); K.siz.usul = Object.fromEntries(Object.keys(M.USUL).map((u) => [u, 0])); K.mashg = { tur: 'zarba', oyna: true }; K.sinovN = null; K.v = 2;
     }
     if (K.v === 2) { // K2: pul va voqealar yo'q edi. O'tgan haftalar maoshi beriladi, maydon hikoyasi shu haftadan boshlanadi
-      if (!K.siz.mavsum) return null; const n = K.hafta - 1; Object.assign(K, boshHayot(), { navbat: [], kutil: [], taklif: 0, takliflar: null }); K.maydon.ovoz += n; Object.assign(K.siz, { pul: n * M.PUL.haq, murab: 0, butsi: null }); K.siz.mavsum.kirim = n * M.PUL.haq; K.siz.mavsum.chiqim = 0; K.v = 3; if (K.hol === 'yakun') K.takliflar = takliflar(K);
+      if (!K.siz.mavsum) return null; const n = K.hafta - 1; Object.assign(K, boshHayot(), { navbat: [], kutil: [], taklif: 0, takliflar: null }); K.maydon.ovoz += n; Object.assign(K.siz, { pul: n * M.PUL.haq, murab: 0, butsi: null }); K.siz.mavsum.kirim = n * M.PUL.haq; K.siz.mavsum.chiqim = 0; K.v = 3;
     }
-    if (!son(K.siz.pul) || !son(K.siz.murab) || !K.odam || !['ota', 'raqib', 'skaut'].every((n) => son(K.odam[n])) || !K.maydon || !son(K.maydon.ovoz) || !K.sh || !son(K.sh.haq) || !son(K.sh.vada) || !K.bayroq || !K.korilgan || !Array.isArray(K.navbat) || !Array.isArray(K.kutil) || (K.siz.butsi && !['zarba', 'tezlik'].includes(K.siz.butsi)) || (K.hol === 'yakun' && !(Array.isArray(K.takliflar) && K.takliflar.length && K.takliflar.every((t) => t && son(t.haq))))) return null;
+    if (K.v === 3) { // K3: bitta liga bor edi, klub raqami jadvaldagi o'rni bilan bir xil. Qolgan ikki liga asl kuchi bilan qo'shiladi
+      if (K.men !== 0) return null; K.dunyo = dunyoBosh(); for (let i = 0; i < 8; i++) { if (!K.klublar[i] || !son(K.klublar[i].kuch)) return null; K.dunyo.kuch[i] = K.klublar[i].kuch; } ligaTuz(K, K.dunyo.lig[0], 0); K.klubdan = 1; K.eski = null; for (const y of K.tarix || []) Object.assign(y, { liga: 0, chiqish: '', sov: 0 }); K.v = 4;
+      if (K.hol === 'yakun' || K.yakun) { kochish(K); const x = K.keyingi.lig.findIndex((l) => l.includes(0)); Object.assign(K.yakun, { liga: 0, chiqish: x ? 'yuqori' : '', sov: 0 }); K.takliflar = takliflar(K); K.taklif = tanlanmagan(K); }
+    }
+    const L = (l) => Array.isArray(l) && l.length === 3 && l.every((q) => Array.isArray(q) && q.length === 8) && new Set(l.flat()).size === 24 && l.flat().every((id) => M.KLUBLAR[id]);
+    if (!K.dunyo || !L(K.dunyo.lig) || !Array.isArray(K.dunyo.kuch) || K.dunyo.kuch.length !== 24 || !K.dunyo.kuch.every(son) || !M.LIGA[K.liga] || !K.klublar.every((k, i) => k && k.id === K.dunyo.lig[K.liga][i] && son(k.kuch)) || !K.klublar[K.men] || (K.yakun && !(K.keyingi && L(K.keyingi.lig))) || (K.eski && !M.KLUBLAR[K.eski.id])) return null;
+    for (const k of K.klublar) k.nom = M.KLUBLAR[k.id].nom;
+    if (!son(K.siz.pul) || !son(K.siz.murab) || !K.odam || !['ota', 'raqib', 'skaut'].every((n) => son(K.odam[n])) || !K.maydon || !son(K.maydon.ovoz) || !K.sh || !son(K.sh.haq) || !son(K.sh.vada) || !K.bayroq || !K.korilgan || !Array.isArray(K.navbat) || !Array.isArray(K.kutil) || (K.siz.butsi && !['zarba', 'tezlik'].includes(K.siz.butsi)) || (K.hol === 'yakun' && !(Array.isArray(K.takliflar) && K.takliflar.length && K.takliflar.every((t) => t && son(t.haq) && M.KLUBLAR[t.klub] && M.LIGA[t.liga])))) return null;
     if (!K.takliflar) K.taklif = 0; else if (!K.takliflar[K.taklif]) K.taklif = tanlanmagan(K); K.navbat = K.navbat.filter((v) => v && VQ.BY[v.id] && (v.n === undefined || typeof v.n === 'string')); K.kutil = K.kutil.filter((v) => v && VQ.BY[v.id] && VQ.BY[v.id].j[v.j] && VQ.BY[v.id].j[v.j].keyin && v.v);
     if (!K.siz.k || !KN.every((n) => son(K.siz.k[n])) || !K.siz.usul || !Object.keys(M.USUL).every((u) => son(K.siz.usul[u])) || !K.mashg || !M.MASHQ[K.mashg.tur]) return null;
     return K;
   }
-  return { OVOZ, foyda, maydonFoyda, dokon, sotibOl, voqea, javob, voqeaYop, KN, jamoaKon, usulDaraja, usullar, sinovSozi, V, HAFTALAR, YARIM, BOSH, OGIR, yangi, tanla, davom, energiyaYoli, taxmin, tanlov, raqib, daraja, matchSozi, matchTugadi, tartib, orin, keyingiMavsum, yozuv, oqi, yig };
+  return { klub, liga, jamoa, narx, mukofot, ishHaq, uslubi, qiziqish, takliflar, OVOZ, foyda, maydonFoyda, dokon, sotibOl, voqea, javob, voqeaYop, KN, jamoaKon, usulDaraja, usullar, sinovSozi, V, HAFTALAR, YARIM, BOSH, OGIR, yangi, tanla, davom, energiyaYoli, taxmin, tanlov, raqib, daraja, matchSozi, matchTugadi, tartib, orin, keyingiMavsum, yozuv, oqi, yig };
 });
 </script>
 <script>
@@ -10916,7 +11197,7 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   /* ---------- Hafta ---------- */
   function sarlavha(hf) {
     const q = K.reja[hf - 1], r = C.raqib(K, hf);
-    if (q.tur === 'tayyor') return "Tayyorgarlik haftasi, match yo'q"; const b = q.tur === 'liga' ? `Liga, ${q.n + 1}-tur` : `Mahalla kubogi, ${M.KUBOK[q.b].toLowerCase()}`;
+    if (q.tur === 'tayyor') return "Tayyorgarlik haftasi, match yo'q"; const b = q.tur === 'liga' ? `${C.liga(K).nom}, ${q.n + 1}-tur` : `${C.liga(K).kubok}, ${M.KUBOK[q.b].toLowerCase()}`;
     return r || K.natijalar.some((x) => x.h === hf) ? b : `${b}. Siz qatnashmaysiz`;
   }
   function energiya(y) {
@@ -10928,10 +11209,10 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
       KQ.map((k, d) => h('text', { x: X(d), y: 87, class: d === d0 ? 'bugun' : '' }, k)));
   }
   function rejaJadvali() {
-    const FOYDA = { mashq: "Ko'nikma, tanlov bali", jamoa: "Ko'proq pas olasiz", organ: 'Raqib darajasi, topshiriq', kocha: 'Usul ochkosi, maydon', ish: `${M.PUL.ish} ming so'm`, dam: "Qo'shimcha kuch" }, ish = Object.keys(M.ISH), r = C.raqib(K);
+    const FOYDA = { mashq: "Ko'nikma, tanlov bali", jamoa: "Ko'proq pas olasiz", organ: 'Raqib darajasi, topshiriq', kocha: 'Usul ochkosi, maydon', ish: pulS(C.ishHaq(K)), dam: "Qo'shimcha kuch" }, ish = Object.keys(M.ISH), r = C.raqib(K);
     const band = (d, t) => h('td', { class: 'band', rowspan: ish.length }, h('span', { style: 'writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;color:var(--xira)' }, t));
     return h('table', { class: 'reja' }, h('colgroup', null, h('col', { style: 'width:37.3%' }), KQ.map(() => h('col', null))),
-      ish.map((k, n) => h('tr', null, h('th', { scope: 'row' }, M.ISH[k].nom.replace(' bilan vaqt', '').replace('Novvoyxonada ish', 'Ish: novvoyxona'), h('small', null, FOYDA[k])), KQ.map((_, d) => C.BOSH.includes(d)
+      ish.map((k, n) => h('tr', null, h('th', { scope: 'row' }, k === 'ish' ? C.liga(K).ish[1] : M.ISH[k].nom.replace(' bilan vaqt', ''), h('small', null, FOYDA[k])), KQ.map((_, d) => C.BOSH.includes(d)
         ? h('td', null, h('label', { title: `${M.KUN[d]}: ${M.ISH[k].nom}, energiya ${M.ISH[k].E || '+'}` }, h('input', { type: 'radio', name: 'kun' + d, value: k, 'aria-label': `${M.KUN[d]}: ${M.ISH[k].nom}`, checked: K.rejam[d] === k, disabled: d < K.kun, onchange: () => { K.rejam[d] = k; saqla(); chiz(); } })))
         : n ? null : band(d, d === 0 ? 'Dam' : d === 6 ? (r ? 'Match' : 'Dam') : "Jamoa mashg'uloti")))));
   }
@@ -10966,31 +11247,46 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   }
   function matchE() {
     const r = C.raqib(K), t = C.tanlov(K), H = K.hafta_, o = C.tartib(K), or = o.findIndex((q) => q.i === r.klub) + 1; if (H.organ && !H.vazifa) H.vazifa = 'qaytar';
-    const U = Object.entries(M.KLUBLAR[r.klub].uslub || {}).sort((a, b) => b[1] - a[1]).map(([n]) => M.KONIK[n]);
+    const us = C.uslubi(K, r.klub), U = Object.entries(C.klub(K, r.klub).uslub || {}).sort((a, b) => b[1] - a[1]).map(([n]) => M.KONIK[n]);
     return [[h('h1', null, 'Match kuni'), p(sarlavha(K.hafta), 'xira'), sinovNatija(),
-      juftlik([['Raqib', klub(r.klub) + (o[0].o ? `, ${or}-o'rin` : '')], r.tur === 'liga' && ['Qayerda', r.uy ? 'Uyda' : 'Safarda'], ['Raqib darajasi', H.organ ? DARAJA[C.daraja(K, r.klub)] : "O'rganmagansiz"], H.organ && U.length === 2 && ['Kuchli tomoni', U[0]], H.organ && U.length === 2 && ['Zaif tomoni', U[1]], r.tur === 'kubok' && ["Durang bo'lsa", 'Oltin gol, keyin penalti'], r.tur === 'kubok' && !K.maydon.hal && ['Yutsangiz', "Maydon tarafdorlari ko'payadi"]]),
+      juftlik([['Raqib', klub(r.klub) + (o[0].o ? `, ${or}-o'rin` : '')], r.tur === 'liga' && ['Qayerda', r.uy ? 'Uyda' : 'Safarda'], ['Raqib darajasi', H.organ ? DARAJA[C.daraja(K, r.klub)] : "O'rganmagansiz"], us ? ['Uslubi', M.TAKTIKA[us][0]] : null, H.organ && U.length === 2 && ['Kuchli tomoni', U[0]], H.organ && U.length === 2 && ['Zaif tomoni', U[1]], r.tur === 'kubok' && ["Durang bo'lsa", 'Oltin gol, keyin penalti'], r.tur === 'kubok' && !K.maydon.hal && ['Yutsangiz', "Maydon tarafdorlari ko'payadi"]]), us && p(M.TAKTIKA[us][1], 'uslubM'),
       h('h2', null, t.asosiy ? 'Asosiy tarkibdasiz' : 'Zaxiradasiz'),
       p(t.kelishuv === 'asos' ? 'Murabbiy bilan kelishganingizdek, matchni siz boshlaysiz.' : t.kelishuv ? `Kelishuvga ko'ra ${K.raq.ism} boshlaydi, siz birinchi bo'lim o'rtasida tushasiz.` : t.asosiy ? (t.dam && t.farq <= 0 ? `${K.raq.ism} bugun dam oladi. O'zingizni ko'rsatish uchun yaxshi imkoniyat.` : `Tanlov bali: siz ${son(t.siz.jami)}, ${K.raq.ism} ${son(t.raq.jami)}.`) : `${t.tushish < C.YARIM ? "Birinchi bo'lim o'rtasida" : "Ikkinchi bo'limda"} ${K.raq.ism} o'rniga tushasiz. Tanlov bali: siz ${son(t.siz.jami)}, u ${son(t.raq.jami)}.`),
       H.organ ? tanlov('vazifa', 'Topshiriqni tanlang', Object.entries(M.VAZIFA), H.vazifa, (v) => { H.vazifa = v; saqla(); }) : [h('h2', null, 'Topshiriq'), p('Murabbiy maydonga chiqayotganda aytadi. Bajarsangiz, ishonchi ortadi.')]], 'Matchga chiqish', matchga];
   }
   function natijaE() {
-    const N = K.natija, [a, b] = N.hisob, fikr = K.xabar.find((x) => x.kim === M.MURABBIY && x.h === N.h && x.m === K.mavsum), L = N.log.slice().sort((x, y) => Math.abs(y.v) - Math.abs(x.v)), bosh = L.slice(0, 5), qol = L.slice(5).reduce((s, x) => s + x.v, 0), f = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + son(Math.abs(v), Math.abs((v * 10) % 1) > 0.01 && Math.abs((v * 10) % 1) < 0.99 ? 2 : 1);
+    const N = K.natija, [a, b] = N.hisob, fikr = K.xabar.find((x) => x.kim === C.jamoa(K).mur && x.h === N.h && x.m === K.mavsum), L = N.log.slice().sort((x, y) => Math.abs(y.v) - Math.abs(x.v)), bosh = L.slice(0, 5), qol = L.slice(5).reduce((s, x) => s + x.v, 0), f = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + son(Math.abs(v), Math.abs((v * 10) % 1) > 0.01 && Math.abs((v * 10) % 1) < 0.99 ? 2 : 1);
     if (fikr) fikr.yangi = false; // shu yerda o'qildi
     return [[h('h1', null, a > b ? "G'alaba" : a === b ? 'Durang' : "Mag'lubiyat"), p(`${klub(N.klub)}${N.tur === 'liga' ? (N.uy ? ', uyda' : ', safarda') : `, kubok, ${M.KUBOK[N.b].toLowerCase()}`}${N.pen ? '. Penaltilar hal qildi' : ''}`, 'xira'),
-      h('div', { class: 'natijaK' }, h('span', null, 'Hisob', h('b', null, `${a}:${b}`)), h('span', null, 'Reytingingiz', h('b', null, son(N.rey)))), fikr && p(`${M.MURABBIY}: ${fikr.matn}`),
+      h('div', { class: 'natijaK' }, h('span', null, 'Hisob', h('b', null, `${a}:${b}`)), h('span', null, 'Reytingingiz', h('b', null, son(N.rey)))), fikr && p(`${C.jamoa(K).mur}: ${fikr.matn}`),
       juftlik([['Gol va golli pas', `${N.gol} va ${N.pas}`], N.tur === 'liga' && ["Ligadagi o'rin", N.oldin.orin === N.orin || K.natijalar.length < 2 ? `${N.orin}` : `${N.oldin.orin} → ${N.orin}`], ['Murabbiy ishonchi', `${Math.round(N.oldin.ishonch)} → ${Math.round(N.ishonch)}`], ['Topshiriq', N.vazifaOk ? 'Bajarildi' : 'Bajarilmadi'], N.pul && ['Bu hafta ishlagan pulingiz', pulS(N.pul.haq + N.pul.galaba + N.pul.gol + N.pul.kubok)], N.ovoz > 0.05 && ['Maydon tarafdorlari', `+${son(N.ovoz, 1)}%`]]),
       (N.usul || []).map(([u, d]) => p(`${M.USUL[u].nom}: ${d}-darajaga chiqdi. Raqiblar endi shu usulga ko'proq aldanadi.`, 'yutuq')),
       h('h2', null, "Reyting nimadan yig'ildi"), juftlik([["Boshlang'ich", '6,0'], ...bosh.map((x) => [x.text + (x.n > 1 ? ` (${x.n} marta)` : ''), f(x.v)]), L.length > 5 && ['Qolganlari', f(qol)]])], K.yakun ? 'Mavsum yakuniga' : 'Keyingi haftaga', keyingi];
   }
+  // t: core.js dagi taklif. O'z klubingiz va boshqa klublarning sharti bir xil ko'rinishda, klub nomi va ligasi bilan
+  const oylik = (t) => `Haftasiga ${pulS(t.haq)}${t.imzo ? `, hozir ${pulS(t.imzo)} imzo puli` : ''}.`;
   const SHART = {
-    uzoq: (t) => ['Ikki yillik', `Haftasiga ${pulS(t.haq)}, hozir ${pulS(t.imzo)} imzo puli. Ikki mavsum o'zgarmaydi.`], maosh: (t) => ['Yuqori maosh', `Haftasiga ${pulS(t.haq)}. Asosiy tarkib va'da qilinmaydi.`],
-    vaqt: (t) => ["O'yin vaqti", `Haftasiga ${pulS(t.haq)}. Matchlarning ${Math.round(t.vada * 100)} foizida asosiy tarkib va'da qilinadi.`], davom: (t) => ['Amaldagi shartnoma', `Haftasiga ${pulS(t.haq)}. Oldin imzolagansiz, yana bir mavsum.`] };
+    uzoq: () => ['Qolish: ikki yillik', "Ikki mavsum o'zgarmaydi."], maosh: () => ['Qolish: yuqori maosh', "Asosiy tarkib va'da qilinmaydi."], davom: () => ['Amaldagi shartnoma', 'Oldin imzolagansiz, yana bir mavsum.'],
+    vaqt: (t) => ["Qolish: o'yin vaqti", `Matchlarning ${Math.round(t.vada * 100)} foizida asosiy tarkib va'da qilinadi.`],
+    yuqori: (t) => [t.liga > K.liga ? "Yuqori ligaga o'tish" : 'Kuchliroq klub', "Ikki yillik. Ishonch va o'rin noldan yutiladi."], zaxira: () => ['Kuchli klub zaxirasi', "Eng yaxshi maosh, lekin o'ringa kuchli raqobatchi bor. Zaxiradan boshlaysiz."],
+    boshqa: (t) => [`${C.liga(K).qisqa} ligasida qolish`, `Matchlarning ${Math.round(t.vada * 100)} foizida asosiy tarkib va'da qilinadi.`] };
+  const DARAJA2 = (id) => { const f = K.dunyo.kuch[id] - K.siz.mahorat; return f >= 9 ? 'sizdan ancha kuchli jamoa' : f >= 3 ? 'sizdan kuchliroq jamoa' : f > -4 ? 'sizga teng jamoa' : 'siz yetakchi bo\'ladigan jamoa'; };
+  function shartKarta(t, i, fn) {
+    const [n, m] = SHART[t.tur](t), k = M.KLUBLAR[t.klub], boshqa = t.klub !== K.klublar[K.men].id;
+    return h('label', null, h('input', { type: 'radio', name: 'shart', checked: i === K.taklif, onchange: () => fn(i) }), h('span', { class: boshqa ? 'boshqa' : '', style: `--belgi:${k.forma ? k.forma.belgi : '#f4b400'}` }, h('small', null, n), h('b', null, `${k.nom}, ${M.LIGA[t.liga].nom.toLowerCase()}`), boshqa ? `${oylik(t)} ${m} Bu ${DARAJA2(t.klub)}.` : `${oylik(t)} ${m}`));
+  }
+  function kochishM(Y) { // ligalar o'rtasidagi harakat, hozirgi ligangiz uchun
+    const N = K.keyingi, nom = (a) => a.map((id) => M.KLUBLAR[id].nom).join(' va '), L = Y.liga; return juftlik([L < 2 && ['Yuqoriga chiqdi', nom(N.chiq[L])], L > 0 && ['Pastga tushdi', nom(N.tush[L - 1])], ...[0, 1, 2].filter((l) => l !== L).map((l) => [`${M.LIGA[l].qisqa} chempioni`, M.KLUBLAR[N.chemp[l]].nom])]);
+  }
   function yakunE() {
-    const Y = K.yakun, yozuv = () => (K.taklif < 0 ? 'Shartnomani tanlash' : `${K.mavsum + 1}-mavsumni boshlash`); return [[h('h1', null, Y.orin === 1 ? 'Chempionsiz!' : `${Y.mavsum}-mavsum tugadi`), p(`${Y.klub} ${Y.ochko} ochko bilan ${Y.orin}-o'rinda.${Y.orin === 1 ? '' : ` Chempion: ${klub(Y.chempion)}.`}`),
-      juftlik([['Matchlar (asosiy tarkibda)', `${Y.o} (${Y.asosiy})`], ['Gol', String(Y.gol)], ['Golli pas', String(Y.pas)], ["O'rtacha reyting", son(Y.rey, 2)], ['Eng yaxshi reyting', son(Y.eng)], ['Mahalla kubogi', Y.kubok === "g'olib" ? "G'olib" : `${Y.kubok[0].toUpperCase()}${Y.kubok.slice(1)}da yutqazdingiz`], ['Mahorat', `45 → ${son(Y.mahorat)}`].map((v, i) => (i && K.tarix.length > 1 ? son(Y.mahorat) : v)), Y.k && ["Eng kuchli ko'nikma", ((n) => `${M.KONIK[n]}, ${son(Y.k[n])}`)(C.KN.slice().sort((a, b) => Y.k[b] - Y.k[a])[0])]]),
-      Y.maydon && [h('h2', null, Y.maydon === 'bor' ? 'Maydon qoldi!' : 'Maydon buziladi'), p(Y.maydon === 'bor' ? `Mahallaning ${Y.ovoz} foizi maydonni yoqladi. Keyingi mavsumda uyda sizni ko'proq odam qo'llaydi va uy maydoni kuchliroq yordam beradi.` : `Maydonni atigi ${Y.ovoz} foiz yoqladi, yarmidan ko'pi kerak edi. Keyingi mavsumda uy matchlari begona maydonda, uy maydonining foydasisiz o'tadi.`)],
-      h('h2', null, K.takliflar.length > 1 ? 'Shartnomani tanlang' : 'Shartnoma'), K.takliflar.length > 1 && p(`Hozir haftasiga ${pulS(K.sh.haq)} olasiz.`, 'xira'), h('div', { class: 'shartlar', role: 'radiogroup', 'aria-label': 'Shartnoma' }, K.takliflar.map((t, i) => { const [n, m] = SHART[t.tur](t); return h('label', null, h('input', { type: 'radio', name: 'shart', checked: i === K.taklif, onchange: () => { K.taklif = i; saqla(); $('keyingiT').textContent = yozuv(); } }), h('span', null, h('b', null, n), m)); })),
-      h('h2', null, 'Keyingi mavsum'), p(`Siz ${K.siz.yosh + 1} yoshda bo'lasiz. Mahorat, pul va munosabatlar saqlanadi. Jadval noldan boshlanadi, butsi yangilanadi.`)], yozuv(), () => { if (K.taklif >= 0) return mavsum(); const q = document.querySelector('.shartlar'); q.scrollIntoView({ block: 'center' }); q.querySelector('input').focus({ preventScroll: true }); }];
+    const Y = K.yakun, L = M.LIGA[Y.liga], tanla = (i) => { K.taklif = i; saqla(); $('keyingiT').textContent = yozuv(); }, yozuv = () => { const t = K.takliflar[K.taklif]; return !t ? 'Shartnomani tanlash' : t.klub !== K.klublar[K.men].id ? `${M.KLUBLAR[t.klub].nom} klubiga o'tish` : `${K.mavsum + 1}-mavsumni boshlash`; };
+    const bosh = Y.orin === 1 ? (Y.liga === 2 ? 'Respublika chempionisiz!' : 'Chempionsiz!') : Y.chiqish === 'yuqori' ? 'Yuqori ligaga chiqdingiz!' : Y.chiqish === 'quyi' ? 'Ligadan tushdingiz' : `${Y.mavsum}-mavsum tugadi`, kb = Y.kubok || 'chorak final';
+    return [[h('h1', null, bosh), p(`${Y.klub} ${Y.ochko} ochko bilan ${Y.orin}-o'rinda.${Y.orin === 1 ? '' : ` Chempion: ${M.KLUBLAR[Y.chempion].nom}.`}${Y.chiqish === 'yuqori' ? ` Klub keyingi mavsumda ${M.LIGA[Y.liga + 1].nom.toLowerCase()}da o'ynaydi.` : Y.chiqish === 'quyi' ? ` Klub keyingi mavsumda ${M.LIGA[Y.liga - 1].nom.toLowerCase()}da o'ynaydi.` : ''}`),
+      juftlik([['Matchlar (asosiy tarkibda)', `${Y.o} (${Y.asosiy})`], ['Gol', String(Y.gol)], ['Golli pas', String(Y.pas)], ["O'rtacha reyting", son(Y.rey, 2)], ['Eng yaxshi reyting', son(Y.eng)], [L.kubok, kb === "g'olib" ? "G'olib" : `${kb[0].toUpperCase()}${kb.slice(1)}da yutqazdingiz`], Y.sov > 0 && ['Klub mukofoti', pulS(Y.sov)], ['Mahorat', K.tarix.length > 1 ? `${son(K.tarix[K.tarix.length - 2].mahorat)} → ${son(Y.mahorat)}` : `45 → ${son(Y.mahorat)}`], Y.k && ["Eng kuchli ko'nikma", ((n) => `${M.KONIK[n]}, ${son(Y.k[n])}`)(C.KN.slice().sort((a, b) => Y.k[b] - Y.k[a])[0])]]),
+      Y.maydon && [h('h2', null, Y.maydon === 'bor' ? 'Maydon qoldi!' : 'Maydon buziladi'), p(Y.maydon === 'bor' ? `Mahallaning ${Y.ovoz} foizi maydonni yoqladi. Anorzorda qolsangiz, keyingi mavsumda uyda sizni ko'proq odam qo'llaydi.` : `Maydonni atigi ${Y.ovoz} foiz yoqladi, yarmidan ko'pi kerak edi. Endi Anorzorning uy matchlari begona maydonda, uy foydasisiz o'tadi.`)],
+      h('h2', null, 'Ligalar'), kochishM(Y),
+      h('h2', null, K.takliflar.length > 1 ? 'Shartnomani tanlang' : 'Shartnoma'), Y.vada > 0 && Y.asosiyF < Y.vada && p("Klub va'da qilgan o'yin vaqtini bermadi. Boshqa klublar buni biladi.", 'xira'), K.takliflar.length > 1 && p(`Hozir haftasiga ${pulS(K.sh.haq)} olasiz.`, 'xira'), h('div', { class: 'shartlar', role: 'radiogroup', 'aria-label': 'Shartnoma' }, K.takliflar.map((t, i) => shartKarta(t, i, tanla))),
+      h('h2', null, 'Keyingi mavsum'), p(`Siz ${K.siz.yosh + 1} yoshda bo'lasiz. Mahorat va pul saqlanadi. Boshqa klubga o'tsangiz, murabbiy ishonchi va jamoadagi munosabat yangidan boshlanadi. Do'konda narx har mavsum oshadi, butsi yangilanadi.`)], yozuv(), () => { if (K.taklif >= 0) return mavsum(); const q = document.querySelector('.shartlar'); q.scrollIntoView({ block: 'center' }); q.querySelector('input').focus({ preventScroll: true }); }];
   }
 
   /* ---------- Boshqa bo'limlar ---------- */
@@ -11003,47 +11299,48 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     const t = holat(), reja = K.hol === 'match' ? 'Bugun' : K.yakun ? 'Mavsum oxirida' : 'Hafta rejangiz bilan', Q = [['forma', 'Forma'], ['mahorat', 'Mahorat'], ['ishonch', 'Ishonch'], ['mashq', "Mashg'ulot"]], X = { dv: [30, 60], orqa: [110, 60], chap: [205, 26], ong: [205, 94], old: [300, 60] }, meniki = K.siz.poz === 'hujumchi' ? 'old' : 'ong';
     const kim = (q) => (q.rol === meniki && t.asosiy ? { ism: K.siz.ism, men: true } : { ism: q.rol === meniki ? K.raq.ism : q.ism });
     const xona = (q, x) => h('div', { class: x === 'siz' ? 'men' : '' }, h('b', null, son(t[x][q], 0)), chiz1(t[x][q]));
-    return [[h('h1', null, klub(K.men)), p(t.asosiy ? `${reja} asosiy tarkibdasiz.` : `${reja} zaxiradasiz: ${son(-t.farq)} ball yetmayapti.`),
+    return [[h('h1', null, klub(K.men)), p(`${C.liga(K).nom}, murabbiy ${C.jamoa(K).mur}`, 'xira'), p(t.asosiy ? `${reja} asosiy tarkibdasiz.` : `${reja} zaxiradasiz: ${son(-t.farq)} ball yetmayapti.`),
       h('div', { class: 'juft' }, h('span', { class: 'bosh men' }, K.siz.ism), h('span'), h('span', { class: 'bosh' }, K.raq.ism), h('div', { class: 'jami men' }, h('b', null, son(t.siz.jami))), h('span', null, 'Tanlov bali'), h('div', { class: 'jami' }, h('b', null, son(t.raq.jami))), Q.map(([q, n]) => [xona(q, 'siz'), h('span', null, `${n} ${C.OGIR[q] * 100}%`), xona(q, 'raq')]).flat()),
       p("Forma oxirgi 4 reytingdan, ishonch esa yaxshi o'yin va bajarilgan topshiriqdan ortadi.", 'xira izohQ'),
       h('h2', null, 'Yakshanba tarkibi'), h('svg', { class: 'tarkib', viewBox: '0 0 402 124', role: 'img', 'aria-label': 'Tarkib' }, h('rect', { x: 1, y: 1, width: 400, height: 122, rx: 6, fill: '#1d3b2c', stroke: '#4a6b57' }), h('line', { x1: 201, x2: 201, y1: 1, y2: 123, stroke: '#4a6b57' }), h('circle', { cx: 201, cy: 62, r: 22, fill: 'none', stroke: '#4a6b57' }),
-        M.JAMOA.filter((q) => X[q.rol] && q.ism !== 'Aziz').map((q) => { const [x, y] = X[q.rol], o = kim(q); return h('g', null, h('circle', { cx: x + 22, cy: y - 6, r: 8, fill: o.men ? '#ffc94d' : '#f4ead6' }), h('text', { x: x + 22, y: y + 20, style: o.men ? 'fill:#ffc94d;font-weight:600' : '' }, o.ism.slice(0, 14))); }))]];
+        Object.keys(X).map((rol) => ({ rol, ism: C.jamoa(K)[rol] })).map((q) => { const [x, y] = X[q.rol], o = kim(q); return h('g', null, h('circle', { cx: x + 22, cy: y - 6, r: 8, fill: o.men ? '#ffc94d' : '#f4ead6' }), h('text', { x: x + 22, y: y + 20, style: o.men ? 'fill:#ffc94d;font-weight:600' : '' }, o.ism.slice(0, 14))); }))]];
   }
   function jadvalE() {
-    const J = C.tartib(K), T = K.oxirgiTur || [], kubok = ichki === 'kubok', li = ([x, y, a, b]) => h('li', { class: x === K.men || y === K.men ? 'men' : '' }, h('span', null, klub(x)), h('b', null, a === undefined ? '–' : `${a}:${b}`), h('span', null, klub(y)));
+    const J = C.tartib(K), T = K.oxirgiTur || [], kubok = ichki === 'kubok', L = K.liga, li = ([x, y, a, b]) => h('li', { class: x === K.men || y === K.men ? 'men' : '' }, h('span', null, klub(x)), h('b', null, a === undefined ? '–' : `${a}:${b}`), h('span', null, klub(y)));
     const oxl = K.natijalar.length || J[0].o;
-    return [[h('h1', null, kubok ? 'Mahalla kubogi' : 'Mahalla ligasi'), h('div', { class: 'tanlov', role: 'radiogroup', 'aria-label': 'Musobaqa' }, [['', 'Liga'], ['kubok', 'Kubok']].map(([v, n]) => h('label', null, h('input', { type: 'radio', name: 'musobaqa', checked: ichki === v, onchange: () => { ichki = v; chiz(); } }), h('span', null, n)))),
-      kubok ? [K.kubok.tarix.map((R, i) => [h('h2', null, M.KUBOK[i]), h('ul', { class: 'hisoblar' }, R.map(li))]), K.kubok.juft.length ? [h('h2', null, `${M.KUBOK[K.kubok.b]}, ${K.reja.findIndex((q) => q.tur === 'kubok' && q.b === K.kubok.b) + 1}-hafta`), h('ul', { class: 'hisoblar' }, K.kubok.juft.map(li))] : p(`Kubok egasi: ${klub(K.kubok.golib)}.`)]
-        : [h('table', { class: 'jadval' }, h('tr', null, ['', 'Klub', "O'", 'G', 'D', 'M', 'Farq', 'Ochko'].map((x) => h('th', { scope: 'col' }, x))), J.map((q, i) => h('tr', { class: q.i === K.men ? 'men' : '' }, [i + 1, klub(q.i), q.o, q.g, q.d, q.m, (q.u - q.t > 0 ? '+' : '') + String(q.u - q.t).replace('-', '−'), q.ochko].map((x) => h('td', null, String(x)))))),
-          oxl && T.length ? [h('h2', null, "Oxirgi hafta natijalari"), h('ul', { class: 'hisoblar' }, T.map(li))] : p('Liga ikkinchi haftada boshlanadi.', 'xira')]].flat(3)];
+    return [[h('h1', null, ichki === 'ligalar' ? 'Ligalar' : kubok ? C.liga(K).kubok : C.liga(K).nom), h('div', { class: 'tanlov', role: 'radiogroup', 'aria-label': 'Musobaqa' }, [['', 'Liga'], ['kubok', 'Kubok'], ['ligalar', 'Hamma liga']].map(([v, n]) => h('label', null, h('input', { type: 'radio', name: 'musobaqa', checked: ichki === v, onchange: () => { ichki = v; chiz(); } }), h('span', null, n)))),
+      ichki === 'ligalar' ? [2, 1, 0].map((l) => [h('h2', null, M.LIGA[l].nom), h('ul', { class: 'klublar' }, K.dunyo.lig[l].slice().sort((a, b) => K.dunyo.kuch[b] - K.dunyo.kuch[a]).map((id) => h('li', { class: id === K.klublar[K.men].id ? 'men' : '', style: `--belgi:${M.KLUBLAR[id].forma ? M.KLUBLAR[id].forma.belgi : '#f4b400'}` }, M.KLUBLAR[id].nom)))]).concat(p("Har mavsum oxirida birinchi ikki klub yuqoriga chiqadi, oxirgi ikkitasi pastga tushadi.", 'xira'))
+        : kubok ? [K.kubok.tarix.map((R, i) => [h('h2', null, M.KUBOK[i]), h('ul', { class: 'hisoblar' }, R.map(li))]), K.kubok.juft.length ? [h('h2', null, `${M.KUBOK[K.kubok.b]}, ${K.reja.findIndex((q) => q.tur === 'kubok' && q.b === K.kubok.b) + 1}-hafta`), h('ul', { class: 'hisoblar' }, K.kubok.juft.map(li))] : p(`Kubok egasi: ${klub(K.kubok.golib)}.`)]
+        : [h('table', { class: 'jadval' }, h('tr', null, ['', 'Klub', "O'", 'G', 'D', 'M', 'Farq', 'Ochko'].map((x) => h('th', { scope: 'col' }, x))), J.map((q, i) => h('tr', { class: [q.i === K.men && 'men', L < 2 && i < 2 && 'chiq', L < 2 && i === 1 && 'chegara', L > 0 && i > 5 && 'tush', L > 0 && i === 5 && 'chegara'].filter(Boolean).join(' ') }, [i + 1, klub(q.i), q.o, q.g, q.d, q.m, (q.u - q.t > 0 ? '+' : '') + String(q.u - q.t).replace('-', '−'), q.ochko].map((x) => h('td', null, String(x)))))),
+          p([L < 2 && `Birinchi ikki o'rin ${M.LIGA[L + 1].nom.toLowerCase()}ga chiqadi.`, L > 0 && 'Oxirgi ikkitasi pastga tushadi.'].filter(Boolean).join(' '), 'xira izohQ'), oxl && T.length ? [h('h2', null, "Oxirgi hafta natijalari"), h('ul', { class: 'hisoblar' }, T.map(li))] : p('Liga ikkinchi haftada boshlanadi.', 'xira')]].flat(3)];
   }
   // Odamlar: munosabat nima berishi ham yozilgan
   function odamE() {
     const s = K.siz, o = K.odam, Y = K.maydon, soz = (v, a) => a.find(([c]) => v < c)[1], bir = (kim, v, holat, nima) => h('li', null, h('b', null, h('span', null, kim), h('small', null, holat)), v === null ? null : chiz1(v), nima);
-    return [Y.hal ? p(Y.hal === 'bor' ? "Maydon saqlanib qolgan. Uy matchlarida mahalla sizlar bilan." : "Maydon buzilgan. Uy matchlari begona maydonda o'tadi.") : h('div', { class: 'ovoz' }, h('div', null, h('span', null, 'Maydon tarafdorlari'), h('b', null, `${Math.round(Y.ovoz)}%`)), h('div', { class: 'chiziqcha' }, h('i', { style: `width:${Y.ovoz.toFixed(1)}%` })), p(`Mavsum oxirida mahalla ovoz beradi. Maydon qolishi uchun ${C.OVOZ} foizdan ko'pi kerak.`, 'xira')),
-      h('ul', { class: 'xabarlar odamlar' }, bir('Otangiz', o.ota, soz(o.ota, [[30, 'Sizdan xafa'], [50, 'Gapingiz kam'], [75, 'Yaxshi'], [101, 'Siz bilan faxrlanadi']]), "Aloqangiz yaxshi bo'lsa, maydon tarafdorlari sekinroq kamayadi."),
-        bir(`${M.MURABBIY}, murabbiy`, s.ishonch, soz(s.ishonch, [[30, 'Ishonmaydi'], [55, 'Kuzatyapti'], [75, 'Ishonadi'], [101, "To'liq ishonadi"]]), 'Tanlov balining 15 foizi.'),
+    const uy = !K.klublar[K.men].id; return [Y.hal ? (uy ? p(Y.hal === 'bor' ? "Maydon saqlanib qolgan. Uy matchlarida mahalla sizlar bilan." : "Maydon buzilgan. Uy matchlari begona maydonda o'tadi.") : null) : h('div', { class: 'ovoz' }, h('div', null, h('span', null, 'Maydon tarafdorlari'), h('b', null, `${Math.round(Y.ovoz)}%`)), h('div', { class: 'chiziqcha' }, h('i', { style: `width:${Y.ovoz.toFixed(1)}%` })), p(`Mavsum oxirida mahalla ovoz beradi. Maydon qolishi uchun ${C.OVOZ} foizdan ko'pi kerak.`, 'xira')),
+      h('ul', { class: 'xabarlar odamlar' }, bir('Otangiz', o.ota, soz(o.ota, [[30, 'Sizdan xafa'], [50, 'Gapingiz kam'], [75, 'Yaxshi'], [101, 'Siz bilan faxrlanadi']]), Y.hal ? "Uydagilar har matchingizni kuzatib boradi." : "Aloqangiz yaxshi bo'lsa, maydon tarafdorlari sekinroq kamayadi."),
+        bir(`${C.jamoa(K).mur}, murabbiy`, s.ishonch, soz(s.ishonch, [[30, 'Ishonmaydi'], [55, 'Kuzatyapti'], [75, 'Ishonadi'], [101, "To'liq ishonadi"]]), 'Tanlov balining 15 foizi.'),
         bir(`${K.raq.ism}, raqobatchingiz`, o.raqib, soz(o.raqib, [[25.01, 'Dushman'], [45, 'Sovuq'], [65, 'Hurmat qiladi'], [101, "Do'st"]]), o.raqib >= 65 ? "Birga mashq qilasiz: mashg'ulot foydasi 10 foiz ko'p." : o.raqib <= 25 ? 'Janjal jamoadagi munosabatni har hafta tushiradi.' : "Do'st bo'lsa, mashg'ulot foydasi 10 foiz oshadi."),
         bir('Jamoadoshlar', s.munosabat, soz(s.munosabat, [[35, 'Begonasiraydi'], [60, 'Oddiy'], [80, 'Yaxshi'], [101, 'Bir oila']]), "Yaxshi bo'lsa, matchda sizga ko'proq pas keladi."),
-        bir('Olimov, skaut', null, !K.bayroq.skaut && o.skaut < 1 ? "Hali ko'rinmagan" : soz(o.skaut, [[15, 'Qiziqmadi'], [35, "Ismingizni bilib oldi"], [60, 'Kuzatyapti'], [101, 'Shahar klublariga maqtayapti']]), "Fikri yaxshi bo'lsa, mavsum oxiridagi shartnomangiz qimmatroq bo'ladi."))];
+        bir('Olimov, skaut', null, !K.bayroq.skaut && o.skaut < 1 ? "Hali ko'rinmagan" : soz(o.skaut, [[15, 'Qiziqmadi'], [35, "Ismingizni bilib oldi"], [60, 'Kuzatyapti'], [101, `Sizni maqtayapti: ${C.liga(K).yuq} tinglaydi`]]), "Fikri yaxshi bo'lsa, mavsum oxirida boshqa klublardan taklif keladi va shartnoma qimmatroq bo'ladi."))];
   }
   function xabarE() { const od = ichki === 'odam'; return [[h('h1', null, od ? 'Odamlar' : 'Xabarlar'), h('div', { class: 'tanlov', role: 'radiogroup', 'aria-label': "Ko'rinish" }, [['', 'Xabarlar'], ['odam', 'Odamlar']].map(([v, n]) => h('label', null, h('input', { type: 'radio', name: 'xabarT', checked: ichki === v, onchange: () => { ichki = v; chiz(); } }), h('span', null, n)))), od ? odamE() : h('ul', { class: 'xabarlar' }, K.xabar.map((x) => h('li', { class: x.yangi ? 'yangi' : '' }, h('b', null, h('span', null, x.kim), h('small', null, `${x.m > 1 || K.mavsum > 1 ? x.m + '-mavsum, ' : ''}${x.h}-hafta`)), x.matn)))].flat()]; }
   function dokonE() {
     const s = K.siz, S = s.mavsum, ol = (id) => { const oldin = C.yozuv(K); if (!C.sotibOl(K, id)) return; saqla(); ogoh = [`Olindi: ${M.DOKON[id].nom}. `, h('button', { class: 'havola', type: 'button', onclick: () => { const q = C.oqi(oldin); if (q) { K = q; saqla(); } ogoh = 'Xarid bekor qilindi.'; chiz(); } }, 'Bekor qilish')]; chiz(true); };
     const qator = (id) => { const x = M.DOKON[id], q = C.dokon(K, id); if (id === 'maydon' && K.maydon.hal) return null; const butsi = (id === 'zarba' || id === 'tezlik') && s.butsi && s.butsi !== id;
-      return h('li', null, h('div', null, h('b', null, x.nom), h('small', null, x.izoh + (id === 'maydon' ? `: tarafdorlar hozir +${son(C.maydonFoyda(K), 1)}%` : '') + (butsi && q !== 'yopiq' ? ". Hozirgi butsingiz o'rniga" : ''))), q === 'bor' ? h('span', { class: 'bor' }, id === 'murab' ? `Yana ${s.murab} hafta` : id === 'massaj' ? 'Shu hafta bor' : 'Kiyib yuribsiz') : h('div', { class: 'olish' }, h('button', { class: 'oddiy', type: 'button', disabled: q !== 'ol', onclick: () => ol(id), 'aria-label': `${x.nom}, ${pulS(x.narx)}: olish` }, pulS(x.narx, true)), q === 'kam' ? h('small', null, `${pulS(x.narx - s.pul, true)} yetmaydi`) : q === 'yopiq' ? h('small', null, K.hol === 'yakun' ? 'Yangi mavsumda' : 'Hafta boshida') : null)); };
+      return h('li', null, h('div', null, h('b', null, x.nom), h('small', null, x.izoh + (id === 'maydon' ? `: tarafdorlar hozir +${son(C.maydonFoyda(K), 1)}%` : '') + (butsi && q !== 'yopiq' ? ". Hozirgi butsingiz o'rniga" : ''))), q === 'bor' ? h('span', { class: 'bor' }, id === 'murab' ? `Yana ${s.murab} hafta` : id === 'massaj' ? 'Shu hafta bor' : 'Kiyib yuribsiz') : h('div', { class: 'olish' }, h('button', { class: 'oddiy', type: 'button', disabled: q !== 'ol', onclick: () => ol(id), 'aria-label': `${x.nom}, ${pulS(C.narx(K, id))}: olish` }, pulS(C.narx(K, id), true)), q === 'kam' ? h('small', null, `${pulS(C.narx(K, id) - s.pul, true)} yetmaydi`) : q === 'yopiq' ? h('small', null, K.hol === 'yakun' ? 'Yangi mavsumda' : 'Hafta boshida') : null)); };
     return [[h('h1', null, "Do'kon"), h('div', { class: 'natijaK pulK' }, h('span', null, 'Pulingiz', h('b', null, pulS(s.pul)))), h('ul', { class: 'mollar' }, Object.keys(M.DOKON).map(qator)),
-      h('h2', null, 'Pul qayerdan keladi'), juftlik([['Haftalik maosh', pulS(K.sh.haq)], ["G'alaba", pulS(M.PUL.galaba)], ['Har bir gol', pulS(M.PUL.gol)], ['Novvoyxonada bir kun', pulS(M.PUL.ish)], ['Kubok', pulS(M.PUL.kubok)], ['Bu mavsum topdingiz', pulS(S.kirim)], ['Bu mavsum sarfladingiz', pulS(S.chiqim)]])]];
+      h('h2', null, 'Pul qayerdan keladi'), juftlik([['Haftalik maosh', pulS(K.sh.haq)], ["G'alaba", pulS(C.mukofot(K, 'galaba'))], ['Har bir gol', pulS(C.mukofot(K, 'gol'))], [`${C.liga(K).ish[0]}, bir kun`, pulS(C.ishHaq(K))], ['Kubok', pulS(C.mukofot(K, 'kubok'))], [K.liga < 2 ? 'Yuqori ligaga chiqish' : 'Chempionlik', pulS(C.mukofot(K, 'chiqish'))], ['Bu mavsum topdingiz', pulS(S.kirim)], ['Bu mavsum sarfladingiz', pulS(S.chiqim)]])]];
   }
   function menE() {
     if (ichki === 'boshqaruv') return boshqaruvE(); if (ichki === 'yangi') return yangiE(true);
     const S = K.siz.mavsum, s = K.siz;
-    return [[h('h1', null, s.ism), p(`${POZ[s.poz]}, ${s.yosh} yosh, ${klub(K.men)}`, 'xira'), !saqlandi && h('div', { class: 'ogoh' }, p("Brauzer xotirasi yopiq: karyera o'zi saqlanmayapti. O'yindan chiqishdan oldin faylga saqlang.")),
+    return [[h('h1', null, s.ism), p(`${POZ[s.poz]}, ${s.yosh} yosh, ${klub(K.men)}, ${C.liga(K).nom.toLowerCase()}`, 'xira'), !saqlandi && h('div', { class: 'ogoh' }, p("Brauzer xotirasi yopiq: karyera o'zi saqlanmayapti. O'yindan chiqishdan oldin faylga saqlang.")),
       h('div', { class: 'konik' }, C.KN.map((n) => h('div', null, h('span', null, M.KONIK[n]), h('b', null, son(s.k[n])), chiz1(s.k[n])))),
-      juftlik([["Umumiy mahorat (oltitasining o'rtachasi)", son(s.mahorat)], ['Murabbiy ishonchi', son(s.ishonch, 0)], ['Jamoadoshlar bilan munosabat', son(s.munosabat, 0)], ['Shartnoma', `haftasiga ${pulS(K.sh.haq)}${K.sh.vada ? `, ${Math.round(K.sh.vada * 100)}% asosiy tarkib` : ''}`], s.butsi && ['Butsi', M.DOKON[s.butsi].nom], ['Oxirgi reytinglar', S.o ? s.forma.slice(-Math.min(4, S.o)).map((x) => son(x)).join('  ') : "Hali match yo'q"], ['Bu mavsum: match, gol, golli pas', `${S.o}, ${S.gol}, ${S.pas}`], S.o > 0 && ["O'rtacha reyting", son(S.rey / S.o, 2)]]),
+      juftlik([["Umumiy mahorat (oltitasining o'rtachasi)", son(s.mahorat)], ['Murabbiy ishonchi', son(s.ishonch, 0)], ['Jamoadoshlar bilan munosabat', son(s.munosabat, 0)], ['Haftalik maosh', pulS(K.sh.haq)], ['Shartnoma', K.sh.muddat > 1 ? 'keyingi mavsum oxirigacha' : 'shu mavsum oxirigacha'], K.sh.vada > 0 && ["Va'da qilingan o'yin vaqti", `${Math.round(K.sh.vada * 100)}% asosiy tarkib`], s.butsi && ['Butsi', M.DOKON[s.butsi].nom], ['Oxirgi reytinglar', S.o ? s.forma.slice(-Math.min(4, S.o)).map((x) => son(x)).join('  ') : "Hali match yo'q"], ['Bu mavsum: match, gol, golli pas', `${S.o}, ${S.gol}, ${S.pas}`], S.o > 0 && ["O'rtacha reyting", son(S.rey / S.o, 2)]]),
       h('h2', null, 'Usullar'), p("Matchda bajarsangiz, ochko yig'iladi. Daraja oshsa, raqib shu usulga ko'proq aldanadi.", 'xira'),
       h('table', { class: 'usul' }, Object.entries(M.USUL).map(([u, x]) => { const o = s.usul[u], d = C.usulDaraja(o), k = M.DARAJA_OCHKO[d], b = M.DARAJA_OCHKO[d - 1]; return h('tr', null, h('th', { scope: 'row' }, x.nom), h('td', null, `${d}-daraja`), h('td', null, d > 2 ? "Eng yuqori" : h('span', { title: `${o} ochko, keyingi daraja ${k} da` }, chiz1((100 * (o - b)) / (k - b))))); })),
-      K.tarix.length ? [h('h2', null, "O'tgan mavsumlar"), juftlik(K.tarix.slice(-4).reverse().map((y) => [`${y.mavsum}-mavsum: ${y.gol} gol, ${y.pas} golli pas`, `${y.orin}-o'rin`]))] : null,
+      K.tarix.length ? [h('h2', null, "O'tgan mavsumlar"), juftlik(K.tarix.slice(-6).reverse().map((y) => [h('span', null, `${y.mavsum}-mavsum, ${y.klub}`, h('small', { class: 'xira', style: 'display:block' }, `${M.LIGA[y.liga].nom}. ${y.gol} gol, ${y.pas} golli pas, reyting ${son(y.rey)}`)), `${y.orin}-o'rin${y.kubok === "g'olib" ? ', kubok' : ''}`]))] : null,
       tanlov('yordam', 'Matchdagi yordam', YORDAM.map((t, i) => [i, t]), K.yordam, (v) => { K.yordam = +v; saqla(); }), p('Faqat sizning boshqaruvingizga ta\'sir qiladi. Raqib kuchi klubiga qarab o\'zgaradi.', 'xira'),
       tanlov('ekranS', 'Match ekrani', [['1', "To'liq ekran"], ['0', 'Oynada']], soz.ekran, (v) => { soz.ekran = v; try { localStorage.setItem(SOZ, JSON.stringify(soz)); } catch (e) { saqlandi = false; } }),
       h('div', { class: 'ustun ikkita' }, [['Boshqaruv tugmalari', () => ot('men', 'boshqaruv')], ['30 soniyalik mashq', mashq], ['Faylga saqlash', faylga], ['Fayldan ochish', () => $('faylTanla').click()], ['Yangi karyera', () => ot('men', 'yangi')]].map(([t, f]) => h('button', { class: 'oddiy', type: 'button', onclick: f }, t)))].flat()];
@@ -11056,7 +11353,7 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   function yangiE(almash) {
     const q = { ism: '', poz: 'qanot', yordam: 1 }, inp = h('input', { class: 'maydoncha', id: 'ismI', maxlength: 14, autocomplete: 'off', placeholder: 'Masalan, Sanjar', oninput: (e) => { q.ism = e.target.value; } });
     const bosh = () => { K = C.yangi(q); K.rejam = { 2: 'mashq', 4: 'mashq', 5: 'dam' }; C.davom(K); saqla(); bolim = 'hafta'; ichki = ''; chiz(true); };
-    return [[h('h1', null, almash ? 'Yangi karyera' : 'Karyerani boshlang'), SENSOR && h('div', { class: 'ogoh' }, p("Telefonda hozircha faqat ko'rish mumkin. Match klaviatura va sichqoncha bilan o'ynaladi, kompyuterda oching.")), almash ? h('div', { class: 'ogoh' }, p(`Hozirgi karyerangiz (${K.siz.ism}, ${K.mavsum}-mavsum, ${K.hafta}-hafta) o'chadi.`), h('button', { class: 'oddiy', type: 'button', onclick: faylga }, 'Avval faylga saqlash')) : p(`Siz 16 yoshdasiz va ${M.KLUBLAR[0].nom} mahalla jamoasiga endi qo'shildingiz. Birinchi matchda zaxiradasiz. Mahalla maydonini esa buzmoqchi. Ikkalasi ham shu mavsumda hal bo'ladi.`),
+    return [[h('h1', null, almash ? 'Yangi karyera' : 'Karyerani boshlang'), SENSOR && h('div', { class: 'ogoh' }, p("Telefonda hozircha faqat ko'rish mumkin. Match klaviatura va sichqoncha bilan o'ynaladi, kompyuterda oching.")), almash ? h('div', { class: 'ogoh' }, p(`Hozirgi karyerangiz (${K.siz.ism}, ${K.mavsum}-mavsum, ${K.hafta}-hafta) o'chadi.`), h('button', { class: 'oddiy', type: 'button', onclick: faylga }, 'Avval faylga saqlash')) : p(`Siz 16 yoshdasiz va ${M.KLUBLAR[0].nom} mahalla jamoasiga endi qo'shildingiz. Birinchi matchda zaxiradasiz. Mahalla maydonini esa buzmoqchi. Ikkalasi ham shu mavsumda hal bo'ladi. Oldinda shahar va respublika ligasi bor.`),
       h('label', { class: 'yorliq', for: 'ismI' }, 'Ismingiz'), inp, tanlov('poz', "O'rningiz", Object.entries(POZ), q.poz, (v) => { q.poz = v; }), tanlov('yord', 'Matchdagi yordam', YORDAM.map((t, i) => [i, t]), q.yordam, (v) => { q.yordam = +v; }), p('Yordamni keyin ham almashtirsa bo\'ladi.', 'xira'),
       !almash && h('div', { class: 'ustun' }, h('button', { class: 'oddiy', type: 'button', onclick: () => { ichki = 'boshqaruv'; chiz(true); } }, 'Boshqaruv tugmalari'), h('button', { class: 'oddiy', type: 'button', onclick: () => $('faylTanla').click() }, 'Saqlangan faylni ochish'))].flat(), almash ? "Eskisini o'chirib, yangisini boshlash" : 'Karyerani boshlash', bosh];
   }
@@ -11064,14 +11361,18 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
 
   /* ---------- Tablo: match va mavsum chizig'i ---------- */
   function tablo() {
-    const N = K.hol === 'natija' && K.natija, r = N || C.raqib(K), hf = N ? N.h : K.hafta, uy = !r || r.uy, nom = (i) => h('span', { class: i === K.men ? 'biz' : 'ular', style: M.KLUBLAR[i].forma ? `border-color:${M.KLUBLAR[i].forma.belgi}` : undefined }, klub(i)), q = {}; K.natijalar.forEach((x) => { q[x.h] = x; });
+    const N = K.hol === 'natija' && K.natija, r = N || C.raqib(K), hf = N ? N.h : K.hafta, uy = !r || r.uy, nom = (i) => h('span', { class: i === K.men ? 'biz' : 'ular', style: C.klub(K, i).forma ? `border-color:${C.klub(K, i).forma.belgi}` : undefined }, klub(i)), q = {}; K.natijalar.forEach((x) => { q[x.h] = x; });
     const hisob = N ? (uy ? N.hisob : [N.hisob[1], N.hisob[0]]).join(':') : 'va', HARF = { g: 'G', d: 'D', m: 'M' };
     return [K.hol !== 'yakun' && r ? [h('p', { class: 'nima' }, `${N ? '' : 'Yakshanba. '}${sarlavha(hf)}`), h('div', { class: 'kimlar' }, nom(uy ? K.men : r.klub), h('b', null, hisob), nom(uy ? r.klub : K.men))] : h('p', { class: 'nima' }, K.hol === 'yakun' ? `${K.mavsum}-mavsum` : sarlavha(hf)),
       h('ol', { class: 'haftalar', 'aria-label': 'Mavsum haftalari' }, K.reja.map((w, i) => { const x = q[i + 1], s = x ? (x.hisob[0] > x.hisob[1] ? 'g' : x.hisob[0] === x.hisob[1] ? 'd' : 'm') : ''; return h('li', { class: `${s} ${w.tur === 'kubok' ? 'kubok' : ''} ${i + 1 === hf && K.hol !== 'yakun' ? 'hozir' : ''}`, title: `${i + 1}-hafta: ${sarlavha(i + 1)}${x ? `, ${klub(x.klub)} ${x.hisob.join(':')}` : ''}` }, x ? HARF[s] : String(i + 1)); }))].flat();
   }
 
   /* ---------- Chizish ---------- */
+  // Orqadagi maydon va formangiz qaysi liga va klubda ekaningizga mos turadi
+  let korKalit = '';
+  function korinish() { const f = K ? C.klub(K).forma || null : null, k = K ? [K.liga, f && f.shirt, K.siz.ism].join() : ''; if (k === korKalit) return; korKalit = k; O.karyera.korinish(K ? K.liga : 0, f, K ? K.siz.ism : ''); }
   function chiz(boshidan) {
+    korinish();
     const e = $('ekran'), joy = e.scrollTop, [ich, tugma, ish, oddiy] = K ? EKRAN[bolim]() : ichki === 'boshqaruv' ? boshqaruvE() : yangiE(false), E = K ? Math.round(K.siz.E) : 0;
     e.replaceChildren(...[ogoh ? h('div', { class: 'ogoh', role: 'status', style: 'border-color:var(--zar)' }, h('p', null, ogoh)) : null, ...ich].flat(4).filter((x) => x && x.nodeType)); e.scrollTop = boshidan ? 0 : joy;
     $('holatQ').hidden = $('bolim').hidden = !K; $('tablo').replaceChildren(...(K ? tablo() : []));
