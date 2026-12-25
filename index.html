@@ -15,7 +15,9 @@
   [hidden] { display: none !important; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
   button, textarea { font: inherit; color: inherit; }
-  :focus-visible { outline: 3px solid var(--zar); outline-offset: 2px; }
+  /* sariq chiziq faqat menyuda Tab bilan yurilganda (.klav), sichqonchada hech qachon */
+  :focus { outline: none; }
+  .klav :focus-visible { outline: 3px solid var(--zar); outline-offset: 2px; }
 
   /* match paytidagi ko'rsatkichlar */
   /* --k: ekran 1280x720 ga nisbatan necha barobar katta (view.js hisoblaydi) */
@@ -87,7 +89,7 @@
   .tanlov input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
   .tanlov span { display: block; padding: 7px 14px; border: 1px solid var(--chiziq); background: var(--panel); }
   .tanlov input:checked + span { background: var(--qogoz); color: #1b2033; border-color: var(--qogoz); }
-  .tanlov input:focus-visible + span { outline: 3px solid var(--zar); outline-offset: 2px; }
+  .klav .tanlov input:focus-visible + span { outline: 3px solid var(--zar); outline-offset: 2px; }
   .tanlov label:hover span { border-color: var(--qogoz); }
   .asosiy { background: var(--anor); border: 0; padding: 13px 26px; font-size: 19px; font-weight: 600; cursor: pointer; }
   .asosiy:hover { background: #dd3650; }
@@ -217,6 +219,7 @@
   #ekran .tanlov span { padding: 7px 12px; font-size: 15px; border-radius: 8px; }
   #ekran .tanlov { margin: 4px 0 6px; }
   .maydoncha { width: 100%; background: var(--panel); border: 1px solid #6b7595; border-radius: 8px; padding: 10px 12px; font: inherit; color: inherit; }
+  .maydoncha:focus { border-color: var(--qogoz); }
   .maydoncha::placeholder { color: #98a0b8; }
   .yorliq { display: block; font-size: 15px; font-weight: 600; margin: 14px 0 5px; }
   .ustun { display: grid; gap: 8px; margin-top: 8px; }
@@ -9576,6 +9579,9 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     if (e.code === 'KeyM') { sound = !sound; toast(sound ? 'Ovoz yoqildi' : "Ovoz o'chirildi"); }
   });
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+  // tanlangan tugma chizig'i: menyuda Tab bosilsa yonadi, sichqoncha bosilishi bilan o'chadi. Matchda Tab o'yin tugmasi
+  window.addEventListener('keydown', (e) => { if (e.code === 'Tab' && mode !== 'match') document.documentElement.classList.add('klav'); }, true);
+  window.addEventListener('pointerdown', () => document.documentElement.classList.remove('klav'), true);
   cv.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; inp.aimOn = true; });
   let rDown = false;
   window.addEventListener('mousedown', (e) => { if (mode !== 'match') return; mouse.x = e.clientX; mouse.y = e.clientY; inp.aimOn = true; if (e.button === 0) mouse.l = true; if (e.button === 2) { edge.pass = true; rDown = true; mouse.r = true; } });
