@@ -32,4 +32,4 @@ SOFTWARE.
 
 ## CMU Graphics Lab Motion Capture Database
 
-Zarba harakatlari, o'zgartirilgan. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. Harakat yozuvlarining o'zini alohida sotib bo'lmaydi.
+Zarba, yugurish, burilish va himoya harakatlari, o'zgartirilgan. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. Harakat yozuvlarining o'zini alohida sotib bo'lmaydi.
