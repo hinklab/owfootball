@@ -7490,7 +7490,7 @@ void main() {
     };
     function qolJoyi(n, q, t, o, c) { // c: { m, B, v, P, Q, U, Ft, Rt, H, lk, legs, sho }
       const Z = [0, 0, 1], G = (f, r, u) => V(V(V(c.Q, c.Ft, f), c.Rt, r), c.U, u), S = c.B.P[n === 'quchoq' && o.i === c.B.sc ? c.B.pc : c.B.sc], sp = S && c.m.P[S.i].vw.pose, out = [c.Rt[0] * q, c.Rt[1] * q, -0.45];
-      if (n === 'quloq') return q === o.q ? { T: V(V(V(c.H, [-c.lk[1], c.lk[0], 0], q * 0.155), [c.lk[0], c.lk[1], 0], 0.005), Z, -0.085), H: [c.Rt[0] * q, c.Rt[1] * q, -0.25] } : { T: V(V(V(c.P, c.Rt, q * 0.17), c.Ft, 0.03), Z, 0.1), H: [c.Rt[0] * q - c.Ft[0] * 0.5, c.Rt[1] * q - c.Ft[1] * 0.5, 0.1] };
+      if (n === 'quloq') return q === o.q ? { b: [q * 0.15, -0.085, -0.015], H: [c.Rt[0] * q, c.Rt[1] * q, -0.15], d: [-q * 0.12, 0.96, 0.22], m: [-q * 0.35, 0.1, 0.93] } : { T: V(V(V(c.P, c.Rt, q * 0.17), c.Ft, 0.03), Z, 0.1), H: [c.Rt[0] * q - c.Ft[0] * 0.5, c.Rt[1] * q - c.Ft[1] * 0.5, 0.1] };
       if (n === 'gerb') return q > 0 ? { T: G(0.16 + 0.12 * Math.max(0, Math.sin(t * 17)), -0.07, -0.15), H: out } : null;
       if (n === 'olqish') { const e = c.B.yuz + q * 0.12; return { T: V(c.sho, N([Math.cos(e), Math.sin(e), 0.75 + 0.08 * Math.sin(t * 7)]), 0.52), H: [0, 0, -1] }; } // tribunani ko'rsatadi
       if (n === 'sovuq') return { T: G(0.2 + 0.025 * q, -q * 0.12, -0.2 + 0.03 * q), H: out };
