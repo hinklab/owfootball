@@ -1,0 +1,2 @@
+// 2D (tabiiy emas) o'zgarmaganini solishtiradi
+const c=require('crypto');for(const f of ['./sim-2d-asos.js','../5x5/sim.js']){const S=require(f),o=[];for(const [seed,bot] of [[1,'zona'],[2,'yangi'],[3,'ai'],[4,'tasodif'],[5,'sorovchi']]){const m=S.createMatch({seed,bot,auto:true,diff:seed%3,half:100});const h=c.createHash('md5');for(let i=0;i<11000;i++){S.step(m,{});if(i%10===0)h.update([m.b.x,m.b.y,m.b.z,m.b.owner,...m.P.map(p=>p.x)].join());m.ev.length=0;}o.push(h.digest('hex').slice(0,8)+' '+m.score.join(':'));}console.log(f.slice(-12),o.join(' | '));}

@@ -1,0 +1,6 @@
+// Karyera ochiladi, match boshlanadi, saqlov qayta ochilganda joyida
+module.exports=async(c)=>{const {ev,size,send,sleep,shot,click,url}=c;await size(1920,1080);const och=async()=>{await send('Page.navigate',{url});const t=Date.now();for(let i=0;i<150;i++){await sleep(150);if(await ev('!!window.OWF&&!!OWF.sahna')===true)break;}console.log('ochildi',((Date.now()-t)/1000).toFixed(1)+' s',await ev('location.href'));await sleep(700);};
+ await och();await ev(`localStorage.setItem('owf5x5k','1');1`);await ev(`(()=>{const i=document.querySelector('#ismI');i.value='Sanjar';i.dispatchEvent(new Event('input'));})()`);await click('#keyingiT');await sleep(600);
+ console.log('karyera',await ev(`OWFK.K.hol+' '+OWFK.K.hafta`));
+ console.log('match',await ev(`(async()=>{const k=JSON.parse(Karyera.yozuv(OWFK.K));k.jim=true;let g=0;while(k.hol!=='match'&&g++<60){k.navbat=[];if(k.hol==='kun')Karyera.tanla(k,'dam');else Karyera.davom(k);}const z=Karyera.matchSozi(k);z.tushish=0;OWF.karyera.match(z,'0',()=>{});await new Promise(r=>setTimeout(r,6000));const m=OWF.m;return m.phase+' '+m.score.join(':')+' vaqt '+m.t.toFixed(1)+' yangi qoida '+(m.yon?'bor':'yoq');})()`));await shot('yub_jonli');
+ await och();console.log('qayta ochilganda saqlov',await ev(`!!OWFK.K+' '+(OWFK.K&&OWFK.K.hafta)`));};

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OWFootball: 11×11 sinov</title>
+<style>
+  :root {
+    --tun: #141a2b; --panel: #1a2136; --chiziq: #37415f; --qogoz: #f4ead6; --xira: #b3b7c6;
+    --anor: #c8283f; --zar: #ffc94d; --koshin: #58c4c0;
+    --shrift: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--tun); color: var(--qogoz); font: 16px/1.45 var(--shrift); }
+  [hidden] { display: none !important; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  button, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--zar); outline-offset: 2px; }
+
+  /* match paytidagi ko'rsatkichlar */
+  /* --k: ekran 1280x720 ga nisbatan necha barobar katta (view.js hisoblaydi) */
+  #hud { position: fixed; inset: 0; zoom: var(--k, 1); pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,.75); }
+  #hisob { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; background: rgba(20,26,43,.86); text-shadow: none; font-size: 20px; }
+  #hisob span { padding: 7px 14px; }
+  #hisob .biz { background: var(--anor); }
+  #hisob .ular { background: #e8edf3; color: #1c3f73; }
+  #hisob b { font-size: 26px; font-weight: 600; padding: 2px 14px; font-variant-numeric: tabular-nums; }
+  #vaqt { font-variant-numeric: tabular-nums; min-width: 76px; text-align: center; }
+  #holat { position: absolute; left: 20px; bottom: 20px; width: 220px; font-size: 15px; }
+  .shkala { height: 8px; background: rgba(0,0,0,.5); margin: 3px 0 10px; }
+  .shkala i { display: block; height: 100%; width: 100%; transform-origin: left; background: var(--zar); }
+  #zaxira { background: var(--koshin); }
+  #reyting { font-size: 15px; }
+  #reyting b { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #vazifa { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); font-size: 21px; text-align: center; background: rgba(20,26,43,.72); padding: 8px 18px; max-width: 46%; }
+  #vazifa small { display: block; font-size: 15px; color: var(--xira); }
+  #xabar { position: absolute; right: 20px; top: 76px; text-align: right; font-size: 16px; list-style: none; margin: 0; padding: 0; }
+  #xabar li { background: rgba(20,26,43,.8); padding: 5px 12px; margin-bottom: 6px; width: fit-content; margin-left: auto; transition: opacity .4s; }
+  #xabar .plus { border-right: 4px solid var(--koshin); }
+  #xabar .minus { border-right: 4px solid var(--anor); }
+  #tez { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); font-size: 18px; color: var(--zar); }
+  .diqqat { outline: 3px solid var(--zar); outline-offset: 8px; }
+  #katta { position: absolute; top: 26%; left: 0; right: 0; text-align: center; font-size: 66px; font-weight: 700; letter-spacing: .02em; }
+
+  /* ekranlar */
+  .ekran { position: fixed; inset: 0; overflow: auto; background: linear-gradient(90deg, rgba(20,26,43,.97) 0, rgba(20,26,43,.93) 46%, rgba(20,26,43,.35) 78%); }
+  .ich { width: min(640px, 100%); padding: 40px 44px 44px; zoom: var(--k, 1); }
+  /* keng ekran: ikki ustun, hammasi bir qarashda */
+  .keng .ekran { display: flex; }
+  .keng #bosh, .keng #yakun { background: rgba(20,26,43,.88); }
+  .keng .ich { width: 1280px; max-width: 100%; margin: auto; padding: 24px 44px; }
+  .keng #tanaffus .ich { margin: auto 0; }
+  .keng .ikki { display: grid; grid-template-columns: 580px minmax(0, 1fr); gap: 0 56px; align-items: center; }
+  .keng .ikki > :last-child h2:first-child { margin-top: 0; }
+  .keng #yakun h1 { font-size: 38px; }
+  .keng #yakun table { font-size: 14px; }
+  .keng #yakun .natija b { font-size: 50px; }
+  .keng #yakun .tanlov { gap: 5px; }
+  .keng #yakun .tanlov span { padding: 5px 10px; font-size: 15px; }
+  .keng #yakun .qator { margin-bottom: 8px; }
+  .keng #yakun .tugmalar { margin: 14px 0 6px; }
+  .keng #yakun td { padding: 2px 10px 2px 0; }
+  .keng #yakun h2 { margin: 12px 0 2px; font-size: 18px; }
+  .keng #yakun textarea { min-height: 52px; max-height: 124px; }
+  h1 { font-size: 44px; line-height: 1.05; margin: 0 0 10px; font-weight: 700; }
+  h2 { font-size: 20px; margin: 28px 0 8px; font-weight: 600; }
+  p { margin: 0 0 14px; max-width: 58ch; }
+  .xira { color: var(--xira); }
+  .qator { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 8px 14px; margin-bottom: 10px; }
+  .tanlov { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tanlov label { position: relative; cursor: pointer; }
+  .tanlov input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .tanlov span { display: block; padding: 7px 14px; border: 1px solid var(--chiziq); background: var(--panel); }
+  .tanlov input:checked + span { background: var(--qogoz); color: #1b2033; border-color: var(--qogoz); }
+  .tanlov input:focus-visible + span { outline: 3px solid var(--zar); outline-offset: 2px; }
+  .tanlov label:hover span { border-color: var(--qogoz); }
+  .asosiy { background: var(--anor); border: 0; padding: 13px 26px; font-size: 19px; font-weight: 600; cursor: pointer; }
+  .asosiy:hover { background: #dd3650; }
+  .oddiy { background: none; border: 1px solid var(--chiziq); padding: 12px 20px; cursor: pointer; }
+  .oddiy:hover { border-color: var(--qogoz); }
+  .tugmalar { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 8px; }
+  summary { cursor: pointer; padding: 6px 0; }
+  details .qator { margin-top: 8px; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--chiziq); vertical-align: top; font-weight: 400; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .boshqaruv td { white-space: normal; text-align: left; }
+  kbd { font: inherit; border: 1px solid var(--chiziq); background: var(--panel); padding: 1px 7px; white-space: nowrap; }
+  .boshqaruv td:first-child { line-height: 1.7; }
+  textarea { field-sizing: content; min-height: 2.9em; max-height: 7em; }
+  .farq { margin: 0 0 10px; padding-left: 18px; }
+  .farq li { margin-bottom: 3px; }
+  .keng #bosh table { font-size: 15px; }
+  .keng #bosh td, .keng #bosh th { padding: 2px 10px 2px 0; }
+  .keng #bosh h2 { margin: 10px 0 4px; }
+  .keng #bosh .ich { padding-top: 14px; padding-bottom: 12px; }
+  .keng #bosh .boshqaruv td:first-child { line-height: 1.5; }
+  .keng #bosh .farq { font-size: 15px; }
+  .javob { margin: 12px 0 14px; }
+  #yakun .javob .tanlov span { font-size: 19px; font-weight: 600; padding: 9px 18px; }
+  .natija { display: flex; gap: 34px; align-items: flex-end; margin: 6px 0 4px; }
+  .natija b { font-size: 60px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+  textarea { width: 100%; min-height: 70px; background: var(--panel); border: 1px solid var(--chiziq); padding: 10px; }
+  @media (max-width: 640px) { .ich { padding: 24px 20px; } .qator { grid-template-columns: 1fr; } .ekran { background: rgba(20,26,43,.95); } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Futbol maydoni"></canvas>
+
+<div id="hud" hidden>
+  <div id="hisob"><span class="biz">Biz</span><b id="g0">0</b><span id="vaqt">0:00</span><b id="g1">0</b><span class="ular">Raqib</span></div>
+  <div id="tez" hidden>Tezlatildi ×3</div>
+  <ul id="xabar" aria-live="polite"></ul>
+  <div id="holat">
+    Nafas<div class="shkala"><i id="nafas"></i></div>
+    Kuch zaxirasi<div class="shkala"><i id="zaxira"></i></div>
+    <div id="reyting">Reyting <b id="rey">6,0</b></div>
+  </div>
+  <div id="vazifa"></div>
+  <div id="katta" hidden></div>
+</div>
+
+<section class="ekran" id="bosh">
+  <div class="ich ikki"><div>
+    <h1>11×11 sinov</h1>
+    <p>Katta maydon, 22 futbolchi, siz bittasini boshqarasiz. To'p 5×5 dagidan ancha kam keladi. Savol o'sha: <strong>to'p sizda bo'lmagan paytda ham o'ynash qiziqmi?</strong></p>
+    <form id="soz">
+      <div class="qator"><span id="l1">Pozitsiya</span><div class="tanlov" role="radiogroup" aria-labelledby="l1">
+        <label><input type="radio" name="role" value="qanot" checked><span>Qanot</span></label>
+        <label><input type="radio" name="role" value="hujumchi"><span>Hujumchi</span></label></div></div>
+      <div class="qator"><span id="l2">Qiyinlik</span><div class="tanlov" role="radiogroup" aria-labelledby="l2">
+        <label><input type="radio" name="diff" value="0" checked><span>Oson</span></label>
+        <label><input type="radio" name="diff" value="1"><span>O'rta</span></label>
+        <label><input type="radio" name="diff" value="2"><span>Qiyin</span></label></div></div>
+      <div class="qator"><span id="l3">Uzunligi</span><div class="tanlov" role="radiogroup" aria-labelledby="l3">
+        <label><input type="radio" name="half" value="180" checked><span>2×3 daqiqa</span></label>
+        <label><input type="radio" name="half" value="300"><span>2×5 daqiqa</span></label></div></div>
+      <div class="qator" id="ekranQator"><span id="l7">Ekran</span><div class="tanlov" role="radiogroup" aria-labelledby="l7">
+        <label><input type="radio" name="ekran" value="1" checked><span>To'liq ekran</span></label>
+        <label><input type="radio" name="ekran" value="0"><span>Oynada</span></label></div></div>
+      <details>
+        <summary>Sinov sozlamalari</summary>
+        <div class="qator"><span id="l4">Jamoa munosabati</span><div class="tanlov" role="radiogroup" aria-labelledby="l4">
+          <label><input type="radio" name="rel" value="0"><span>Yomon</span></label>
+          <label><input type="radio" name="rel" value="50" checked><span>O'rta</span></label>
+          <label><input type="radio" name="rel" value="100"><span>A'lo</span></label></div></div>
+        <div class="qator"><span id="l5">Energiya</span><div class="tanlov" role="radiogroup" aria-labelledby="l5">
+          <label><input type="radio" name="energy" value="40"><span>Charchagan</span></label>
+          <label><input type="radio" name="energy" value="80" checked><span>Yaxshi</span></label></div></div>
+        <div class="qator"><span id="l6">Ideal zona</span><div class="tanlov" role="radiogroup" aria-labelledby="l6">
+          <label><input type="radio" name="zona" value="1" checked><span>Ko'rinsin</span></label>
+          <label><input type="radio" name="zona" value="0"><span>Yashirin</span></label></div></div>
+      </details>
+      <div class="tugmalar"><button class="asosiy" type="submit">Matchni boshlash</button></div>
+    </form>
+    </div><div>
+    <h2>Boshqaruv</h2>
+    <table class="boshqaruv">
+      <tr><th></th><th>To'p sizda</th><th>To'p sizda emas</th></tr>
+      <tr><td><kbd>W A S D</kbd></td><td colspan="2">Yugurish. <kbd>Shift</kbd> bilan sprint</td></tr>
+      <tr><td><kbd>Sichqoncha o'ng tugmasi</kbd> yoki <kbd>J</kbd></td><td>Sichqoncha tomonga pas</td><td>To'p so'rash</td></tr>
+      <tr><td><kbd>E</kbd></td><td>Yoriq pas</td><td>"Orqaga tashla!"</td></tr>
+      <tr><td><kbd>Sichqoncha chap tugmasi</kbd> yoki <kbd>K</kbd></td><td>Zarba, bosib turing: kuch</td><td>Kelayotgan to'pga zarba</td></tr>
+      <tr><td><kbd>F</kbd></td><td></td><td>To'pni o'zingiz tortib olish (kuchliroq)</td></tr>
+      <tr><td><kbd>Probel</kbd></td><td>To'pni tana bilan yopish</td><td>Bosib turing: raqibni ushlaydi, to'pni o'zi oladi</td></tr>
+      <tr><td><kbd>Q</kbd></td><td colspan="2">Atrofga qarash. To'p kelishidan oldin qilsangiz, qabulda vaqt sekinlashadi</td></tr>
+      <tr><td><kbd>Tab</kbd></td><td></td><td>To'p uzoqda bo'lsa, ×3 tezlatish</td></tr>
+      <tr><td><kbd>V</kbd> <kbd>M</kbd> <kbd>Esc</kbd></td><td colspan="2">Kamera, ovoz, tanaffus</td></tr>
+    </table>
+    <h2>5×5 dan farqi</h2>
+    <ul class="farq">
+      <li><b>Himoya orqasiga yugurish.</b> Yashil doira chiqsa, darhol <kbd>Shift</kbd> bilan yuguring.</li>
+      <li><b>Ofsayd bor.</b> Pas berilgan paytda chiziqdan o'tib ketgan bo'lsangiz, hujum bekor bo'ladi.</li>
+      <li><b>Pas yo'lini yopish.</b> Himoyada to'p bilan belgilangan raqib orasida turing.</li>
+      <li><b>To'p uzoqda bo'lsa</b> <kbd>Tab</kbd> ni bosib turing, kutish qisqaradi.</li>
+    </ul>
+    <p class="xira">Qoidabuzarlik, sariq kartochka va almashtirish hali yo'q.</p>
+  </div></div>
+</section>
+
+<section class="ekran" id="tanaffus" hidden><div class="ich">
+  <h1 id="tSarlavha">Tanaffus</h1>
+  <div class="natija"><b id="tHisob">0:0</b></div>
+  <p id="tMatn"></p>
+  <div class="tugmalar"><button class="asosiy" id="davom">Davom etish</button><button class="oddiy" id="chiqish">Matchni tugatish</button></div>
+</div></section>
+
+<section class="ekran" id="yakun" hidden><div class="ich ikki"><div>
+  <h1 id="yNatija"></h1>
+  <div class="natija"><b id="yHisob"></b><span>Reytingingiz<br><b id="yRey"></b></span></div>
+  <div class="qator" id="sababQator"><span id="s0">Nega to'xtatdingiz?</span><div class="tanlov" role="radiogroup" aria-labelledby="s0" data-q="sabab"></div></div>
+  <div class="qator javob"><span id="s1">To'psiz o'ynash qanday bo'ldi?<br><small class="xira">Bossangiz, natija o'zi nusxalanadi</small></span><div class="tanlov" role="radiogroup" aria-labelledby="s1" data-q="qiziq"></div></div>
+  <div class="qator"><span id="s2">To'p sizga yetarli keldimi?</span><div class="tanlov" role="radiogroup" aria-labelledby="s2" data-q="top"></div></div>
+  <div class="qator"><span id="s3">Sheriklar qanday o'ynadi?</span><div class="tanlov" role="radiogroup" aria-labelledby="s3" data-q="sherik"></div></div>
+  <label for="izoh">Nima yoqmadi yoki yetishmadi? (ixtiyoriy)</label>
+  <textarea id="izoh"></textarea>
+  <div class="tugmalar"><button class="asosiy" id="yana">Yana o'ynash</button><button class="oddiy" id="nusxa" hidden>Yana nusxalash</button><button class="oddiy" id="menyu">Sozlamalar</button></div>
+  <p class="xira" id="nIzoh"></p>
+  </div><div>
+  <h2>To'psiz o'yin</h2>
+  <table id="yStat"></table>
+  <h2>Reyting nimadan yig'ildi</h2>
+  <table id="yLog"></table>
+</div></div></section>
+
+<script src="sim.js"></script>
+<script src="odam.js"></script>
+<script src="view.js"></script>
+</body>
+</html>

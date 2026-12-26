@@ -6973,7 +6973,7 @@ void main() {
     m.u = i; m.trailU = null; const p = m.P[i]; if (k) p.k = k; p.kg = KON.siz; p.us = usul || null; p.N = 100; p.Z = 40 + 0.6 * energy; p.reja = p.sb = p.hm = p.ayl = null; p.shield = false; m.charge = 0; m.pasT = -1; m.buf = null; m.req = null; m.brainT = 0;
   }
 
-  const ichki = { userMove, feintStep, kochaStep, integrate, ballStep, ballPhys, collide, ogirlik, teamBrain, passTo, own, goTo, leadPoint, aiKocha, rejaStep, nearestOpp, windup, shoot, loftTo, loftOk, freeDir, clearRun, xgAt, say, feint, WIND, YORDAM: { REQT, REQK, REQGATE, REQWAIT, DRY } };
+  const ichki = { userMove, feintStep, kochaStep, integrate, ballStep, ballPhys, collide, ogirlik, teamBrain, passTo, own, goTo, leadPoint, aiKocha, rejaStep, nearestOpp, hamla, tackle, windup, shoot, loftTo, loftOk, freeDir, clearRun, xgAt, say, feint, WIND, YORDAM: { REQT, REQK, REQGATE, REQWAIT, DRY } };
   return { L, W, GW, GH, DT, cover, REQT, sorovT, KON, TAKTIKA, almashtir, ballPhys, oldin, rejaTeg, laneToUser, isOpen, createMatch, step, resume, nearestOpp, lane, pickMate, devorJoy, GOALAIM, clamp, hyp };
 });
 </script>
@@ -10320,9 +10320,9 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
   /* ---------- HUD ---------- */
 
   const fmt = (v, d) => v.toFixed(d === undefined ? 1 : d).replace('.', ',').replace('-', '−');
-  const TASK = { joy: "Bo'sh joyni oling", qarshi: 'Qarshi hujum! Oldinga', bosim: 'Bosim qiling', ushla: 'Raqibingizni ushlang', boshtop: "To'pga birinchi yeting", qabul: 'Pas sizga kelyapti' };
-  const HINT = { joy: "Keskin burilish qo'riqchini ortda qoldiradi", qarshi: 'E: "orqaga tashla!"', bosim: "Probelni bosib turing: o'zi oladi. F: tortib olish, sprintda podkat", ushla: "Probelni bosib turing: ushlaydi, to'p kelsa o'zi oladi", boshtop: "Probelni bosib turing: to'pga o'zi yuguradi", qabul: "Yashil doira: to'p shu yerga keladi" };
-  const AVTO = { bosim: "Yaqinlashyapti, payti kelganda o'zi tortib oladi", ushla: "Probel ishlayapti: to'p kelsa, o'zi olishga harakat qiladi", boshtop: "Probel ishlayapti: to'pga o'zi yuguryapti" };
+  const TASK = { joy: "Bo'sh joyni oling", qarshi: 'Qarshi hujum! Oldinga', bosim: 'Bosim qiling', ushla: 'Raqibingizni ushlang', qopla: 'Sherigingizning ortini yoping', boshtop: "To'pga birinchi yeting", qabul: 'Pas sizga kelyapti' };
+  const HINT = { joy: "Keskin burilish qo'riqchini ortda qoldiradi", qarshi: 'E: "orqaga tashla!"', bosim: "Probelni bosib turing: o'zi oladi. F: tortib olish, sprintda podkat", ushla: "Probelni bosib turing: ushlaydi, to'p kelsa o'zi oladi", qopla: "Raqib uni aldab o'tsa, oldiga siz chiqasiz", boshtop: "Probelni bosib turing: to'pga o'zi yuguradi", qabul: "Yashil doira: to'p shu yerga keladi" };
+  const AVTO = { bosim: "Yaqinlashyapti, payti kelganda o'zi tortib oladi", ushla: "Probel ishlayapti: to'p kelsa, o'zi olishga harakat qiladi", qopla: "Probel ishlayapti: raqib o'tib ketsa, oldiga o'zi chiqadi", boshtop: "Probel ishlayapti: to'pga o'zi yuguryapti" };
   const DRILL = [
     ['Sariq doiraga yuguring', "W A S D. Chiziq qizil: raqib pas yo'lini to'syapti"],
     ["Chiziq yashil: siz ochiqsiz", "To'p so'rash: sichqonchaning o'ng tugmasini bosing"],
@@ -10382,7 +10382,7 @@ if (lo) G.loft(NEK.map(([y, a, b, c, f], i) => ({ c: [0, y, f], rx: a, rf: b, rb
     $('tez').hidden = !ff;
     if (uslubT > 0 && (uslubT -= dt) <= 0) $('uNom').textContent = '';
     if (bigT > 0 && ((bigT -= dt) <= 0 || (bigGoal && m.phase !== 'goal'))) { bigT = 0; $('katta').hidden = true; }
-    let k = m.b.owner === m.u ? 'top' : m.b.owner < 0 && m.b.passTo === m.u ? 'qabul' : m.zone.kind, a, b;
+    let k = m.b.owner === m.u ? 'top' : m.b.owner < 0 && m.b.passTo === m.u ? 'qabul' : m.zone.qop ? 'qopla' : m.zone.kind, a, b;
     if (m.mg) {
       const G = m.mg, s = Math.max(0, Math.ceil(G.T - G.t)); k = 'sinov' + G.tur; [a, b] = SINOV[G.tur];
       $('mashq').textContent = G.t < 0 ? `${G.nom}. Boshlanishiga ${Math.ceil(-G.t)}` : G.tur === 'himoya' ? `${G.nom}. ${Math.min(5, G.navbat + 1)}/5, ochko ${G.ochko}` : `${G.nom}. ${s} soniya, ochko ${G.ochko}`;

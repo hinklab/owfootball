@@ -1,0 +1,2636 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OWFootball: 11×11 sinov</title>
+<style>
+  :root {
+    --tun: #141a2b; --panel: #1a2136; --chiziq: #37415f; --qogoz: #f4ead6; --xira: #b3b7c6;
+    --anor: #c8283f; --zar: #ffc94d; --koshin: #58c4c0;
+    --shrift: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--tun); color: var(--qogoz); font: 16px/1.45 var(--shrift); }
+  [hidden] { display: none !important; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  button, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--zar); outline-offset: 2px; }
+
+  /* match paytidagi ko'rsatkichlar */
+  /* --k: ekran 1280x720 ga nisbatan necha barobar katta (view.js hisoblaydi) */
+  #hud { position: fixed; inset: 0; zoom: var(--k, 1); pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,.75); }
+  #hisob { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; background: rgba(20,26,43,.86); text-shadow: none; font-size: 20px; }
+  #hisob span { padding: 7px 14px; }
+  #hisob .biz { background: var(--anor); }
+  #hisob .ular { background: #e8edf3; color: #1c3f73; }
+  #hisob b { font-size: 26px; font-weight: 600; padding: 2px 14px; font-variant-numeric: tabular-nums; }
+  #vaqt { font-variant-numeric: tabular-nums; min-width: 76px; text-align: center; }
+  #holat { position: absolute; left: 20px; bottom: 20px; width: 220px; font-size: 15px; }
+  .shkala { height: 8px; background: rgba(0,0,0,.5); margin: 3px 0 10px; }
+  .shkala i { display: block; height: 100%; width: 100%; transform-origin: left; background: var(--zar); }
+  #zaxira { background: var(--koshin); }
+  #reyting { font-size: 15px; }
+  #reyting b { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #vazifa { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); font-size: 21px; text-align: center; background: rgba(20,26,43,.72); padding: 8px 18px; max-width: 46%; }
+  #vazifa small { display: block; font-size: 15px; color: var(--xira); }
+  #xabar { position: absolute; right: 20px; top: 76px; text-align: right; font-size: 16px; list-style: none; margin: 0; padding: 0; }
+  #xabar li { background: rgba(20,26,43,.8); padding: 5px 12px; margin-bottom: 6px; width: fit-content; margin-left: auto; transition: opacity .4s; }
+  #xabar .plus { border-right: 4px solid var(--koshin); }
+  #xabar .minus { border-right: 4px solid var(--anor); }
+  #tez { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); font-size: 18px; color: var(--zar); }
+  .diqqat { outline: 3px solid var(--zar); outline-offset: 8px; }
+  #katta { position: absolute; top: 26%; left: 0; right: 0; text-align: center; font-size: 66px; font-weight: 700; letter-spacing: .02em; }
+
+  /* ekranlar */
+  .ekran { position: fixed; inset: 0; overflow: auto; background: linear-gradient(90deg, rgba(20,26,43,.97) 0, rgba(20,26,43,.93) 46%, rgba(20,26,43,.35) 78%); }
+  .ich { width: min(640px, 100%); padding: 40px 44px 44px; zoom: var(--k, 1); }
+  /* keng ekran: ikki ustun, hammasi bir qarashda */
+  .keng .ekran { display: flex; }
+  .keng #bosh, .keng #yakun { background: rgba(20,26,43,.88); }
+  .keng .ich { width: 1280px; max-width: 100%; margin: auto; padding: 24px 44px; }
+  .keng #tanaffus .ich { margin: auto 0; }
+  .keng .ikki { display: grid; grid-template-columns: 580px minmax(0, 1fr); gap: 0 56px; align-items: center; }
+  .keng .ikki > :last-child h2:first-child { margin-top: 0; }
+  .keng #yakun h1 { font-size: 38px; }
+  .keng #yakun table { font-size: 14px; }
+  .keng #yakun .natija b { font-size: 50px; }
+  .keng #yakun .tanlov { gap: 5px; }
+  .keng #yakun .tanlov span { padding: 5px 10px; font-size: 15px; }
+  .keng #yakun .qator { margin-bottom: 8px; }
+  .keng #yakun .tugmalar { margin: 14px 0 6px; }
+  .keng #yakun td { padding: 2px 10px 2px 0; }
+  .keng #yakun h2 { margin: 12px 0 2px; font-size: 18px; }
+  .keng #yakun textarea { min-height: 52px; max-height: 124px; }
+  h1 { font-size: 44px; line-height: 1.05; margin: 0 0 10px; font-weight: 700; }
+  h2 { font-size: 20px; margin: 28px 0 8px; font-weight: 600; }
+  p { margin: 0 0 14px; max-width: 58ch; }
+  .xira { color: var(--xira); }
+  .qator { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 8px 14px; margin-bottom: 10px; }
+  .tanlov { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tanlov label { position: relative; cursor: pointer; }
+  .tanlov input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .tanlov span { display: block; padding: 7px 14px; border: 1px solid var(--chiziq); background: var(--panel); }
+  .tanlov input:checked + span { background: var(--qogoz); color: #1b2033; border-color: var(--qogoz); }
+  .tanlov input:focus-visible + span { outline: 3px solid var(--zar); outline-offset: 2px; }
+  .tanlov label:hover span { border-color: var(--qogoz); }
+  .asosiy { background: var(--anor); border: 0; padding: 13px 26px; font-size: 19px; font-weight: 600; cursor: pointer; }
+  .asosiy:hover { background: #dd3650; }
+  .oddiy { background: none; border: 1px solid var(--chiziq); padding: 12px 20px; cursor: pointer; }
+  .oddiy:hover { border-color: var(--qogoz); }
+  .tugmalar { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 8px; }
+  summary { cursor: pointer; padding: 6px 0; }
+  details .qator { margin-top: 8px; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--chiziq); vertical-align: top; font-weight: 400; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .boshqaruv td { white-space: normal; text-align: left; }
+  kbd { font: inherit; border: 1px solid var(--chiziq); background: var(--panel); padding: 1px 7px; white-space: nowrap; }
+  .boshqaruv td:first-child { line-height: 1.7; }
+  textarea { field-sizing: content; min-height: 2.9em; max-height: 7em; }
+  .farq { margin: 0 0 10px; padding-left: 18px; }
+  .farq li { margin-bottom: 3px; }
+  .keng #bosh table { font-size: 15px; }
+  .keng #bosh td, .keng #bosh th { padding: 2px 10px 2px 0; }
+  .keng #bosh h2 { margin: 10px 0 4px; }
+  .keng #bosh .ich { padding-top: 14px; padding-bottom: 12px; }
+  .keng #bosh .boshqaruv td:first-child { line-height: 1.5; }
+  .keng #bosh .farq { font-size: 15px; }
+  .javob { margin: 12px 0 14px; }
+  #yakun .javob .tanlov span { font-size: 19px; font-weight: 600; padding: 9px 18px; }
+  .natija { display: flex; gap: 34px; align-items: flex-end; margin: 6px 0 4px; }
+  .natija b { font-size: 60px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+  textarea { width: 100%; min-height: 70px; background: var(--panel); border: 1px solid var(--chiziq); padding: 10px; }
+  @media (max-width: 640px) { .ich { padding: 24px 20px; } .qator { grid-template-columns: 1fr; } .ekran { background: rgba(20,26,43,.95); } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Futbol maydoni"></canvas>
+
+<div id="hud" hidden>
+  <div id="hisob"><span class="biz">Biz</span><b id="g0">0</b><span id="vaqt">0:00</span><b id="g1">0</b><span class="ular">Raqib</span></div>
+  <div id="tez" hidden>Tezlatildi ×3</div>
+  <ul id="xabar" aria-live="polite"></ul>
+  <div id="holat">
+    Nafas<div class="shkala"><i id="nafas"></i></div>
+    Kuch zaxirasi<div class="shkala"><i id="zaxira"></i></div>
+    <div id="reyting">Reyting <b id="rey">6,0</b></div>
+  </div>
+  <div id="vazifa"></div>
+  <div id="katta" hidden></div>
+</div>
+
+<section class="ekran" id="bosh">
+  <div class="ich ikki"><div>
+    <h1>11×11 sinov</h1>
+    <p>Katta maydon, 22 futbolchi, siz bittasini boshqarasiz. To'p 5×5 dagidan ancha kam keladi. Savol o'sha: <strong>to'p sizda bo'lmagan paytda ham o'ynash qiziqmi?</strong></p>
+    <form id="soz">
+      <div class="qator"><span id="l1">Pozitsiya</span><div class="tanlov" role="radiogroup" aria-labelledby="l1">
+        <label><input type="radio" name="role" value="qanot" checked><span>Qanot</span></label>
+        <label><input type="radio" name="role" value="hujumchi"><span>Hujumchi</span></label></div></div>
+      <div class="qator"><span id="l2">Qiyinlik</span><div class="tanlov" role="radiogroup" aria-labelledby="l2">
+        <label><input type="radio" name="diff" value="0" checked><span>Oson</span></label>
+        <label><input type="radio" name="diff" value="1"><span>O'rta</span></label>
+        <label><input type="radio" name="diff" value="2"><span>Qiyin</span></label></div></div>
+      <div class="qator"><span id="l3">Uzunligi</span><div class="tanlov" role="radiogroup" aria-labelledby="l3">
+        <label><input type="radio" name="half" value="180" checked><span>2×3 daqiqa</span></label>
+        <label><input type="radio" name="half" value="300"><span>2×5 daqiqa</span></label></div></div>
+      <div class="qator" id="ekranQator"><span id="l7">Ekran</span><div class="tanlov" role="radiogroup" aria-labelledby="l7">
+        <label><input type="radio" name="ekran" value="1" checked><span>To'liq ekran</span></label>
+        <label><input type="radio" name="ekran" value="0"><span>Oynada</span></label></div></div>
+      <details>
+        <summary>Sinov sozlamalari</summary>
+        <div class="qator"><span id="l4">Jamoa munosabati</span><div class="tanlov" role="radiogroup" aria-labelledby="l4">
+          <label><input type="radio" name="rel" value="0"><span>Yomon</span></label>
+          <label><input type="radio" name="rel" value="50" checked><span>O'rta</span></label>
+          <label><input type="radio" name="rel" value="100"><span>A'lo</span></label></div></div>
+        <div class="qator"><span id="l5">Energiya</span><div class="tanlov" role="radiogroup" aria-labelledby="l5">
+          <label><input type="radio" name="energy" value="40"><span>Charchagan</span></label>
+          <label><input type="radio" name="energy" value="80" checked><span>Yaxshi</span></label></div></div>
+        <div class="qator"><span id="l6">Ideal zona</span><div class="tanlov" role="radiogroup" aria-labelledby="l6">
+          <label><input type="radio" name="zona" value="1" checked><span>Ko'rinsin</span></label>
+          <label><input type="radio" name="zona" value="0"><span>Yashirin</span></label></div></div>
+      </details>
+      <div class="tugmalar"><button class="asosiy" type="submit">Matchni boshlash</button></div>
+    </form>
+    </div><div>
+    <h2>Boshqaruv</h2>
+    <table class="boshqaruv">
+      <tr><th></th><th>To'p sizda</th><th>To'p sizda emas</th></tr>
+      <tr><td><kbd>W A S D</kbd></td><td colspan="2">Yugurish. <kbd>Shift</kbd> bilan sprint</td></tr>
+      <tr><td><kbd>Sichqoncha o'ng tugmasi</kbd> yoki <kbd>J</kbd></td><td>Sichqoncha tomonga pas</td><td>To'p so'rash</td></tr>
+      <tr><td><kbd>E</kbd></td><td>Yoriq pas</td><td>"Orqaga tashla!"</td></tr>
+      <tr><td><kbd>Sichqoncha chap tugmasi</kbd> yoki <kbd>K</kbd></td><td>Zarba, bosib turing: kuch</td><td>Kelayotgan to'pga zarba</td></tr>
+      <tr><td><kbd>F</kbd></td><td></td><td>To'pni o'zingiz tortib olish (kuchliroq)</td></tr>
+      <tr><td><kbd>Probel</kbd></td><td>To'pni tana bilan yopish</td><td>Bosib turing: raqibni ushlaydi, to'pni o'zi oladi</td></tr>
+      <tr><td><kbd>Q</kbd></td><td colspan="2">Atrofga qarash. To'p kelishidan oldin qilsangiz, qabulda vaqt sekinlashadi</td></tr>
+      <tr><td><kbd>Tab</kbd></td><td></td><td>To'p uzoqda bo'lsa, ×3 tezlatish</td></tr>
+      <tr><td><kbd>V</kbd> <kbd>M</kbd> <kbd>Esc</kbd></td><td colspan="2">Kamera, ovoz, tanaffus</td></tr>
+    </table>
+    <h2>5×5 dan farqi</h2>
+    <ul class="farq">
+      <li><b>Himoya orqasiga yugurish.</b> Yashil doira chiqsa, darhol <kbd>Shift</kbd> bilan yuguring.</li>
+      <li><b>Ofsayd bor.</b> Pas berilgan paytda chiziqdan o'tib ketgan bo'lsangiz, hujum bekor bo'ladi.</li>
+      <li><b>Pas yo'lini yopish.</b> Himoyada to'p bilan belgilangan raqib orasida turing.</li>
+      <li><b>To'p uzoqda bo'lsa</b> <kbd>Tab</kbd> ni bosib turing, kutish qisqaradi.</li>
+    </ul>
+    <p class="xira">Qoidabuzarlik, sariq kartochka va almashtirish hali yo'q.</p>
+  </div></div>
+</section>
+
+<section class="ekran" id="tanaffus" hidden><div class="ich">
+  <h1 id="tSarlavha">Tanaffus</h1>
+  <div class="natija"><b id="tHisob">0:0</b></div>
+  <p id="tMatn"></p>
+  <div class="tugmalar"><button class="asosiy" id="davom">Davom etish</button><button class="oddiy" id="chiqish">Matchni tugatish</button></div>
+</div></section>
+
+<section class="ekran" id="yakun" hidden><div class="ich ikki"><div>
+  <h1 id="yNatija"></h1>
+  <div class="natija"><b id="yHisob"></b><span>Reytingingiz<br><b id="yRey"></b></span></div>
+  <div class="qator" id="sababQator"><span id="s0">Nega to'xtatdingiz?</span><div class="tanlov" role="radiogroup" aria-labelledby="s0" data-q="sabab"></div></div>
+  <div class="qator javob"><span id="s1">To'psiz o'ynash qanday bo'ldi?<br><small class="xira">Bossangiz, natija o'zi nusxalanadi</small></span><div class="tanlov" role="radiogroup" aria-labelledby="s1" data-q="qiziq"></div></div>
+  <div class="qator"><span id="s2">To'p sizga yetarli keldimi?</span><div class="tanlov" role="radiogroup" aria-labelledby="s2" data-q="top"></div></div>
+  <div class="qator"><span id="s3">Sheriklar qanday o'ynadi?</span><div class="tanlov" role="radiogroup" aria-labelledby="s3" data-q="sherik"></div></div>
+  <label for="izoh">Nima yoqmadi yoki yetishmadi? (ixtiyoriy)</label>
+  <textarea id="izoh"></textarea>
+  <div class="tugmalar"><button class="asosiy" id="yana">Yana o'ynash</button><button class="oddiy" id="nusxa" hidden>Yana nusxalash</button><button class="oddiy" id="menyu">Sozlamalar</button></div>
+  <p class="xira" id="nIzoh"></p>
+  </div><div>
+  <h2>To'psiz o'yin</h2>
+  <table id="yStat"></table>
+  <h2>Reyting nimadan yig'ildi</h2>
+  <table id="yLog"></table>
+</div></div></section>
+
+<script>
+/* OWFootball 11x11 sinov: match mantig'i. 5x5 dagi sim.js dan ajratilgan, ekran haqida hech narsa bilmaydi.
+   O'qlar: x maydon bo'ylab (-L..L), y eniga (-W..W), z balandlik. 0-jamoa +x tomonga hujum qiladi.
+   Izohlarda "hujum o'qi": s * x, ya'ni jamoaning o'zi hujum qilayotgan tomonga qarab o'lchangan x. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Sim = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const L = 50, W = 32, GW = 3.66, GH = 2.44, DT = 1 / 50, NP = 22, BOX = 16.5, BOXW = 20.15;
+  const JOG = 5, SPRINT = 7.8, REACH = 0.9;
+  const SKILL = { zarba: 60, pas: 62 };
+  // Qiyinlik bo'yicha yordam (oson, o'rta, qiyin)
+  const ASSIST = [0.8, 0.5, 0], UREACH = [1.4, 1.15, REACH], DRY = [1, 0.7, 0.3];
+  const LAG = [0.75, 0.5, 0.25];
+  // Himoya orqasiga pas berilganda chiziqdagi himoyachi burilib olguncha ketadigan qo'shimcha vaqt
+  const TURN = [0.55, 0.42, 0.28];
+  const REQT = [4, 3, 2], REQK = [2, 1.6, 1.35], REQGATE = [0.14, 0.06, 0], REQWAIT = [0.18, 0.06, 0];
+  // To'psiz qancha soniyadan keyin sheriklar o'yinchini izlay boshlaydi va qancha soniyada to'liq kuchga kiradi
+  const DRY0 = 30, DRY1 = 25;
+
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const hyp = Math.hypot;
+  const RAD = Math.PI / 180;
+
+  function rng(a) {
+    return function () {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const gauss = (m) => {
+    const u = 1 - m.rnd(), v = m.rnd();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  };
+
+  // 4-3-3. ln: chiziq (dv darvozabon, h himoya, y yarim himoya, o old)
+  const ROLES = ['dv', 'chh', 'mh1', 'mh2', 'ongh', 'tayanch', 'ym1', 'ym2', 'chap', 'old', 'ong'];
+  const LINE = ['dv', 'h', 'h', 'h', 'h', 'y', 'y', 'y', 'o', 'o', 'o'];
+  const NUM = [1, 3, 4, 5, 2, 6, 8, 14, 11, 9, 7];
+  const START = [[-48, 0], [-26, -21], [-31, -7], [-31, 7], [-26, 21], [-20, 0], [-11, -11], [-11, 11], [-4, -21], [-9.5, 0], [-4, 21]];
+  const TASKS = [
+    { id: 'qaytar', text: "To'pni 2 marta qaytarib oling", need: 2 },
+    { id: 'yugur', text: 'Himoya orqasiga 3 marta yuguring', need: 3 },
+    { id: 'zona', text: "To'psiz vaqtning 50% ini ideal zonada o'tkazing", need: 50 },
+  ];
+
+  /* ---------- Match yaratish ---------- */
+
+  function createMatch(o) {
+    o = Object.assign({
+      seed: 1, half: 180, role: 'qanot', rel: 50, hero: 1, energy: 80, diff: 1,
+      user: true, bot: null, auto: false,
+    }, o);
+    const m = {
+      o, rnd: rng(o.seed), t: 0, clock: 0, half: 1, phase: 'play', phaseT: 0,
+      score: [0, 0], P: [], u: o.user ? (o.role === 'hujumchi' ? 9 : 10) : -1,
+      b: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, px: 0, py: 0, pz: 0, owner: -1, held: false,
+        last: -1, kicker: -1, kickT: -9, kind: '', passTo: -1, rolled: {}, offs: [] },
+      ctrl: 0, transT: -99, press: [-1, -1], marks: [{}, {}], icpt: [], brainT: 0, line: [0, 0],
+      zone: { x: 0, y: 0, kind: 'joy' }, run: null, runT: -99, req: null, att: 1, shot: null, lastPass: null,
+      set: null, setKick: false, cornerT: -99, noOff: false,
+      scanT: -99, charge: 0, buf: null, ev: [],
+      st: {
+        shots: [0, 0], onT: [0, 0], pass: [0, 0], passOk: [0, 0], poss: [0, 0], saves: [0, 0],
+        touch: new Array(NP).fill(0), xg: [0, 0], tackles: [0, 0], off: [0, 0], sets: {}, loft: 0, loftOk: 0, thru: 0, thruOk: 0, heads: 0, live: 0,
+      },
+      us: {
+        rating: 6, log: [], touches: 0, touchTimes: [], onBall: 0, off: 0, inZone: 0, req: 0, reqOk: 0,
+        goals: 0, assists: 0, key: 0, wins: 0, losses: 0, shots: 0, sprint: 0, scans: 0, decoy: 0,
+        zoneHalf: [0, 0], cd: {}, passes: 0, passesOk: 0, passIn: 0, passGot: 0, offside: 0, closed: 0, runs: 0, cues: 0, idle: 0,
+      },
+    };
+    for (let i = 0; i < NP; i++) {
+      const team = i < 11 ? 0 : 1, k = i % 11;
+      m.P.push({
+        i, team, s: team ? -1 : 1, role: ROLES[k], ln: LINE[k], num: NUM[k], x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0,
+        fx: team ? -1 : 1, fy: 0, dx: 0, dy: 0, run: false, N: 100, Z: 88, stun: 0, noT: 0, tackT: 0,
+        think: m.rnd() * 0.3, pos: m.rnd() * 0.3, spot: null, got: 0, touchT: 0, dash: 0, dashY: 0, dashX: 0,
+        shield: false, say: '', sayT: -9, diveT: -9,
+      });
+    }
+    if (m.u >= 0) { m.P[m.u].Z = 40 + 0.6 * o.energy; m.P[m.u].num = 10; }
+    m.task = Object.assign({ done: 0, ok: false }, TASKS[Math.floor(m.rnd() * TASKS.length)]);
+    kickoff(m, 0);
+    return m;
+  }
+
+  function kickoff(m, team) {
+    for (const p of m.P) {
+      let [ax, y] = START[p.i % 11];
+      if (p.team === team && p.role === 'old') ax = -0.4;
+      p.x = p.px = ax * p.s; p.y = p.py = y; p.vx = p.vy = 0; p.fx = p.s; p.fy = 0;
+      p.stun = p.noT = p.tackT = p.dash = 0; p.spot = null; p.shield = false;
+    }
+    // boshlovchi o'yinchining o'zi bo'lmasin: hujumchi rolida ham to'p AI sherikdan keladi
+    let k = m.P.find((p) => p.team === team && p.role === 'old');
+    if (k.i === m.u) { const q = m.P[7]; k.x = k.px = -4; k.y = k.py = -8; q.x = q.px = -0.4; q.y = q.py = 0; k = q; }
+    Object.assign(m.b, { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, px: 0, py: 0, pz: 0, held: false,
+      kicker: -1, passTo: -1, kind: '', rolled: {}, offs: [] });
+    m.phase = 'play'; m.set = null; m.setKick = false; m.shot = null; m.lastPass = null; m.req = null; m.buf = null; m.charge = 0; m.run = null;
+    m.ctrl = team; m.transT = -99; m.trailU = [];
+    own(m, k, true);
+    k.think = 0.6;
+  }
+
+  /* ---------- Yordamchi hisoblar ---------- */
+
+  function nearestOpp(m, x, y, team, skipGK) {
+    let d = 99, who = null;
+    for (const p of m.P) {
+      if (p.team === team || (skipGK && p.ln === 'dv')) continue;
+      const q = hyp(p.x - x, p.y - y);
+      if (q < d) { d = q; who = p; }
+    }
+    return { d, p: who };
+  }
+
+  // Pas yo'li qanchalik ochiq: 0 yopiq, 1 ochiq. recv: oxirida kutib turgan qabul qiluvchi bor
+  function lane(m, x0, y0, x1, y1, team, v, recv) {
+    const dx = x1 - x0, dy = y1 - y0, len = Math.max(0.1, hyp(dx, dy));
+    let best = 1;
+    for (const p of m.P) {
+      if (p.team === team) continue;
+      const u = clamp(((p.x - x0) * dx + (p.y - y0) * dy) / (len * len), 0, 1);
+      if (u <= 0.02) continue;
+      const perp = hyp(p.x - (x0 + dx * u), p.y - (y0 + dy * u));
+      if (perp > 12) continue;
+      if (recv && (1 - u) * len < 1.2) { best = Math.min(best, clamp((perp - 0.5) / 1.4, 0, 1)); continue; }
+      const t = (u * len) / v;
+      const margin = perp - 0.7 - Math.max(0, t - 0.4) * 5.2;
+      best = Math.min(best, clamp((margin + 0.9) / 2, 0, 1));
+    }
+    return best;
+  }
+  // Uzoqroq pas tezroq uriladi
+  const laneV = (d) => clamp(9 + d * 0.24, 10, 16);
+
+  // Ofsayd chizig'i (hujum o'qida): ikkinchi oxirgi raqib, to'p yoki maydon o'rtasi
+  function offLine(m, team) {
+    const s = team ? -1 : 1;
+    let a = -99, c = -99;
+    for (const p of m.P) {
+      if (p.team === team) continue;
+      const v = s * p.x;
+      if (v > a) { c = a; a = v; } else if (v > c) c = v;
+    }
+    return Math.max(c, s * m.b.x, 0);
+  }
+  const isOff = (m, p) => p.s * p.x > offLine(m, p.team) + 0.3;
+
+  function xgAt(m, x, y, team, soft) {
+    const s = team ? -1 : 1, ax = Math.max(0.3, L - s * x);
+    if (ax > 34) return 0;
+    const open = Math.atan2(GW - y, ax) - Math.atan2(-GW - y, ax);
+    let v = 0.95 * Math.pow(clamp(open / 1.15, 0, 1), 1.75);
+    if (soft) return v;
+    for (const p of m.P) {
+      if (p.team === team || p.ln === 'dv') continue;
+      const gx = s * L - x, gy = -y, len = hyp(gx, gy);
+      const u = ((p.x - x) * gx + (p.y - y) * gy) / (len * len);
+      if (u < 0.02 || u > 1) continue;
+      if (hyp(p.x - (x + gx * u), p.y - (y + gy * u)) < 0.8) v *= 0.6;
+    }
+    return v;
+  }
+
+  // d masofaga va tezlikda yetib boradigan boshlang'ich tezlik
+  function passSpeed(d, va) {
+    let v = va;
+    for (let i = 0; i < 24; i++) v += ((1.6 + 0.22 * v) / v) * (d / 24);
+    return Math.min(v, 25);
+  }
+
+  /* ---------- To'p ---------- */
+
+  function ballPhys(b, dt) {
+    const sp = hyp(b.vx, b.vy);
+    if (b.z > 0.01 || b.vz > 0.01) {
+      b.vz -= 9.81 * dt;
+      const k = Math.max(0, 1 - 0.012 * sp * dt);
+      b.vx *= k; b.vy *= k;
+    } else if (sp > 0) {
+      const k = Math.max(0, 1 - ((1.6 + 0.22 * sp) * dt) / sp);
+      b.vx *= k; b.vy *= k;
+    }
+    b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+    if (b.z < 0) {
+      b.z = 0;
+      if (b.vz < -1.2) { b.vz *= -0.5; b.vx *= 0.82; b.vy *= 0.82; } else b.vz = 0;
+    }
+  }
+
+  function kick(m, p, vx, vy, vz, kind, to) {
+    const b = m.b;
+    b.owner = -1; b.held = false; b.vx = vx; b.vy = vy; b.vz = vz || 0;
+    b.kicker = b.last = p.i; b.kickT = m.t; b.kind = kind; b.passTo = to === undefined ? -1 : to; b.rolled = {};
+    b.offs = [];
+    if (!m.noOff) {
+      const ln = offLine(m, p.team);
+      for (const q of m.P) if (q.team === p.team && q !== p && q.s * q.x > ln + 0.3) b.offs.push(q.i);
+    }
+    m.noOff = false; m.setKick = false;
+    p.noT = 0.35; p.shield = false;
+    if (m.u >= 0 && to === m.u) { m.us.passIn++; m.brainT = 0; }
+    m.ev.push({ k: 'kick', i: p.i, v: hyp(vx, vy), x: b.x, y: b.y, z: b.z });
+  }
+
+  function own(m, p, quiet) {
+    const b = m.b, prev = b.last >= 0 ? m.P[b.last] : null;
+    const wasPass = b.kind === 'pas' && b.kicker >= 0 ? m.P[b.kicker] : null;
+    if (!quiet && b.offs.includes(p.i) && prev && prev.team === p.team) { offside(m, p); return; }
+    b.owner = p.i; b.last = p.i; b.vz = 0; b.z = 0; b.passTo = -1; b.kind = ''; b.offs = [];
+    b.held = p.ln === 'dv' && L - Math.abs(p.x) < BOX && Math.abs(p.y) < BOXW;
+    p.got = m.t; p.touchT = 0; p.dash = 0;
+    // bosim bo'lmasa shoshilmaydi: shu payt sheriklar joy oladi, o'yinchi ochilib to'p so'raydi
+    const nd = nearestOpp(m, p.x, p.y, p.team, true).d;
+    p.think = nd < 2 ? 0.35 + m.rnd() * 0.4 : nd < 4 ? 1 + m.rnd() * 0.8 : 1.6 + m.rnd() * 1.3; p.dirT = 0;
+    p.dir = p.ln === 'dv' ? undefined : freeDir(m, p).a;
+    if (quiet) return;
+    m.st.touch[p.i]++;
+    if (wasPass) {
+      if (wasPass.team === p.team && wasPass !== p) {
+        m.st.passOk[p.team]++;
+        if (b.style) m.st[b.style + 'Ok']++;
+        m.lastPass = { from: wasPass.i, to: p.i, t: m.t };
+        if (wasPass.i === m.u) m.us.passesOk++;
+        if (p.i === m.u) { m.us.passGot++; if (b.style === 'thru') rate(m, 0.15, 'Vaqtida yugurdingiz', 'thru', 5); }
+      }
+    }
+    if (p.team !== m.ctrl) {
+      m.ctrl = p.team; m.transT = m.t; m.marks = [{}, {}]; m.press = [-1, -1]; m.brainT = 0; m.run = null;
+      m.ev.push({ k: 'turn', team: p.team });
+      if (m.u >= 0) {
+        if (p.i === m.u) { rate(m, 0.15, "To'pni qaytarib oldingiz", 'win', 2); m.us.wins++; task(m, 'qaytar', 1); }
+        else if (prev && prev.i === m.u && p.team === 1) {
+          m.us.losses++;
+          if (prev.x < -5) rate(m, -0.2, "O'z yarmingizda to'p yo'qotdingiz", 'loss', 3);
+        }
+      }
+    }
+    if (p.i === m.u) {
+      m.us.touches++; m.us.touchTimes.push(m.clock);
+      if (wasPass && wasPass.team === 0 && m.req && m.t - m.req.t < 7) { m.us.reqOk++; m.att = Math.min(1.1, m.att + 0.12); }
+      m.req = null; m.run = null;
+      m.ev.push({ k: 'mine' });
+    }
+  }
+
+  /* ---------- Reyting ---------- */
+
+  function rate(m, v, text, key, cd) {
+    if (m.u < 0) return;
+    if (key) { if (m.us.cd[key] !== undefined && m.t - m.us.cd[key] < cd) return; m.us.cd[key] = m.t; }
+    m.us.rating = clamp(m.us.rating + v, 3, 10);
+    const row = m.us.log.find((r) => r.text === text);
+    if (row) { row.v += v; row.n++; } else m.us.log.push({ text, v, n: 1 });
+    m.ev.push({ k: 'rate', v, text });
+  }
+  function task(m, id, add) {
+    if (m.u < 0 || m.task.id !== id || m.task.ok) return;
+    m.task.done += add;
+    if (m.task.done >= m.task.need) { m.task.ok = true; rate(m, 0.3, "Murabbiy topshirig'i bajarildi"); }
+  }
+
+  /* ---------- Standart holatlar: aut, burchak, darvoza zarbasi, ofsayd ---------- */
+
+  const SETT = { aut: 1.5, burchak: 3.2, darvoza: 2, jarima: 1.6 };
+  function restart(m, kind, team, x, y) {
+    let who = null, bd = 1e9;
+    for (const p of m.P) {
+      if (p.team !== team || p.i === m.u) continue;
+      if (kind === 'darvoza' ? p.ln !== 'dv' : p.ln === 'dv' || (kind === 'burchak' && p.ln === 'h')) continue;
+      const d = hyp(p.x - x, p.y - y);
+      if (d < bd) { bd = d; who = p; }
+    }
+    if (m.u >= 0 && team === 1 && m.b.last === m.u) m.us.losses++;
+    m.phase = 'set'; m.phaseT = SETT[kind]; m.set = { kind, team, x, y, by: who.i };
+    m.st.sets[kind] = (m.st.sets[kind] || 0) + 1;
+    if (kind === 'burchak') m.cornerT = m.t + SETT[kind] + 2.5;
+    m.ctrl = team; m.transT = -99; m.marks = [{}, {}]; m.press = [-1, -1]; m.brainT = 0; m.run = null; m.req = null; m.buf = null; m.charge = 0; m.shot && settleShot(m, false);
+    Object.assign(m.b, { owner: -1, held: false, passTo: -1, kicker: -1, kind: '', offs: [], rolled: {}, style: '' });
+    m.ev.push({ k: 'set', kind, team });
+  }
+  function offside(m, p) {
+    m.st.off[p.team]++;
+    if (p.i === m.u) { m.us.offside++; rate(m, -0.1, 'Ofsayd', 'off', 3); }
+    m.ev.push({ k: 'ofsayd', p: p.i, team: p.team });
+    restart(m, 'jarima', 1 - p.team, clamp(p.x, -L + 2, L - 2), p.y);
+  }
+  // To'p maydondan chiqdi
+  function out(m, x, y) {
+    const b = m.b, last = b.last >= 0 ? m.P[b.last].team : 0;
+    if (Math.abs(y) >= W && Math.abs(x) < L) { restart(m, 'aut', 1 - last, clamp(x, -L + 1, L - 1), Math.sign(y) * W); return; }
+    const sx = Math.sign(x), def = sx > 0 ? 1 : 0;
+    if (last === def) restart(m, 'burchak', 1 - def, sx * (L - 0.3), (Math.sign(y) || 1) * (W - 0.3));
+    else restart(m, 'darvoza', def, sx * (L - 6), (Math.sign(y) || 1) * 5);
+  }
+  function takeSet(m) {
+    const S = m.set, p = m.P[S.by], b = m.b;
+    p.x = p.px = S.x - p.s * 0.5; p.y = p.py = S.y + (S.kind === 'aut' ? Math.sign(S.y) * 0.3 : 0); p.vx = p.vy = 0;
+    p.fx = S.kind === 'burchak' ? 0 : p.s; p.fy = S.kind === 'burchak' ? -Math.sign(S.y) : 0;
+    b.x = S.x; b.y = S.y; b.z = b.vx = b.vy = b.vz = 0;
+    m.phase = 'play'; m.setKick = true; m.noOff = S.kind !== 'jarima';
+    own(m, p, true); b.held = false; p.think = 0.35; m.brainT = 0;
+  }
+
+  /* ---------- Zarba va pas ---------- */
+
+  function shoot(m, p, ty, power) {
+    const s = p.s, gx = s * L, d = hyp(gx - p.x, ty - p.y);
+    const near = nearestOpp(m, p.x, p.y, p.team, true).d;
+    const press = clamp((2.6 - near) / 2, 0, 1);
+    const sig = (7.6 - 0.055 * SKILL.zarba) * (1 + 0.35 * press) * RAD;
+    const v = 15 + 12 * power, a = Math.atan2(ty - m.b.y, gx - m.b.x) + gauss(m) * sig;
+    const t = d / v;
+    let zt = 0.3 + power * 1.2 + gauss(m) * (0.25 + d * 0.022);
+    if (power > 0.9) zt += 1.1 * ((power - 0.9) / 0.1);
+    const vz = Math.max(0, (zt + 4.9 * t * t) / t);
+    const xg = xgAt(m, p.x, p.y, p.team);
+    logShot(m, p, xg);
+    decoy(m, p);
+    kick(m, p, Math.cos(a) * v, Math.sin(a) * v, vz, 'zarba');
+    m.ev.push({ k: 'shot', team: p.team });
+  }
+  function logShot(m, p, xg) {
+    m.st.shots[p.team]++; m.st.xg[p.team] += xg;
+    let assist = -1;
+    if (m.lastPass && m.lastPass.to === p.i && m.t - m.lastPass.t < 6) assist = m.lastPass.from;
+    m.shot = { by: p.i, team: p.team, xg, t: m.t, assist };
+    if (assist === m.u && m.u >= 0) { m.us.key++; rate(m, 0.2, 'Zarbaga olib kelgan pas'); }
+    if (p.i === m.u) m.us.shots++;
+    else if (m.u >= 0 && p.team === 1 && m.marks[0][m.u] === p.i && hyp(p.x - m.P[m.u].x, p.y - m.P[m.u].y) > 5)
+      rate(m, -0.1, "Ushlashingiz kerak bo'lgan raqib zarba berdi", 'mark', 6);
+  }
+  // Bosh bilan zarba yoki to'pni uzoqlashtirish
+  function header(m, p) {
+    const b = m.b, near = L - p.s * p.x;
+    m.st.heads++;
+    if (near < 15 && Math.abs(p.y) < 12) {
+      const xg = 0.45 * xgAt(m, p.x, p.y, p.team, true);
+      m.lastPass = b.kicker >= 0 && b.kind === 'pas' && m.P[b.kicker].team === p.team ? { from: b.kicker, to: p.i, t: m.t } : null;
+      if (m.lastPass) { m.st.pass[p.team] += 0; m.st.passOk[p.team]++; if (b.style) m.st[b.style + 'Ok']++; if (p.i === m.u) m.us.passGot++; }
+      if (p.i === m.u) { m.us.touches++; m.us.touchTimes.push(m.clock); }
+      m.st.touch[p.i]++;
+      logShot(m, p, xg);
+      const ty = clamp((m.rnd() < 0.5 ? -1 : 1) * 2.2 + gauss(m) * 1.9, -7, 7), a = Math.atan2(ty - b.y, p.s * L - b.x), v = 13 + m.rnd() * 4;
+      kick(m, p, Math.cos(a) * v, Math.sin(a) * v, -b.z * 0.6 + gauss(m) * 1.6, 'zarba');
+      m.ev.push({ k: 'shot', team: p.team });
+    } else {
+      const a = (p.s > 0 ? 0 : Math.PI) + (m.rnd() - 0.5) * 1.5, v = 9 + m.rnd() * 6;
+      m.st.touch[p.i]++;
+      kick(m, p, Math.cos(a) * v, Math.sin(a) * v, 3.5, 'bosh');
+    }
+  }
+
+  // Raqibni ergashtirib ketib sherikka joy ochish
+  function decoy(m, p) {
+    if (m.u < 0 || p.team !== 0 || p.i === m.u) return;
+    const u = m.P[m.u];
+    if (hyp(u.vx, u.vy) < 3 || hyp(u.x - p.x, u.y - p.y) < 5 || u.x < -8) return;
+    if (nearestOpp(m, u.x, u.y, 0, true).d < 3 && nearestOpp(m, p.x, p.y, 0, true).d > 3.4) {
+      m.us.decoy++; rate(m, 0.1, 'Sherikka joy ochdingiz', 'decoy', 15);
+    }
+  }
+
+  // style: '' yerdan, 'thru' himoya orqasiga, 'loft' havodan
+  function passTo(m, p, x, y, to, style, over) {
+    const b = m.b, d = Math.max(1.5, hyp(x - b.x, y - b.y)), air = style === 'loft' || over;
+    const sig = (4.2 - 0.03 * SKILL.pas) * RAD * (air ? 1.25 : style ? 1.05 : 1);
+    const a = Math.atan2(y - b.y, x - b.x) + gauss(m) * sig;
+    m.st.pass[p.team]++;
+    if (style) m.st[style]++;
+    if (p.i === m.u) m.us.passes++;
+    if (p.i === m.u && p.x < 28 && x > 28) rate(m, 0.1, 'Xavfli zonaga olib kirdingiz', 'zone', 12);
+    if (m.u >= 0 && p.team === 1 && m.press[0] === m.u && hyp(p.x - m.P[m.u].x, p.y - m.P[m.u].y) < 3.4 && x > p.x + 3) rate(m, 0.05, 'Raqibni orqaga qaytardingiz', 'press', 10);
+    if (m.u >= 0 && p.team === 1 && m.zone.kind === 'yop' && m.yopT > 0.8 && to !== m.zone.man) { m.us.closed++; rate(m, 0.05, "Pas yo'lini yopdingiz", 'yop', 12); }
+    decoy(m, p);
+    if (air) {
+      const t = clamp(d / 17, 0.9, 2.7) * (1 + gauss(m) * 0.03), v = (Math.exp(0.012 * d) - 1) / (0.012 * t);
+      kick(m, p, Math.cos(a) * v, Math.sin(a) * v, 4.9 * t, 'pas', to);
+    } else {
+      const v = passSpeed(d, style ? 7.5 : 6.5);
+      kick(m, p, Math.cos(a) * v, Math.sin(a) * v, 0, 'pas', to);
+    }
+    b.style = style || '';
+  }
+
+  // Sherikning tezligini hisobga olib nishon nuqtasi
+  function leadPoint(m, from, q, air) {
+    const d = hyp(q.x - from.x, q.y - from.y), t = air ? clamp(d / 17, 0.9, 2.7) : d / laneV(d);
+    return { x: clamp(q.x + q.vx * t * 0.8, -L + 1, L - 1), y: clamp(q.y + q.vy * t * 0.8, -W + 1, W - 1), d };
+  }
+
+  // Himoya orqasiga pas: q yugurib raqib va darvozabondan oldin yetadigan eng yaxshi nuqta.
+  // m.o'yinchi yugurmasa ham "yugursa nima bo'ladi" deb hisoblaydi, shuning uchun signal uchun ham shu ishlatiladi
+  function thru(m, p, q, ln) {
+    const s = q.s, qx = s * q.x;
+    if (qx > ln + 0.3 || qx < ln - 15) return null;
+    let best = null;
+    for (const dx of [5, 8, 12, 16]) for (const dy of [0, -5, 5, -9, 9]) {
+      const x = Math.max(qx, ln) + dx, y = q.y * (1 - dx * 0.018) + dy;
+      if (x > L - 4 || Math.abs(y) > W - 2) continue;
+      const X = s * x, d = hyp(X - p.x, y - p.y);
+      if (d < 7 || d > 42) continue;
+      const v = passSpeed(d, 7.5), la = lane(m, p.x, p.y, X, y, p.team, laneV(d)), air = la < 0.5 && d > 14;
+      const tb = air ? clamp(d / 17, 0.9, 2.7) : (2 * d) / (v + 7.5);
+      const sp = Math.max(0, (q.vx * (X - q.x) + q.vy * (y - q.y)) / Math.max(1, hyp(X - q.x, y - q.y)));
+      const tq = Math.max(tb * 0.9, hyp(X - q.x, y - q.y) / 7.4 + (sp > 4 ? 0 : 0.45));
+      let td = 9;
+      for (const r of m.P) {
+        if (r.team === p.team) continue;
+        const v0 = (r.vx * (X - r.x) + r.vy * (y - r.y)) / Math.max(1, hyp(X - r.x, y - r.y));
+        td = Math.min(td, hyp(X - r.x, y - r.y) / 7.2 + (r.ln === 'dv' ? 0.35 : 0.5 + TURN[m.o.diff]) - clamp(v0, -4, 7) * 0.05);
+      }
+      const mg = td - tq - (air ? 0.15 : 0);
+      const sc = Math.min(mg, 1) + 0.5 * (air ? 0.6 : la) + 1.2 * xgAt(m, X, y, p.team, true);
+      if (!best || sc > best.sc) best = { sc, x: X, y, mg, la: air ? 0.6 : la, d, air };
+    }
+    return best;
+  }
+
+  /* ---------- AI: to'p bilan qaror ---------- */
+
+  function freeDir(m, p) {
+    const ga = Math.atan2(-p.y * (p.s * p.x > L - 24 ? 1 : 0.25), p.s * L - p.x);
+    let sc = -9, a = ga;
+    for (const off of [0, 28, -28, 58, -58, 95, -95, 150]) {
+      const c = ga + off * RAD, cx = Math.cos(c), cy = Math.sin(c);
+      if (Math.abs(p.x + cx * 6) > L - 1 || Math.abs(p.y + cy * 6) > W - 1) continue;
+      let free = 5.5;
+      for (const q of m.P) {
+        if (q.team === p.team) continue;
+        const u = clamp((q.x - p.x) * cx + (q.y - p.y) * cy, 0, 6);
+        free = Math.min(free, hyp(q.x - (p.x + cx * u), q.y - (p.y + cy * u)));
+      }
+      const s = free / 5.5 - Math.abs(off) / 260;
+      if (s > sc) { sc = s; a = c; }
+    }
+    return { a, sc };
+  }
+
+  function decide(m, p) {
+    const s = p.s, gk = p.ln === 'dv', set = m.setKick, ax = s * p.x;
+    const near = set ? 9 : nearestOpp(m, p.x, p.y, p.team, true).d, hold = m.t - p.got;
+    const noise = () => (m.rnd() - 0.5) * (p.team === 1 ? [0.34, 0.2, 0.1][m.o.diff] : 0.2);
+    let best = { u: -1, k: 'yur' };
+
+    if (!gk && !set) {
+      const fd = freeDir(m, p), bd = fd.sc;
+      p.dir = fd.a;
+      // oldi ochiq bo'lsa to'pni olib yuradi: himoya orqaga chekinadi, hujum shunday siljiydi
+      let ahead = 14;
+      for (const q of m.P) if (q.team !== p.team && s * (q.x - p.x) > -0.5) { const dx = s * (q.x - p.x), dy = Math.abs(q.y - p.y); if (dy < 2.5 + dx * 0.35) ahead = Math.min(ahead, hyp(dx, dy)); }
+      best = { u: 0.3 + 0.3 * bd + 0.34 * clamp((ahead - 4) / 8, 0, 1) - 0.05 * hold - (near < 1.4 ? 0.12 : 0) - (ax < -30 ? 0.06 : 0) + noise(), k: 'yur' };
+      const xg = xgAt(m, p.x, p.y, p.team);
+      const us = xg * 2.6 + (xg > 0.24 ? 0.25 : 0) + (ax > L - 27 && Math.abs(p.y) < 15 ? 0.26 : 0) + noise();
+      if (xg > 0.03 && us > best.u) best = { u: us, k: 'zarba' };
+    }
+
+    let mine = null;
+    const asked = p.team === 0 && m.req && m.t - m.req.t < REQT[m.o.diff];
+    const dry = m.u >= 0 ? DRY[m.o.diff] * clamp((m.clock - (m.us.touches ? m.us.touchTimes[m.us.touches - 1] : 0) - DRY0) / DRY1, 0, 1) : 0;
+    const ln0 = offLine(m, p.team), patient = !gk && !set && near >= 1.4 && hold < 2.8;
+    const wide = ax > 28 && Math.abs(p.y) > 11, corner = set && m.set && m.set.kind === 'burchak';
+    for (const q of m.P) {
+      if (q.team !== p.team || q === p) continue;
+      if (q.ln === 'dv' && (near > 2.4 || ax > -8 || set)) continue;
+      const isU = q.i === m.u, off = !m.noOff && s * q.x > ln0 + 0.3 + (q.dash > 0 ? m.rnd() * 1.2 : 0);
+      if (off) { if (isU) mine = { ln: 0, open: 0, off: true }; continue; }
+      const opts = [];
+      // 1. yerdan oyoqqa
+      const tp = leadPoint(m, p, q);
+      if (tp.d >= 3 && tp.d <= 40 && !corner) {
+        const ln = lane(m, p.x, p.y, tp.x, tp.y, p.team, laneV(tp.d), isU);
+        const open = clamp(nearestOpp(m, tp.x, tp.y, p.team, true).d / 6, 0, 1), prog = clamp((s * (tp.x - p.x)) / 24, -0.7, 1);
+        let u = Math.pow(ln, 1.4) * (0.22 + 0.4 * open + (0.16 + 0.2 * clamp((ax + 15) / 40, 0, 1)) * prog + 0.9 * xgAt(m, tp.x, tp.y, p.team)) - Math.max(0, tp.d - 24) * 0.008;
+        if (open < 0.4) u -= 0.35 * (0.4 - open) / 0.4; // yelkasida raqib turgan sherik
+        if (near < 1.6) u += 0.1 * ln;
+        else if (near > 3 && prog < 0.12) u -= 0.16; // shoshilinch bo'lmasa orqaga o'ynamaydi
+        opts.push({ u, ln, open, tp, style: '', gate: near < 1.3 ? 0.45 : 0.68 });
+      }
+      // 2. havodan: uzoqdagi bo'sh sherikka, qanotdan jarima maydoniga
+      const box = wide && s * q.x > L - 15 && Math.abs(q.y) < 11;
+      if ((tp.d > 20 && tp.d < 52) || (box && tp.d > 9) || corner) {
+        const lp = leadPoint(m, p, q, true), open = clamp(nearestOpp(m, lp.x, lp.y, p.team, true).d / 6, 0, 1), prog = clamp((s * (lp.x - p.x)) / 30, -0.7, 1);
+        const inBox = s * lp.x > L - 16 && Math.abs(lp.y) < 12;
+        if (corner ? inBox : box || open > 0.55) {
+          const u = box || corner ? 0.46 + 0.25 * open + 0.6 * xgAt(m, lp.x, lp.y, p.team, true) : -0.1 + 0.34 * open + 0.3 * prog;
+          opts.push({ u, ln: 0.4 + 0.6 * open, open, tp: lp, style: 'loft', gate: 0 });
+        }
+      }
+      // 3. himoya orqasiga: sherik yugurayotgan bo'lsa
+      const going = s * q.vx > 3.2 || (isU && asked && m.req.through) || q.dash > 0;
+      if (!set && going && (q.ln === 'o' || q.ln === 'y')) {
+        const h = thru(m, p, q, ln0);
+        if (h && h.la > 0.45 && h.mg > (isU ? -0.25 : 0.1))
+          opts.push({ u: 0.44 + 0.3 * clamp(h.mg, 0, 1) + 0.9 * xgAt(m, h.x, h.y, p.team, true), ln: h.la, open: 1, tp: h, style: 'thru', gate: 0.45 });
+      }
+      for (const c of opts) {
+        let u = c.u;
+        const runU = isU && c.style === 'thru';
+        if (patient && !runU) u -= 0.55 * (1 - hold / 2.8) * (isU ? (asked ? 1 - m.req.w : 1 - dry) : 1);
+        if (q.ln === 'dv') u *= 0.5;
+        if (isU) {
+          const k = (0.6 + (0.8 * m.o.rel) / 100) * m.o.hero * m.att * (asked ? 1 + (REQK[m.o.diff] - 1) * m.req.w : 1) * (1 + 0.6 * dry);
+          u *= k > 1 ? 1 + (k - 1) * clamp((c.ln - 0.35) / 0.4, 0, 1) : k;
+          if (!mine || c.ln > mine.ln) mine = { ln: c.ln, open: c.open };
+        } else if (asked && near > 1.3) u -= REQWAIT[m.o.diff] * m.req.w;
+        u += noise() * 0.6;
+        const gate = c.gate - (isU ? Math.max(0.14 * dry, asked ? REQGATE[m.o.diff] : 0) : 0);
+        if ((c.style === 'loft' || c.ln > gate) && u > best.u) best = { u, k: 'pas', q, tp: c.tp, style: c.style };
+      }
+    }
+
+    // To'p so'ralgan bo'lsa, sherik javob beradi
+    if (m.req && !m.req.ans && p.team === 0 && m.u >= 0) {
+      m.req.ans = true;
+      if (best.k === 'pas' && best.q.i === m.u) say(m, p, 'Ol!');
+      else {
+        say(m, p, mine && mine.off ? 'Ofsaydsan!' : m.o.diff === 0 && best.k !== 'zarba' ? 'Ochil!' : !mine || mine.open < 0.4 ? 'Yopiqsan!' : mine.ln < 0.35 ? "Yo'l yopiq!" : best.k === 'zarba' ? 'Zarba!' : 'Kut!');
+        if (m.o.diff > 0 && (!mine || mine.open < 0.4)) m.att = Math.max(0.7, m.att - 0.08);
+      }
+    }
+
+    if (!gk && !set && ax < -27 && near < 1.7 && best.k !== 'zarba' && best.u < 0.42) {
+      const a = (s > 0 ? 0 : Math.PI) + (p.y > 0 ? 1 : -1) * s * (0.3 + m.rnd() * 0.7), v = 14 + m.rnd() * 6;
+      m.st.clear = (m.st.clear || 0) + 1;
+      kick(m, p, Math.cos(a) * v, Math.sin(a) * v, 6 + m.rnd() * 3, 'bosh');
+    } else if (best.k === 'zarba') {
+      const g = m.P[p.team ? 0 : 11];
+      const side = g.y > 0.4 ? -1 : g.y < -0.4 ? 1 : m.rnd() < 0.5 ? -1 : 1;
+      shoot(m, p, side * (2 + m.rnd() * 1.1), 0.45 + m.rnd() * 0.4);
+    } else if (best.k === 'pas') {
+      passTo(m, p, best.tp.x, best.tp.y, best.q.i, best.style, best.tp.air);
+      if (best.q.i === m.u) { say(m, p, best.style === 'thru' ? 'Yugur!' : 'Ol!'); m.ev.push({ k: 'sizga' }); }
+    }
+    p.think = 0.16 + m.rnd() * 0.14;
+  }
+
+  // O'yinchiga pas yo'li: 0 yopiq .. 1 ochiq. HUD, chiziq rangi va botlar bitta shu hisobdan foydalanadi
+  function laneToUser(m) {
+    const o = m.b.owner >= 0 ? m.P[m.b.owner] : null, u = m.P[m.u];
+    if (!o || o.team !== 0 || o === u || (!m.noOff && isOff(m, u))) return 0;
+    const d = hyp(u.x - o.x, u.y - o.y);
+    if (d > 40) return 0;
+    return lane(m, o.x, o.y, u.x, u.y, 0, laneV(d), true);
+  }
+  const isOpen = (m) => laneToUser(m) > 0.65;
+
+  function say(m, p, text) { p.say = text; p.sayT = m.t; }
+
+  /* ---------- AI: to'psiz joylashuv ---------- */
+
+  // Hujumdagi va himoyadagi joy. bx: to'p shu jamoaning hujum o'qida qayerda
+  function slot(m, p) {
+    const s = p.s, bx = s * m.b.x, by = m.b.y, sd = p.i % 11 <= 3 && p.role !== 'mh2' ? -1 : 1;
+    const side = p.role === 'chh' || p.role === 'mh1' || p.role === 'ym1' || p.role === 'chap' ? -1 : p.role === 'old' || p.role === 'tayanch' ? 0 : 1;
+    void sd;
+    const same = side && Math.sign(by) === side, corner = m.t < m.cornerT;
+    let ax, y;
+    if (p.team === m.ctrl) {
+      if (corner && bx > L - 30) {
+        const sg = Math.sign(m.set ? m.set.y : by) || 1;
+        const at = { old: [L - 6, 0.5], mh1: [L - 9, 4], mh2: [L - 10, -4], ym1: [L - 17, -side * 3], ym2: [L - 19, 5], tayanch: [L - 30, 0], chh: [2, -9], ongh: [2, 9] }[p.role];
+        if (at) { ax = at[0]; y = at[1] * (p.ln === 'h' && ax < 10 ? 1 : -sg); } else { ax = L - 7; y = same ? -sg * -9 : -sg * 7; }
+        return { x: ax * s, y };
+      }
+      const cap = m.line[p.team] - 0.9;
+      if (p.role === 'mh1' || p.role === 'mh2') { ax = clamp(bx - 14, -38, 6); y = side * 9 + by * 0.2; }
+      else if (p.ln === 'h') { ax = clamp(bx + (same ? 3 : -8), -34, 27); y = side * (same ? 25 : 18); }
+      else if (p.role === 'tayanch') { ax = clamp(bx - 9, -30, 21); y = by * 0.35; }
+      else if (p.ln === 'y') { ax = clamp(bx + 9, -24, 34); y = side * 11 + by * 0.25; }
+      else if (p.role === 'old') { ax = clamp(bx + 23, -4, L - 7); y = clamp(by * 0.25, -8, 8); }
+      else { ax = clamp(bx + 15, -14, L - 8); y = side * (!same && bx > 18 ? 11 : 23); }
+      if (p.ln === 'o') ax = Math.min(ax, Math.max(cap, bx - 2));
+    } else {
+      // blok: himoya chizig'i to'pdan taxminan 23 m orqada, qolganlar shunga tizilib turadi
+      const ln = clamp(bx * 0.72 - 22, -L + 6.5, -8);
+      if (p.role === 'mh1' || p.role === 'mh2') { ax = ln; y = side * 5.5 + by * 0.38; }
+      else if (p.ln === 'h') { ax = ln + 1; y = side * 15.5 + by * 0.38; }
+      else if (p.role === 'tayanch') { ax = ln + 9; y = by * 0.55; }
+      else if (p.ln === 'y') { ax = ln + 14; y = side * 9.5 + by * 0.45; }
+      else if (p.role === 'old') { ax = clamp(ln + 32, -14, 22); y = by * 0.4; }
+      else { ax = ln + 19; y = side * 17 + by * 0.3; }
+    }
+    return { x: ax * s, y: clamp(y, -W + 2, W - 2) };
+  }
+
+  function spotScore(m, p, x, y, sl) {
+    const b = m.b, isU = p.i === m.u, d = hyp(x - b.x, y - b.y), op = Math.min(8, nearestOpp(m, x, y, p.team, true).d) / 8;
+    let sc = 1.1 * op + (isU ? 2.2 : 0.95) * (d < 40 ? lane(m, b.x, b.y, x, y, p.team, laneV(d), isU) : 0) + 0.7 * xgAt(m, x, y, p.team, true);
+    sc -= (isU ? 0.035 : 0.05) * hyp(x - sl.x, y - sl.y) + 0.022 * hyp(x - p.x, y - p.y);
+    if (d < 8) sc -= 0.5;
+    if (d > 32) sc -= 0.02 * (d - 32);
+    for (const q of m.P) if (q.team === p.team && q !== p && q.ln !== 'dv' && hyp(q.x - x, q.y - y) < 7) sc -= 0.35;
+    return sc;
+  }
+
+  // Bo'sh joy qidirish. AI ham, o'yinchining "ideal zona"si ham shu bitta funksiyadan
+  function findSpot(m, p) {
+    const sl = slot(m, p), cap = m.t < m.cornerT ? L : Math.max(m.line[p.team] - 0.7, p.s * m.b.x);
+    const fix = (x) => p.s * clamp(p.s * x, -L + 2, Math.min(L - 3, cap));
+    let best = null, bs = -99;
+    if (p.spot) { best = { x: fix(p.spot.x), y: p.spot.y }; bs = spotScore(m, p, best.x, best.y, sl) + 0.16; }
+    for (let r = 0; r < 3; r++) {
+      const n = r ? 8 : 1, rad = (p.i === m.u ? [0, 5, 10] : [0, 4, 8])[r];
+      for (let k = 0; k < n; k++) {
+        const a = (k * Math.PI) / 4 + r * 0.4;
+        const x = fix(sl.x + Math.cos(a) * rad), y = clamp(sl.y + Math.sin(a) * rad, -W + 1.5, W - 1.5);
+        const sc = spotScore(m, p, x, y, sl);
+        if (sc > bs) { bs = sc; best = { x, y }; }
+      }
+    }
+    p.spot = best;
+    return best;
+  }
+
+  // Raqibni ushlash nuqtasi: darvoza tomonda, to'p uzoq bo'lsa erkinroq
+  function markPoint(m, p, a) {
+    if (a.i === m.u && m.trailU && m.trailU.length) a = m.trailU[0];
+    const gx = -p.s * L, d = Math.max(0.1, hyp(gx - a.x, a.y)), bd = Math.max(0.1, hyp(m.b.x - a.x, m.b.y - a.y));
+    const far = clamp(1.5 + bd * 0.16, 2.3, 7);
+    return {
+      x: clamp(a.x + ((gx - a.x) / d) * far + ((m.b.x - a.x) / bd) * 0.9, -L + 1, L - 1),
+      y: clamp(a.y + (-a.y / d) * far + ((m.b.y - a.y) / bd) * 0.9, -W + 0.6, W - 0.6),
+    };
+  }
+
+  function teamBrain(m) {
+    const b = m.b, own_ = b.owner >= 0 ? m.P[b.owner] : null;
+    m.icpt = [];
+    m.line = [offLine(m, 0), offLine(m, 1)];
+    if (!own_ && !m.set) {
+      // to'p yo'lini oldindan hisoblash; maydondan chiqqan joyida to'xtaydi
+      const c = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz }, path = [];
+      for (let k = 0; k <= 45; k++) {
+        if (Math.abs(c.x) > L || Math.abs(c.y) > W) break;
+        path.push([c.x, c.y, c.z]); for (let j = 0; j < 5; j++) ballPhys(c, DT);
+      }
+      const e = path[path.length - 1] || [b.x, b.y];
+      for (const p of m.P) {
+        let r = { t: 9, x: e[0], y: e[1] };
+        for (let k = 0; k < path.length; k++) {
+          const t = k * 0.1, need = Math.max(0, hyp(path[k][0] - p.x, path[k][1] - p.y) - 0.6) / 7 + 0.06;
+          if (path[k][2] < 1.25 && need <= t) { r = { t, x: path[k][0], y: path[k][1] }; break; }
+        }
+        if (r.t === 9) r.t = 5 + hyp(e[0] - p.x, e[1] - p.y) / 7;
+        r.x = clamp(r.x, -L + 0.5, L - 0.5); r.y = clamp(r.y, -W + 0.4, W - 0.4);
+        m.icpt[p.i] = r;
+      }
+    }
+    for (let tm = 0; tm < 2; tm++) {
+      if (tm === m.ctrl) { m.press[tm] = -1; continue; }
+      const s = tm ? -1 : 1, bx = s * b.x, car = own_ && own_.team !== tm ? own_ : null;
+      const def = m.P.filter((p) => p.team === tm && p.ln !== 'dv');
+      let pr = -1;
+      if (car && !car.held && car.ln !== 'dv' && !m.setKick) {
+        let bd = 99;
+        for (const p of def) {
+          if (bx > 16 && p.ln === 'h') continue; // himoya chizig'i oldinga chiqib ketmaydi
+          const goalSide = (p.x - car.x) * s < 0.5 ? 0 : 3;
+          // o'yinchiga bosim vazifasi ko'proq beriladi: himoyadagi payt ham mashg'ulot bo'lsin
+          const d = hyp(p.x - b.x, p.y - b.y) + goalSide - (m.press[tm] === p.i ? 1.6 : 0) - (p.i === m.u && bx > -22 ? 4.5 : 0);
+          if (d < bd) { bd = d; pr = p.i; }
+        }
+      }
+      m.press[tm] = pr;
+      // xavflilaridan boshlab har raqibga eng qulay himoyachi
+      const att = m.P.filter((p) => p.team !== tm && p.ln !== 'dv' && p !== car && s * p.x < 6 && s * p.x < bx + 14)
+        .sort((a, c) => hyp(a.x + s * L, a.y) - hyp(c.x + s * L, c.y));
+      const mk = {}, sl = def.map((p) => slot(m, p)), busy = {};
+      for (const a of att) {
+        let bk = -1, bc = 13;
+        def.forEach((p, k) => {
+          if (busy[k] || p.i === pr || p.role === 'old' || (p.ln === 'o' && a.ln !== 'h')) return;
+          const c = hyp(sl[k].x - a.x, sl[k].y - a.y) + 0.3 * hyp(p.x - a.x, p.y - a.y) - (m.marks[tm][p.i] === a.i ? 3 : 0);
+          if (c < bc) { bc = c; bk = k; }
+        });
+        if (bk >= 0) { busy[bk] = 1; mk[def[bk].i] = a.i; }
+      }
+      m.marks[tm] = mk;
+    }
+    if (m.u >= 0) userZone(m, own_);
+  }
+
+  function userZone(m, own_) {
+    const u = m.P[m.u], b = m.b;
+    let z;
+    if (m.run && (m.t > m.run.end || m.ctrl !== 0 || own_ === u)) m.run = null;
+    if (own_ === u) z = { x: u.x, y: u.y, kind: 'top' };
+    else if (!own_ && !m.set && m.icpt[m.u] && b.passTo === m.u) z = { x: m.icpt[m.u].x, y: m.icpt[m.u].y, kind: 'qabul' };
+    else if (!own_ && !m.set && m.icpt[m.u] && b.passTo < 0 && !b.offs.includes(m.u) && m.P.every((p) => p.team !== 0 || p === u || m.icpt[p.i].t >= m.icpt[m.u].t) && m.icpt[m.u].t < 4)
+      z = { x: m.icpt[m.u].x, y: m.icpt[m.u].y, kind: 'boshtop' };
+    else if (m.ctrl === 0) {
+      cue(m, u, own_);
+      const off = u.x > m.line[0] + 0.3 && !m.set && m.t > m.cornerT;
+      if (m.run) z = { x: m.run.x, y: m.run.y, kind: 'yoriq' };
+      else if (off) z = { x: m.line[0] - 1.5, y: u.y, kind: 'ofsayd' };
+      else {
+        const sp = findSpot(m, u);
+        z = { x: sp.x, y: sp.y, kind: m.t < m.cornerT ? 'burchak' : m.t - m.transT < 4 && m.transT > 0 ? 'qarshi' : 'joy' };
+      }
+    } else if (m.press[0] === m.u) z = { x: b.x, y: b.y, kind: 'bosim' };
+    else {
+      const a = m.P[m.marks[0][m.u]];
+      if (a) { const q = markPoint(m, u, a); z = { x: q.x, y: q.y, kind: 'ushla', man: a.i }; }
+      else z = shape(m, u);
+    }
+    m.zone = z;
+  }
+
+  // Himoyada vazifasiz old chiziq: o'z joyida turib, to'pdan yaqin raqibga pas yo'lini to'sadi
+  function shape(m, u) {
+    const sl = slot(m, u), b = m.b;
+    let who = null, bd = 16;
+    for (const q of m.P) {
+      if (q.team === u.team || q.i === b.owner || q.ln === 'dv') continue;
+      const d = hyp(q.x - sl.x, q.y - sl.y);
+      if (d < bd) { bd = d; who = q; }
+    }
+    if (!who) return { x: sl.x, y: sl.y, kind: 'shakl' };
+    // to'p bilan raqib orasidagi chiziqda, o'z joyingizga eng yaqin nuqta
+    const dx = who.x - b.x, dy = who.y - b.y, k = clamp(((sl.x - b.x) * dx + (sl.y - b.y) * dy) / Math.max(1, dx * dx + dy * dy), 0.35, 0.8);
+    return { x: b.x + dx * k, y: b.y + dy * k, kind: 'yop', man: who.i };
+  }
+
+  // Himoya orqasiga yugurish signali: sherik bo'sh, siz chiziqda, ortda joy bor
+  function cue(m, u, own_) {
+    if (m.run || !own_ || own_.team !== 0 || own_ === u || own_.held || m.setKick || m.t - m.runT < 9) return;
+    if (own_.x < -30 || own_.ln === 'dv' || nearestOpp(m, own_.x, own_.y, 0, true).d < 1.6 || u.x > m.line[0] + 0.2 || u.x < m.line[0] - 15 || m.line[0] > L - 13) return;
+    const h = thru(m, own_, u, m.line[0]);
+    if (!h || h.mg < -0.12 || h.la < 0.45) return;
+    m.run = { x: h.x, y: h.y, end: m.t + 2.8, from: own_.i, t: m.t, line: m.line[0], done: false };
+    m.runT = m.t; m.us.cues++;
+    m.ev.push({ k: 'yugur' });
+  }
+
+  function goTo(p, x, y, sprint, stop) {
+    const dx = x - p.x, dy = y - p.y, d = hyp(dx, dy);
+    if (d < (stop || 0.35)) { p.dx = p.dy = 0; p.run = false; return d; }
+    const k = Math.min(1, d / 1.2);
+    p.dx = (dx / d) * k; p.dy = (dy / d) * k;
+    p.run = !!sprint && p.N > 12;
+    return d;
+  }
+
+  function aiMove(m, p, dt) {
+    const b = m.b, own_ = b.owner >= 0 ? m.P[b.owner] : null, u = m.u, s = p.s;
+    if (m.set && m.phase === 'set' && m.set.by === p.i) { goTo(p, m.set.x - s * 0.5, m.set.y, true, 0.3); return; }
+    if (own_ === p) {
+      if (b.held || m.setKick) {
+        p.dx = p.dy = 0;
+        if ((b.held ? m.t - p.got > 1 : true) && (p.think -= dt) <= 0) {
+          decide(m, p);
+          if (b.owner === p.i && m.t - p.got > 2.4) longBall(m, p);
+        }
+        return;
+      }
+      p.dirT = (p.dirT || 0) - dt;
+      if (p.dirT <= 0) {
+        p.dir = freeDir(m, p).a; p.dirT = 0.25;
+        if (p.think > 0.3 && nearestOpp(m, p.x, p.y, p.team, true).d < 1.8) p.think = 0.3;
+        if (p.think > 0.1 && xgAt(m, p.x, p.y, p.team) > 0.09) p.think = 0.1;
+      }
+      if ((p.think -= dt) <= 0) decide(m, p);
+      if (b.owner !== p.i) return;
+      const a = p.dir === undefined ? Math.atan2(-p.y, s * L - p.x) : p.dir;
+      p.dx = Math.cos(a); p.dy = Math.sin(a);
+      p.run = nearestOpp(m, p.x, p.y, p.team, true).d > 3 && p.N > 35 && s * p.x < L - 13;
+      if (p.ln === 'dv') { p.dx = p.dy = 0; }
+      return;
+    }
+    if (p.ln === 'dv') { keeper(m, p, own_); return; }
+
+    if (!own_ && !m.set) {
+      const ic = m.icpt[p.i];
+      const slow = b.kicker >= 0 && m.P[b.kicker].team !== p.team && m.t - b.kickT < (p.team === 1 ? [0.5, 0.38, 0.28][m.o.diff] : 0.38) + (b.style === 'thru' && p.ln === 'h' ? TURN[m.o.diff] : 0);
+      if (ic && !slow && !b.offs.includes(p.i)) {
+        let go = b.passTo === p.i;
+        if (!go) {
+          go = true;
+          let ahead = 0;
+          for (const q of m.P) {
+            if (q.team !== p.team || q === p || q.ln === 'dv' || !m.icpt[q.i]) continue;
+            if (m.icpt[q.i].t < ic.t - 0.001) {
+              if (q.i === u && m.o.bot !== 'ai') {
+                const d = hyp(ic.x - q.x, ic.y - q.y) || 1;
+                if (((ic.x - q.x) * q.vx + (ic.y - q.y) * q.vy) / d > 1.2) ahead++;
+              } else ahead++;
+            }
+          }
+          if (ahead) go = false;
+          if (b.passTo >= 0 && m.P[b.passTo].team === p.team && b.passTo !== p.i) go = false;
+        }
+        if (go) { goTo(p, ic.x, ic.y, hyp(ic.x - p.x, ic.y - p.y) > 2, 0.1); return; }
+      }
+    }
+
+    if (p.team === m.ctrl) {
+      // himoya orqasiga yugurish
+      if (p.dash > 0) {
+        p.dash -= dt;
+        goTo(p, p.dashX, p.dashY, true);
+        return;
+      }
+      if (p.ln === 'o' && own_ && own_ !== p && !own_.held && !m.setKick && m.t > m.cornerT && m.rnd() < dt * 0.35) {
+        const ln = m.line[p.team];
+        if (ln < L - 15 && s * own_.x > -28 && s * p.x < ln && nearestOpp(m, own_.x, own_.y, p.team, true).d > 2.2) {
+          const h = thru(m, own_, p, ln);
+          if (h && h.mg > 0.15 && h.la > 0.5) { p.dash = 1.5; p.dashX = h.x; p.dashY = h.y; own_.think = Math.min(own_.think, 0.35 + m.rnd() * 0.3); return; }
+        }
+      }
+      if ((p.pos -= dt) <= 0) { findSpot(m, p); p.pos = 0.35 + m.rnd() * 0.25; }
+      const sp = p.spot || slot(m, p), d = hyp(sp.x - p.x, sp.y - p.y);
+      goTo(p, sp.x, sp.y, d > 9 || (m.t - m.transT < 5 && d > 4) || (m.set && m.set.kind === 'burchak' && d > 4), 0.6);
+      return;
+    }
+    const mk = m.marks[p.team][p.i];
+    let pressing = m.press[p.team] === p.i;
+    // o'yinchi bosimni tashlab ketsa, xavfli joyda sherik yordamga keladi
+    if (!pressing && u >= 0 && p.team === 0 && m.press[0] === u && own_ && b.x < 22) {
+      const pu = m.P[u];
+      if (hyp(pu.x - b.x, pu.y - b.y) > 3.5) {
+        let near = true;
+        for (const q of m.P) if (q.team === 0 && q !== p && q.i !== u && q.ln !== 'dv' && hyp(q.x - b.x, q.y - b.y) < hyp(p.x - b.x, p.y - b.y)) near = false;
+        pressing = near;
+      }
+    }
+    if (pressing && own_ && !m.setKick) {
+      const gx = -s * L, gd = Math.max(0.1, hyp(gx - b.x, b.y)), d = hyp(p.x - b.x, p.y - b.y);
+      // o'rta chiziqda masofa saqlab kutadi, darvozasiga yaqin yoki raqib uzoq ushlab tursa kurashga kiradi
+      const engage = s * b.x < -14 || m.t - own_.got > 1.7 + (p.i % 3) * 0.4, off = engage ? (d > 2.4 ? 1.1 : 0.35) : s * b.x > 12 ? 2.8 : 2;
+      goTo(p, b.x + ((gx - b.x) / gd) * off + own_.vx * 0.18, b.y + (-b.y / gd) * off + own_.vy * 0.18, d > 2.6, 0.15);
+      if (d < 1.2 && p.tackT <= 0) {
+        const r = p.team === 1 ? [0.6, 1, 1.7][m.o.diff] : 1;
+        if (m.rnd() < r * dt) tackle(m, p, false);
+      }
+      return;
+    }
+    if (mk !== undefined) {
+      const q = markPoint(m, p, m.P[mk]);
+      // chiziqdan ortda qolgan hujumchi ofsaydda, himoyachi u bilan orqaga ketmaydi
+      if (p.ln === 'h' && own_) { const lo = s * slot(m, p).x - 4; if (s * q.x < lo) q.x = s * lo; }
+      goTo(p, q.x, q.y, hyp(q.x - p.x, q.y - p.y) > 3);
+      return;
+    }
+    const sl = slot(m, p), d = hyp(sl.x - p.x, sl.y - p.y);
+    goTo(p, sl.x, sl.y, d > 9 || (m.t - m.transT < 4 && d > 5), 0.7);
+  }
+
+  function longBall(m, p) {
+    let q = null, bd = -99;
+    for (const r of m.P) {
+      if (r.team !== p.team || r === p || r.ln === 'dv' || (!m.noOff && isOff(m, r))) continue;
+      const d = nearestOpp(m, r.x, r.y, p.team, true).d, far = hyp(r.x - p.x, r.y - p.y), sc = d - Math.max(0, far - 45) * 0.5 - (far < 12 ? 4 : 0) + 0.06 * p.s * (r.x - p.x);
+      if (sc > bd) { bd = sc; q = r; }
+    }
+    const t = leadPoint(m, p, q, true);
+    passTo(m, p, t.x, t.y, q.i, 'loft');
+    if (q.i === m.u) m.ev.push({ k: 'sizga' });
+  }
+
+  function keeper(m, p, own_) {
+    const b = m.b, gx = -p.s * L, toGoal = -p.s * b.vx;
+    p.dive = false;
+    if (!own_ && !m.set && toGoal > 6) {
+      const tc = Math.abs((gx + p.s * 0.6 - b.x) / b.vx), yc = b.y + b.vy * tc;
+      const react = p.team === 1 ? [0.32, 0.26, 0.2][m.o.diff] : 0.26;
+      if (tc < 1.5 && Math.abs(yc) < GW + 1) {
+        if (m.t - b.kickT > react) {
+          const dy = yc - p.y;
+          p.dx = 0; p.dy = clamp(dy / 0.25, -1, 1); p.run = false; p.dive = Math.abs(dy) > 0.8; p.diveT = p.dive ? m.t : p.diveT;
+        } else { p.dx = 0; p.dy = 0; }
+        return;
+      }
+    }
+    const ic = m.icpt[p.i];
+    if (!own_ && !m.set && ic && L - Math.abs(ic.x) < BOX && Math.abs(ic.y) < 18 && Math.sign(ic.x) === Math.sign(gx)) {
+      let first = true;
+      for (const q of m.P) if (q !== p && m.icpt[q.i] && m.icpt[q.i].t < ic.t - 0.05 && !b.offs.includes(q.i)) first = false;
+      if (first) { goTo(p, ic.x, ic.y, true, 0.1); return; }
+    }
+    const d = Math.max(0.1, hyp(b.x - gx, b.y)), o = clamp(d * 0.13, 0.9, 6);
+    goTo(p, gx + ((b.x - gx) / d) * o, clamp((b.y / d) * o * 1.2, -3, 3), false, 0.12);
+  }
+
+  /* ---------- Kurash ---------- */
+
+  function tackle(m, p, user, auto) {
+    const b = m.b;
+    p.tackT = user && !auto ? 0.55 : 0.8;
+    if (b.owner < 0 || b.held || m.setKick) return false;
+    const o = m.P[b.owner];
+    if (o.team === p.team) return false;
+    const db = hyp(p.x - b.x, p.y - b.y), od = hyp(o.x - b.x, o.y - b.y);
+    if (db > (user ? 1.7 : 1.25)) return false;
+    // o'zi aniq paytda bosilgan F avtomatik urinishdan kuchliroq
+    let pr = user ? (auto ? [0.3, 0.24, 0.18][m.o.diff] : 0.6) : p.team === 1 ? [0.22, 0.3, 0.4][m.o.diff] : 0.3;
+    pr += clamp(od - db, -0.5, 0.7) * 0.4;
+    if (o.shield) pr -= 0.24;
+    const dd = Math.max(0.1, hyp(p.x - o.x, p.y - o.y));
+    if (((p.x - o.x) * o.fx + (p.y - o.y) * o.fy) / dd < -0.3) pr -= 0.16;
+    m.ev.push({ k: 'tackle', i: p.i });
+    if (m.rnd() < clamp(pr, 0.05, 0.85)) {
+      m.st.tackles[p.team]++;
+      o.stun = 0.35; o.noT = 0.45;
+      if (m.rnd() < 0.6) { b.owner = -1; own(m, p); }
+      else {
+        const a = Math.atan2(p.y - o.y, p.x - o.x) + (m.rnd() - 0.5) * 1.6;
+        b.owner = -1; b.vx = Math.cos(a) * 4.5; b.vy = Math.sin(a) * 4.5; b.last = o.i; b.kind = ''; b.passTo = -1; b.kickT = m.t; b.kicker = -1; b.rolled = {}; b.offs = [];
+      }
+      return true;
+    }
+    p.stun = user ? 0.4 : 0.5;
+    return false;
+  }
+
+  /* ---------- O'yinchi ---------- */
+
+  // Probel bosib turilganda qayerga borish kerak: raqibini ushlaydi, to'p unga ketsa oldini oladi,
+  // to'p unda bo'lsa darvoza tomondan yaqinlashadi va payti kelganda o'zi tortib oladi
+  function autoDef(m, p) {
+    const b = m.b, z = m.zone;
+    if (m.ctrl !== 1 || b.held) return null;
+    if (z.kind === 'ushla' || z.kind === 'yop') m.myMan = z.man;
+    if (m.phase === 'play' && !m.setKick) {
+      const o = b.owner >= 0 ? m.P[b.owner] : null, gd = Math.max(0.1, hyp(-L - b.x, b.y)), nx = (-L - b.x) / gd, ny = -b.y / gd;
+      if (o && o.team === 1) {
+        const d = hyp(p.x - b.x, p.y - b.y);
+        if (m.press[0] === p.i || d < 4 || (o.i === m.myMan && d < 14)) {
+          const off = d > 2.4 ? 0.9 : 0.25;
+          return { x: b.x + nx * off + o.vx * 0.2, y: b.y + ny * off + o.vy * 0.2, d, run: d > 2.4, stop: 0.12, hit: d < 1.3 };
+        }
+      } else if (!o && b.passTo >= NP / 2 && m.icpt[p.i] && m.icpt[b.passTo]) {
+        const ic = m.icpt[p.i], r = m.icpt[b.passTo];
+        if (ic.t < 3 && ic.t <= r.t - 0.15) return { x: ic.x, y: ic.y, d: hyp(ic.x - p.x, ic.y - p.y), run: true, stop: 0.1 };
+        if (b.passTo === m.myMan) { const q = Math.max(0.1, hyp(-L - r.x, r.y)), x = r.x + ((-L - r.x) / q) * 1.1, y = r.y + (-r.y / q) * 1.1, d = hyp(x - p.x, y - p.y); return { x, y, d, run: d > 3 }; }
+      }
+    }
+    return ['ushla', 'shakl', 'yop', 'bosim'].includes(z.kind) ? { x: z.x, y: z.y, d: hyp(z.x - p.x, z.y - p.y), run: false } : null;
+  }
+
+  function userMove(m, p, inp) {
+    const b = m.b, mine = b.owner === p.i;
+    let dx = inp.mx || 0, dy = inp.my || 0;
+    const n = hyp(dx, dy);
+    if (n > 1) { dx /= n; dy /= n; }
+    p.shield = mine && !!inp.shield;
+    p.run = !!inp.sprint && n > 0.2 && p.N > 1 && !p.shield;
+    const au = inp.shield && !mine ? autoDef(m, p) : null;
+    m.auto = !!au;
+    if (au) {
+      // yo'nalish ham bosilsa, faqat yaqin joyda yordam beradi
+      const w = n < 0.2 ? 1 : au.d < 5 ? 0.6 : 0, run = p.run;
+      goTo(p, au.x, au.y, false, au.stop);
+      dx = dx * (1 - w) + p.dx * w; dy = dy * (1 - w) + p.dy * w;
+      p.run = (run || (w === 1 && au.run && p.N > 20)) && hyp(dx, dy) > 0.2;
+      // to'p oyoqdan uzilganini kutadi, lekin cho'zib yubormaydi
+      m.autoT = au.hit ? (m.autoT || 0) + DT : 0;
+      const o = b.owner >= 0 ? m.P[b.owner] : null;
+      if (au.hit && o && p.tackT <= 0 && p.stun <= 0 && m.autoT > 0.3 && (hyp(o.x - b.x, o.y - b.y) > hyp(p.x - b.x, p.y - b.y) || m.autoT > 0.7)) { m.autoT = 0; tackle(m, p, true, true); }
+    } else if (b.owner < 0 && b.passTo === p.i && m.icpt[p.i]) {
+      const ic = m.icpt[p.i], w = n < 0.15 ? 1 : ASSIST[m.o.diff], run = p.run;
+      const d = goTo(p, ic.x, ic.y, false, 0.1);
+      dx = dx * (1 - w) + p.dx * w; dy = dy * (1 - w) + p.dy * w;
+      p.run = run || (w > 0 && p.N > 12 && d > 0.6 && d / Math.max(0.1, ic.t) > 4.2);
+    }
+    p.dx = dx; p.dy = dy;
+
+    const aim = () => {
+      if (inp.aim) { const ax = inp.aim.x - p.x, ay = inp.aim.y - p.y, d = hyp(ax, ay); if (d > 0.6) return [ax / d, ay / d, d]; }
+      if (n > 0.2) return [dx, dy, 14];
+      return [p.fx, p.fy, 14];
+    };
+    const close = b.passTo === p.i && hyp(b.x - p.x, b.y - p.y) < 7;
+    if (inp.shoot) { if (mine || hyp(b.x - p.x, b.y - p.y) < 11) m.charge = Math.min(1, m.charge + DT / 0.85); }
+    else if (m.charge > 0) { m.buf = { k: 'zarba', t: m.t, pw: m.charge, aim: aim() }; m.charge = 0; }
+    if (inp.pass) {
+      if (mine || close) m.buf = { k: 'pas', t: m.t, aim: aim() };
+      else request(m, false);
+    }
+    if (inp.through) {
+      if (mine || close) m.buf = { k: 'yoriq', t: m.t, aim: aim() };
+      else request(m, true);
+    }
+    if (inp.tackle && !mine && p.tackT <= 0) { if (!tackle(m, p, true)) p.tackT = Math.max(p.tackT, 0.4); }
+    if (inp.scan && m.t - m.scanT > 2.6) { m.scanT = m.t; m.us.scans++; }
+
+    if (m.buf && m.t - m.buf.t > 0.8) m.buf = null;
+    if (m.buf && b.owner === p.i && p.stun <= 0) {
+      const f = m.buf; m.buf = null;
+      if (f.k === 'zarba') userShot(m, p, f);
+      else userPass(m, p, f);
+    }
+  }
+
+  function userShot(m, p, f) {
+    const [ax, ay] = f.aim, need = L - p.x;
+    const ty = ax > 0.05 ? p.y + (ay / ax) * need : NaN;
+    if (Math.abs(ty) < 7) shoot(m, p, clamp(ty, -GW + 0.35, GW - 0.35), f.pw);
+    else {
+      const v = 15 + 12 * f.pw;
+      kick(m, p, ax * v, ay * v, 1.5 + 3 * f.pw, 'zarba');
+    }
+  }
+
+  // Nishon yo'nalishidagi sherik
+  function pickMate(m, p, ax, ay, ad) {
+    let best = null, bs = -9;
+    for (const q of m.P) {
+      if (q.team !== 0 || q === p) continue;
+      const d = hyp(q.x - p.x, q.y - p.y) || 1, c = ((q.x - p.x) * ax + (q.y - p.y) * ay) / d;
+      const sc = c * 2.4 - Math.abs(d - Math.min(ad, 34)) * 0.02 - (q.ln === 'dv' ? 0.25 : 0);
+      if (c > 0.8 && sc > bs) { bs = sc; best = q; }
+    }
+    return best;
+  }
+
+  function userPass(m, p, f) {
+    const [ax, ay, ad] = f.aim, thr = f.k === 'yoriq', best = pickMate(m, p, ax, ay, ad);
+    if (!best) { passTo(m, p, clamp(p.x + ax * 12, -L + 1, L - 1), clamp(p.y + ay * 12, -W + 1, W - 1), -1, ''); return; }
+    if (thr) {
+      const h = thru(m, p, best, offLine(m, 0));
+      if (h) { passTo(m, p, h.x, h.y, best.i, 'thru', h.air); best.dash = 1.6; best.dashX = h.x; best.dashY = h.y; return; }
+    }
+    const t = leadPoint(m, p, best), ln = lane(m, p.x, p.y, t.x, t.y, 0, laneV(t.d));
+    // yer bo'ylab yo'l yopiq bo'lsa, uzoq pas va krossni o'zi havodan uzatadi
+    if (t.d > 15 && ln < 0.4) { const a = leadPoint(m, p, best, true); passTo(m, p, a.x, a.y, best.i, 'loft'); return; }
+    if (thr) { t.x = clamp(best.x + best.vx * 0.5 + 6, -L + 1.2, L - 2); t.y = clamp(best.y + best.vy * 0.6, -W + 1.2, W - 1.2); }
+    passTo(m, p, t.x, t.y, best.i, '');
+  }
+
+  function request(m, through) {
+    const b = m.b, o = b.owner >= 0 ? m.P[b.owner] : null;
+    if (m.t - (m.reqT || -9) < 0.8) return;
+    m.reqT = m.t;
+    const u = m.P[m.u];
+    say(m, u, through ? 'Orqaga!' : 'Menga!');
+    if (!o || o.team !== 0 || o.i === m.u) { if (m.ctrl === 1) m.ev.push({ k: 'raqibda' }); return; }
+    m.us.req++;
+    // ketma-ket so'rayversa sheriklar e'tibor bermay qo'yadi: kuch ~14 soniyada tiklanadi
+    const w = clamp(m.reqW === undefined ? 1 : m.reqW + (m.t - m.reqWT) / 14, 0, 1);
+    m.reqW = Math.max(0, w - 0.55); m.reqWT = m.t;
+    m.req = { t: m.t, through, ans: false, w: 0.25 + 0.75 * w };
+    if (!b.held) o.think = Math.min(o.think, 0.05); else if (m.t - o.got > 0.4) o.think = 0;
+  }
+
+  // Sinov uchun: o'yinchi o'rnida bot
+  function botInput(m) {
+    const p = m.P[m.u], z = m.zone, inp = { mx: 0, my: 0 };
+    if (m.o.bot === 'tur') return inp;
+    if (m.o.bot !== 'zona' && m.o.bot !== 'jim') return noviceInput(m, p, inp);
+    const dx = z.x - p.x, dy = z.y - p.y, d = hyp(dx, dy);
+    if (d > 0.6) { inp.mx = dx / d; inp.my = dy / d; inp.sprint = (d > 7 || z.kind === 'yoriq') && p.N > 25; }
+    if (m.o.bot === 'zona' && m.ctrl === 0 && m.b.owner >= 0 && m.b.owner !== m.u && m.t - (m.reqT || -9) > 3 && isOpen(m)) inp.pass = true;
+    if (z.kind === 'bosim' && hyp(m.b.x - p.x, m.b.y - p.y) < 1.3 && p.tackT <= 0 && m.rnd() < 0.05) inp.tackle = true;
+    return inp;
+  }
+
+  // Yangi o'yinchi. 'yangi' zonaga kech boradi, to'p so'ramaydi; 'sorovchi' ochiq bo'lsa ~1 soniyada so'raydi;
+  // 'adashgan' ko'rsatmalarga qaramaydi; 'tasodif' shunday yuradi, lekin tasodifiy paytda so'raydi
+  function noviceInput(m, p, inp) {
+    const s = m.botS || (m.botS = { t: 0, x: p.x, y: p.y, idle: false, open: 0, hold: 0 }), b = m.b;
+    if ((s.t -= DT) <= 0) { s.t = 0.9 + m.rnd() * 0.9; s.x = m.zone.x; s.y = m.zone.y; s.idle = m.rnd() < 0.3; }
+    if (b.owner === p.i) {
+      s.hold += DT;
+      inp.mx = 1; inp.my = Math.abs(p.y) > 8 && p.x > 18 ? -Math.sign(p.y) * 0.7 : 0; inp.sprint = p.N > 40;
+      if (p.x > L - 19 && Math.abs(p.y) < 16) { inp.aim = { x: L, y: (m.rnd() - 0.5) * 6 }; inp.shoot = s.hold % 1 < 0.5; }
+      else if (s.hold > 1.8) {
+        const q = m.P.filter((r) => r.team === 0 && r !== p && r.ln !== 'dv').sort((a, c) => hyp(a.x - p.x, a.y - p.y) - hyp(c.x - p.x, c.y - p.y))[0];
+        inp.aim = { x: q.x, y: q.y }; inp.pass = true; s.hold = 0;
+      }
+      return inp;
+    }
+    s.hold = 0;
+    if (m.o.bot === 'adashgan' || m.o.bot === 'tasodif') {
+      if (m.o.bot === 'tasodif' && b.owner >= 0 && m.P[b.owner].team === 0 && m.t - (m.reqT || 0) > 4 && m.rnd() < DT / 5) inp.pass = true;
+      if ((s.go = (s.go || 0) - DT) <= 0) { s.go = 0.8 + m.rnd() * 2; const r = m.rnd(); s.a = r < 0.2 ? null : r < 0.45 ? 0 : r < 0.6 ? Math.PI : Math.floor(m.rnd() * 8) * Math.PI / 4; s.run = m.rnd() < 0.3; if (p.x > L - 12) s.a = Math.PI; }
+      if (s.a !== null) { inp.mx = Math.cos(s.a); inp.my = Math.sin(s.a); inp.sprint = s.run; }
+      return inp;
+    }
+    const dx = s.x - p.x, dy = s.y - p.y, d = hyp(dx, dy);
+    if (d > 1.8 && !s.idle) { const a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4); inp.mx = Math.cos(a); inp.my = Math.sin(a); inp.sprint = d > 9 && p.N > 40; }
+    if (m.o.bot === 'sorovchi') {
+      const o = b.owner >= 0 ? m.P[b.owner] : null;
+      s.open = o && o.team === 0 && isOpen(m) ? s.open + DT : 0;
+      if (s.open > 0.7 && m.t - (m.reqT || -9) > 2.5) inp.pass = true;
+    }
+    return inp;
+  }
+
+  /* ---------- Asosiy qadam ---------- */
+
+  function step(m, inp) {
+    const dt = DT, b = m.b;
+    for (const p of m.P) { p.px = p.x; p.py = p.y; }
+    b.px = b.x; b.py = b.y; b.pz = b.z;
+    if (m.phase === 'half' || m.phase === 'end') return;
+    m.t += dt;
+
+    if (m.phase === 'goal') {
+      m.phaseT -= dt;
+      for (const p of m.P) { p.dx = p.dy = 0; integrate(m, p, dt); }
+      ballPhys(b, dt);
+      if (Math.abs(b.x) > L + 1.7) { b.x = Math.sign(b.x) * (L + 1.7); b.vx *= -0.1; b.vy *= 0.3; }
+      if (Math.abs(b.y) > GW - 0.15) { b.y = Math.sign(b.y) * (GW - 0.15); b.vy *= -0.3; }
+      if (m.phaseT <= 0) kickoff(m, m.koTeam);
+      return;
+    }
+
+    m.clock += dt;
+    if (m.clock >= m.o.half * m.half && !(m.shot && m.t - m.shot.t < 1.4)) {
+      halfRating(m);
+      m.phase = m.half === 1 ? 'half' : 'end';
+      m.ev.push({ k: m.phase });
+      if (m.o.auto && m.phase === 'half') resume(m);
+      return;
+    }
+
+    if ((m.brainT -= dt) <= 0) { teamBrain(m); m.brainT = b.owner < 0 ? 0.1 : 0.2; }
+
+    if (m.u >= 0) {
+      const q = m.P[m.u], T = m.trailU || (m.trailU = []);
+      T.push({ x: q.x, y: q.y }); if (T.length > LAG[m.o.diff] / DT) T.shift();
+    }
+    const user = m.u >= 0 && m.o.bot !== 'ai', S = m.set;
+    for (const p of m.P) {
+      p.stun = Math.max(0, p.stun - dt); p.noT = Math.max(0, p.noT - dt); p.tackT = Math.max(0, p.tackT - dt);
+      p.shield = p.i === m.u ? p.shield : false;
+      if (user && p.i === m.u) {
+        if ((m.o.bot === 'zona' || m.o.bot === 'jim') && b.owner === p.i) aiMove(m, p, dt);
+        else {
+          const q = m.o.bot ? botInput(m) : inp || {};
+          // o'lchov: bot himoyada F ni bosadimi, Probelni ushlab turadimi, yoki yo'nalish bilan birgami
+          if (m.o.def && m.ctrl === 1) {
+            if (m.o.def === 'F') q.tackle = m.press[0] === p.i && hyp(b.x - p.x, b.y - p.y) < 1.6 && m.rnd() < dt / 0.45;
+            else { q.shield = true; if (m.o.def === 'P') q.mx = q.my = 0; }
+          }
+          userMove(m, p, q);
+        }
+      } else aiMove(m, p, dt);
+      integrate(m, p, dt);
+      // standart holatda raqib to'pdan uzoqroq turadi
+      if (S && p.team !== S.team && p.ln !== 'dv') {
+        const d = hyp(p.x - S.x, p.y - S.y), r = S.kind === 'aut' ? 3 : 7;
+        if (d < r && d > 0.01) { const k = Math.min(r - d, 6 * dt) / d; p.x += (p.x - S.x) * k; p.y += (p.y - S.y) * k; }
+      }
+    }
+    for (let i = 0; i < NP; i++) for (let j = i + 1; j < NP; j++) {
+      const p = m.P[i], q = m.P[j], dx = q.x - p.x, dy = q.y - p.y;
+      if (dx > 0.72 || dx < -0.72 || dy > 0.72 || dy < -0.72) continue;
+      const d = hyp(dx, dy);
+      if (d < 0.72 && d > 1e-4) { const k = (0.72 - d) / 2 / d; p.x -= dx * k; p.y -= dy * k; q.x += dx * k; q.y += dy * k; }
+    }
+    if (m.phase === 'set') {
+      m.phaseT -= dt;
+      const el = SETT[S.kind] - m.phaseT;
+      if (el < 0.6) { ballPhys(b, dt); b.x = clamp(b.x, -L - 3, L + 3); b.y = clamp(b.y, -W - 3, W + 3); }
+      else { const k = Math.min(1, dt * 9); b.x += (S.x - b.x) * k; b.y += (S.y - b.y) * k; b.z = 0; b.vx = b.vy = b.vz = 0; }
+      const by = m.P[S.by], d = hyp(by.x - S.x, by.y - S.y);
+      if (m.phaseT <= 0 && (d < 1.6 || m.phaseT < -1.8)) takeSet(m);
+    } else {
+      ballStep(m, dt);
+      if (S && !m.setKick && m.phase === 'play') m.set = null; // to'p o'yinga kiritildi
+    }
+    stats(m, dt);
+  }
+
+  function integrate(m, p, dt) {
+    const mine = m.b.owner === p.i;
+    if (p.stun > 0) { p.dx *= 0.15; p.dy *= 0.15; p.run = false; }
+    let v = p.run ? SPRINT : JOG;
+    v *= 0.9 + (0.1 * p.Z) / 100;
+    if (mine) v *= p.shield ? 0.55 : 0.9;
+    if (p.team === 1) v *= [0.94, 1, 1.03][m.o.diff];
+    if (p.dive) v = 6.4;
+    const ax = p.dx * v - p.vx, ay = p.dy * v - p.vy, al = hyp(ax, ay), mx = (mine ? 17 : 21) * dt;
+    const k = al > mx ? mx / al : 1;
+    p.vx += ax * k; p.vy += ay * k;
+    p.x = clamp(p.x + p.vx * dt, -L - 1.5, L + 1.5); p.y = clamp(p.y + p.vy * dt, -W - 1.5, W + 1.5);
+    const sp = hyp(p.vx, p.vy);
+    let hx = p.fx, hy = p.fy;
+    if (sp > 0.8) { hx = p.vx / sp; hy = p.vy / sp; }
+    else { const d = hyp(m.b.x - p.x, m.b.y - p.y); if (d > 0.7) { hx = (m.b.x - p.x) / d; hy = (m.b.y - p.y) / d; } }
+    const r = Math.min(1, dt * 12);
+    p.fx += (hx - p.fx) * r; p.fy += (hy - p.fy) * r;
+    const fl = hyp(p.fx, p.fy) || 1; p.fx /= fl; p.fy /= fl;
+    const T = m.o.half * 2;
+    if (p.run && sp > 4.5) { p.N = Math.max(0, p.N - 9 * dt); p.Z = Math.max(5, p.Z - 0.12 * dt * (720 / T)); }
+    else p.N = Math.min(100, p.N + ((8 * p.Z) / 100) * dt);
+    p.Z = Math.max(5, p.Z - (20 * dt) / T);
+  }
+
+  function ballStep(m, dt) {
+    const b = m.b, ox = b.x, oy = b.y;
+    if (b.owner >= 0) {
+      const p = m.P[b.owner];
+      if (b.held) { b.x = p.x + p.fx * 0.4; b.y = p.y + p.fy * 0.4; b.z = 1; b.vx = b.vy = b.vz = 0; return; }
+      if (m.setKick) { b.vx = b.vy = b.vz = 0; return; }
+      const d = hyp(b.x - p.x, b.y - p.y);
+      if (d > 2.1) { b.owner = -1; b.kicker = -1; b.kickT = m.t; b.rolled = {}; m.brainT = 0; }
+      else {
+        p.touchT -= dt;
+        const moving = hyp(p.dx, p.dy) > 0.15;
+        let dx = moving ? p.dx : p.fx, dy = moving ? p.dy : p.fy;
+        const dl = hyp(dx, dy) || 1; dx /= dl; dy /= dl;
+        const turn = moving && b.vx * dx + b.vy * dy < 0.35 * hyp(b.vx, b.vy);
+        if (d >= 1.35) { const c = p.i === m.u ? 5 : 4; b.vx = p.vx * 0.6 + (p.x - b.x) * c; b.vy = p.vy * 0.6 + (p.y - b.y) * c; }
+        if (d < 1.35 && (p.touchT <= 0 || (turn && p.touchT < 0.14))) {
+          const sp = hyp(p.vx, p.vy), T = p.run ? 0.32 : 0.2;
+          let lead = p.shield ? 0.42 : 0.42 + 0.1 * sp;
+          if (p.shield) {
+            const o = nearestOpp(m, p.x, p.y, p.team, true);
+            if (o.d < 3) { dx = (p.x - o.p.x) / o.d; dy = (p.y - o.p.y) / o.d; }
+          }
+          const tx = p.x + p.vx * T + dx * lead, ty = clamp(p.y + p.vy * T + dy * lead, -W + 0.2, W - 0.2);
+          b.vx = (tx - b.x) / T; b.vy = (ty - b.y) / T;
+          const bs = hyp(b.vx, b.vy); if (bs > 11.5) { b.vx *= 11.5 / bs; b.vy *= 11.5 / bs; }
+          p.touchT = T;
+          if (sp > 2) m.ev.push({ k: 'touch', i: p.i });
+        }
+      }
+    }
+    ballPhys(b, dt);
+
+    if (Math.abs(b.x) > L) {
+      const k = clamp((L - Math.abs(ox)) / Math.max(1e-6, Math.abs(b.x) - Math.abs(ox)), 0, 1), cy = oy + (b.y - oy) * k;
+      if (b.z < GH + 0.08 && Math.abs(Math.abs(cy) - GW) < 0.12) { // ustun
+        b.x = Math.sign(b.x) * (L - 0.05); b.vx *= -0.55; b.vy += (m.rnd() - 0.5) * 4; b.kicker = -1; m.brainT = 0; m.ev.push({ k: 'wall', v: 12 });
+      } else if (Math.abs(cy) < GW && b.z < GH) { goal(m, b.x > 0 ? 0 : 1); return; }
+      else { out(m, b.x, cy); return; }
+    } else if (Math.abs(b.y) > W) { out(m, b.x, b.y); return; }
+    if (b.owner >= 0) return;
+    if (save(m)) return;
+
+    // havodagi to'p: bosh bilan
+    if (b.z > 1.3 && b.z < 2.35 && b.vz < 0 && b.kind === 'pas' && m.t - b.kickT > 0.4) {
+      let hp = null, hd = 1.05;
+      for (const p of m.P) {
+        if (p.noT > 0 || p.stun > 0 || p.ln === 'dv' || b.offs.includes(p.i) || b.rolled['h' + p.i]) continue;
+        const d = hyp(p.x - b.x, p.y - b.y);
+        if (d >= hd) continue;
+        const foe = b.kicker >= 0 && m.P[b.kicker].team !== p.team, inBox = L - p.s * p.x < 13 && Math.abs(p.y) < 11;
+        if (p.i === m.u ? !(m.charge > 0 || (m.buf && m.buf.k === 'zarba')) : !(foe ? L + p.s * p.x < 20 : inBox)) continue;
+        b.rolled['h' + p.i] = 1;
+        if (m.rnd() > (p.i === m.u ? 0.9 : foe ? 0.55 : 0.6)) continue;
+        hd = d; hp = p;
+      }
+      if (hp) { if (hp.i === m.u) { m.buf = null; m.charge = 0; } header(m, hp); return; }
+    }
+    // bo'sh to'pni olish
+    let best = null, bd = 9;
+    for (const p of m.P) {
+      if (p.noT > 0 || p.stun > 0 || b.z > 1.3) continue;
+      const d = hyp(p.x - b.x, p.y - b.y);
+      const foe0 = b.kicker >= 0 && b.kind === 'pas' && m.P[b.kicker].team !== p.team;
+      // tez ketayotgan pasni raqib faqat deyarli oyog'iga kelsa to'xtatadi
+      const rc = foe0 && p.ln !== 'dv' ? clamp(1 - hyp(b.vx, b.vy) * 0.03, 0.45, REACH) : REACH;
+      if (d < (p.ln === 'dv' ? 1.1 : p.i === m.u && b.passTo === m.u ? UREACH[m.o.diff] : rc) && d < bd) {
+        if (b.offs.includes(p.i) && b.passTo !== p.i) continue; // ofsayddagi sherik to'pga tegmaydi
+        if (foe0 && m.t - b.kickT < 0.09) continue; // yonma-yon turgan raqib oyoqdan chiqqan pasni ushlay olmaydi
+        if (b.kicker >= 0 && p.i !== b.passTo) {
+          const bv = hyp(b.vx, b.vy), foe = m.P[b.kicker].team !== p.team;
+          if (bv > 3) {
+            if (b.rolled[p.i]) continue;
+            const pr = foe ? clamp(1.05 - bv / 24, 0.18, 0.9) : b.kind === 'zarba' ? 0 : clamp(1.1 - bv / 14, 0.1, 0.9);
+            if (m.rnd() > pr) {
+              b.rolled[p.i] = 1;
+              // oyoqqa tegib yo'nalishi o'zgardi
+              if (foe && b.kind === 'pas' && m.rnd() < 0.3) { const a = Math.atan2(b.vy, b.vx) + (m.rnd() - 0.5) * 2, v = bv * (0.45 + m.rnd() * 0.3); b.vx = Math.cos(a) * v; b.vy = Math.sin(a) * v; b.last = p.i; b.kicker = -1; b.passTo = -1; b.kind = ''; b.offs = []; b.kickT = m.t; m.brainT = 0; return; }
+              continue;
+            }
+          }
+        }
+        bd = d; best = p;
+      }
+    }
+    if (!best) return;
+    const rv = hyp(b.vx - best.vx, b.vy - best.vy);
+    const mineP = best.i === m.u && b.passTo === m.u, rv0 = mineP ? hyp(b.vx, b.vy) : rv;
+    if (!(mineP && m.o.diff === 0) && (rv0 > 21 || m.rnd() > 0.99 - Math.max(0, rv0 - 11) * 0.025)) {
+      const a = Math.atan2(b.vy, b.vx) + (m.rnd() - 0.5) * 2.4, v = hyp(b.vx, b.vy) * 0.35;
+      b.vx = Math.cos(a) * v; b.vy = Math.sin(a) * v; b.vz = 0; b.last = best.i; b.kicker = -1; b.passTo = -1; b.rolled = {}; b.kickT = m.t; b.offs = [];
+      best.noT = 0.25; m.brainT = 0;
+      m.ev.push({ k: 'touch', i: best.i });
+      return;
+    }
+    own(m, best);
+  }
+
+  function save(m) {
+    const b = m.b;
+    if (b.kicker < 0) return false;
+    const g = m.P[m.P[b.kicker].team ? 0 : 11];
+    if (b.rolled.gk || m.P[b.kicker] === g) return false;
+    const toGoal = -g.s * b.vx;
+    if (toGoal < 5 || Math.abs(b.x - g.x) > 0.6) return false;
+    const off = Math.abs(b.y - g.y), reach = g.dive ? 2.05 : 1.1;
+    b.rolled.gk = 1;
+    if (off > reach || b.z > 2.5) return false;
+    const v = hyp(b.vx, b.vy);
+    const pr = 0.97 - (off / reach) * 0.42 - Math.max(0, v - 17) * 0.02 - Math.max(0, b.z - 1.7) * 0.35;
+    if (b.kind === 'zarba') { m.st.onT[m.P[b.kicker].team]++; b.rolled.on = 1; }
+    if (m.rnd() > pr) return false;
+    m.st.saves[g.team]++;
+    m.ev.push({ k: 'save', team: g.team });
+    settleShot(m, false);
+    if (v < 19 && m.rnd() < 0.62) { b.offs = []; own(m, g); return true; }
+    const side = Math.sign(b.y - g.y) || 1, wide_ = m.rnd() < 0.45;
+    b.vx = (wide_ ? -g.s * 3 : g.s * (2.5 + m.rnd() * 4)); b.vy = side * (4 + m.rnd() * 5); b.vz = 1.5; b.last = g.i; b.kicker = -1; b.kickT = m.t; b.passTo = -1; b.kind = ''; b.rolled = {}; b.offs = [];
+    g.noT = 0.4; m.brainT = 0;
+    return true;
+  }
+
+  function settleShot(m, scored) {
+    const s = m.shot;
+    if (!s) return;
+    m.shot = null;
+    if (m.u < 0) return;
+    if (s.by === m.u && !scored && s.xg > 0.34) rate(m, -0.3, 'Katta imkoniyat boy berildi');
+  }
+
+  function goal(m, team) {
+    const s = m.shot && m.shot.team === team ? m.shot : null;
+    m.score[team]++;
+    if (s && !m.b.rolled.on) m.st.onT[team]++;
+    if (m.u >= 0) {
+      if (s && s.by === m.u) { m.us.goals++; rate(m, 1, 'Gol'); }
+      else if (s && s.assist === m.u) { m.us.assists++; rate(m, 0.7, 'Golli pas'); }
+    }
+    settleShot(m, true);
+    m.ev.push({ k: 'goal', team, by: s ? s.by : -1, assist: s ? s.assist : -1 });
+    m.phase = 'goal'; m.phaseT = 2.6; m.koTeam = 1 - team; m.b.owner = -1; m.run = null;
+  }
+
+  function stats(m, dt) {
+    const b = m.b;
+    if (m.phase === 'play') { m.st.live += dt; m.st.poss[m.ctrl] += dt; }
+    if (m.shot && m.t - m.shot.t > 1.8) settleShot(m, false);
+    if (m.req && m.t - m.req.t > 7) m.req = null;
+    if (m.u < 0) return;
+    const p = m.P[m.u], us = m.us;
+    if (p.run) us.sprint += dt;
+    m.yopT = m.zone.kind === 'yop' && hyp(p.x - m.zone.x, p.y - m.zone.y) < 3 ? (m.yopT || 0) + dt : 0;
+    // himoya orqasiga yugurish bajarildimi
+    if (m.run && !m.run.done && p.vx > 4 && (p.x > m.run.line + 0.5 || hyp(p.x - m.run.x, p.y - m.run.y) < 4)) {
+      m.run.done = true; us.runs++; task(m, 'yugur', 1); rate(m, 0.05, 'Himoya orqasiga yugurdingiz', 'run', 1);
+    }
+    if (m.run && p.vx > 3.6 && b.owner === m.run.from && !m.run.seen) { m.run.seen = true; m.P[b.owner].think = Math.min(m.P[b.owner].think, 0.12); }
+    if (b.owner === m.u) {
+      us.onBall += dt;
+      if (p.px < 28 && p.x >= 28) rate(m, 0.1, 'Xavfli zonaga olib kirdingiz', 'zone', 12);
+    } else {
+      us.off += dt; us.zoneHalf[0] += dt;
+      if (hyp(p.vx, p.vy) < 0.6) us.idle += dt;
+      if (hyp(p.x - m.zone.x, p.y - m.zone.y) < 5) { us.inZone += dt; us.zoneHalf[1] += dt; }
+    }
+  }
+
+  function halfRating(m) {
+    if (m.u < 0) return;
+    const z = m.us.zoneHalf, q = z[0] > 1 ? z[1] / z[0] : 0;
+    m.us.zoneHalf = [0, 0];
+    if (q >= 0.45) rate(m, q >= 0.6 ? 0.2 : 0.1, 'Joy intizomi');
+    else if (q < 0.25) rate(m, q < 0.12 ? -0.3 : -0.15, "Joyingizni tashlab yurdingiz");
+    if (m.half === 2 && m.task.id === 'zona') {
+      m.task.done = Math.round((100 * m.us.inZone) / Math.max(1, m.us.off));
+      if (m.task.done >= m.task.need) { m.task.ok = true; rate(m, 0.3, "Murabbiy topshirig'i bajarildi"); }
+    }
+  }
+
+  function resume(m) {
+    if (m.phase !== 'half') return;
+    m.half = 2;
+    for (const p of m.P) { p.N = 100; p.Z = Math.min(100, p.Z + 4); }
+    kickoff(m, 1);
+  }
+
+  return { L, W, GW, GH, DT, BOX, BOXW, REQT, laneV, offLine, isOff, laneToUser, isOpen, thru, createMatch, step, resume, nearestOpp, lane, pickMate, clamp, hyp };
+});
+</script>
+<script>
+/* OWFootball 11x11 sinov: futbolchining 3D skeleti va harakatlari.
+   Faqat ko'rinish: sim.js dagi holatni o'qiydi, o'yin qoidalariga ta'sir qilmaydi. */
+(function () {
+  'use strict';
+  const { clamp, hyp, DT } = window.Sim, PI = Math.PI, TAU = PI * 2;
+  // bo'g'imlar orasi, metrda (bo'yi 1,80 m odam uchun)
+  const TH = 0.43, SH = 0.43, UA = 0.28, FA = 0.25, SPINE = 0.52;
+  const SX = -0.5, SY = 0.28; // soya: quyosh qarshi darvoza ortida botyapti
+  const mix = (a, b, k) => a + (b - a) * k;
+  const ss = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  const frac = (v) => v - Math.floor(v);
+  const V = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+  const M = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
+  const N = (a) => { const d = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / d, a[1] / d, a[2] / d]; };
+  const shades = {};
+  const dark = (c) => shades[c] || (shades[c] = '#' + [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * [0.74, 0.77, 0.86][(i - 1) / 2]).toString(16).padStart(2, '0')).join(''));
+
+  // Ikki bo'g'inli oyoq-qo'l: uchi maqsadga yetadi, tizza yoki tirsak `hint` tomonga bukiladi
+  function ik(a, b, l1, l2, hint) {
+    let u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], d = Math.hypot(u[0], u[1], u[2]) || 1e-3;
+    u = [u[0] / d, u[1] / d, u[2] / d];
+    d = clamp(d, Math.abs(l1 - l2) + 0.06, (l1 + l2) * 0.995);
+    const k = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - k * k));
+    const o = hint[0] * u[0] + hint[1] * u[1] + hint[2] * u[2], n = N([hint[0] - u[0] * o, hint[1] - u[1] * o, hint[2] - u[2] * o]);
+    return [V(V(a, u, k), n, h), V(a, u, d)];
+  }
+
+  window.Odam = function (g, proj, C) {
+    const HAIR = ['#1d1a1e', '#3b2a20', '#1d1a1e', '#6b4a2c', '#2a2024', '#17161a', '#a8814a'];
+    const BOOT = ['#20222c', '#f2f2ee', '#ffc94d', '#20222c', '#58c4c0', '#e8573f'];
+
+    function fresh(p, x, y) {
+      return { x, y, th: Math.atan2(p.fy, p.fx), ph: (p.i * 0.37) % 1, vx: 0, vy: 0, ax: 0, ay: 0, hd: 0, act: null, D: 0, d0: -9, side: 1, z: 0, vz: 0, jt: -9, cel: 0, sad: 0, up: 0, gd: 0, sh: 0, st: 0, hold: 0, reach: 0, over: 0, lf: 0, low: 0, dt: 0, h: 0.95 + ((p.i * 37) % 10) / 100, pose: null };
+    }
+    const ez = (v, k, to, up, dn, dt) => { v[k] += (to - v[k]) * (1 - Math.exp(-dt * (to > v[k] ? up : dn))); };
+
+    /* ---------- Hodisalar ---------- */
+
+    function event(m, e) {
+      const w = m.vw, b = m.b, t0 = m.t - DT; if (!w) return; // t0: chizilayotgan kadr vaqti hodisadan orqada
+      const at = (i) => m.P[i].vw;
+      if (e.k === 'kick' && e.i >= 0 && at(e.i)) {
+        const p = m.P[e.i], v = at(e.i), a = Math.atan2(b.vy, b.vx), pw = clamp((e.v - 9) / 13, 0, 1), from = w.ball || [e.x, e.y, 0];
+        if (w.aut && w.aut.by === e.i && m.t - w.aut.t < 1.2) { v.act = { k: 'tashla', t: t0, a }; w.kb = { t: t0, D: 0.12, p: from }; return; }
+        if (e.z > 1.2) { v.act = { k: 'bosh', t: t0, a }; if (v.z < 0.05) v.vz = 2; return; }
+        const r = -(from[0] - v.x) * Math.sin(a) + (from[1] - v.y) * Math.cos(a), D = 0.06 + 0.04 * pw;
+        v.act = { k: 'tep', t: t0, a, pw, q: r < -0.06 ? -1 : 1, D, p: from };
+        w.kb = { t: t0, D, p: from };
+        if (p.role === 'dv' && from[2] > 0.6) v.hold = 0;
+      } else if (e.k === 'touch' && at(e.i)) {
+        const v = at(e.i);
+        if (!v.act || m.t - v.act.t > 0.3) v.act = { k: 'tur', t: t0, q: frac(v.ph) > 0.5 ? 1 : -1 };
+      } else if (e.k === 'tackle' && e.i >= 0 && at(e.i)) {
+        const v = at(e.i), r = -(b.x - v.x) * Math.sin(v.th) + (b.y - v.y) * Math.cos(v.th);
+        v.act = { k: 'ol', t: t0, q: r < 0 ? -1 : 1, a: Math.atan2(b.y - v.y, b.x - v.x), p: [b.x, b.y, 0.1] };
+      }
+    }
+
+    /* ---------- Holat ---------- */
+
+    function update(m, pos, al) {
+      const w = m.vw || (m.vw = { now: m.t, own: -1, kb: null, ball: null, aut: null, R: [1, 0, 0, 0, 1, 0, 0, 0, 1] }), b = m.b;
+      const now = Math.max(w.now, m.t - DT + al * DT), dt = Math.min(0.1, now - w.now); w.now = now;
+      if (m.set && m.set.kind === 'aut') w.aut = { by: m.set.by, t: m.t };
+      if (b.owner !== w.own) {
+        const v = b.owner >= 0 && m.P[b.owner].vw;
+        if (v && !m.set && !(v.act && now - v.act.t < 0.25)) v.act = { k: 'qabul', t: now, q: -(b.x - v.x) * Math.sin(v.th) + (b.y - v.y) * Math.cos(v.th) < 0 ? -1 : 1 };
+        w.own = b.owner;
+      }
+      m.P.forEach((p, i) => {
+        const x = pos[i][0], y = pos[i][1], v = p.vw || (p.vw = fresh(p, x, y)), gk = p.ln === 'dv';
+        let ds = hyp(x - v.x, y - v.y);
+        if (ds > 1.5) { ds = 0; v.vx = v.vy = v.ax = v.ay = 0; v.th = Math.atan2(p.fy, p.fx); }
+        v.x = x; v.y = y; v.dt = dt;
+        if (dt > 0) {
+          const k = 1 - Math.exp(-dt * 16), ox = v.vx, oy = v.vy, ka = 1 - Math.exp(-dt * 9);
+          v.vx += (p.vx - v.vx) * k; v.vy += (p.vy - v.vy) * k;
+          v.ax += ((v.vx - ox) / dt - v.ax) * ka; v.ay += ((v.vy - oy) / dt - v.ay) * ka;
+        }
+        const sp = v.sp = hyp(v.vx, v.vy), bx = b.x - x, by = b.y - y, bd = hyp(bx, by) || 1, mine = b.owner === i;
+        const act = v.act, ta = act ? now - act.t : 9;
+        if (act && ta > 0.75) v.act = null;
+        // qayoqqa qarab turadi: yugurganda yo'nalishiga, himoyada sekin yurganda to'pga
+        let tx = v.vx / (sp || 1), ty = v.vy / (sp || 1), rate = 11;
+        const face = gk ? (bd < 45 ? clamp((6 - sp) / 1.5, 0, 1) : 0.5) : p.team !== m.ctrl && !mine && bd < 18 ? clamp((4.5 - sp) / 1.4, 0, 0.92) : 0;
+        const kf = sp < 0.7 ? 1 : face;
+        tx = tx * (1 - kf) + (bx / bd) * kf; ty = ty * (1 - kf) + (by / bd) * kf;
+        let to = Math.atan2(ty, tx);
+        if (mine && sp < 0.7) to = Math.atan2(p.fy, p.fx);
+        if (act && act.a !== undefined && ta < 0.32) { to = act.a; rate = 20; }
+        if (m.phase !== 'goal' || ta < 0.4) v.th += clamp(wrap(to - v.th) * (1 - Math.exp(-dt * rate)), -13 * dt, 13 * dt);
+        // qadam bosib o'tilgan masofaga bog'langan, shuning uchun oyoq yerda sirpanmaydi
+        const fw = sp > 0.3 ? (v.vx * Math.cos(v.th) + v.vy * Math.sin(v.th)) / sp : 1;
+        v.fw = fw; v.L = (0.8 + 0.5 * Math.max(0, sp - 1)) * (0.62 + 0.38 * Math.max(0, fw)); v.ph += ds / v.L;
+        // bosh to'pga buriladi, Q bosilganda ikki tomonga qaraydi
+        const scan = i === m.u && now - m.scanT < 0.75;
+        const goal = m.phase === 'goal', won = goal && p.team !== m.koTeam;
+        ez(v, 'hd', scan ? Math.sin((now - m.scanT) * TAU / 0.75) * 1.5 : goal && !won ? 0.45 * Math.sin(now * 2.6 + i) : clamp(wrap(Math.atan2(by, bx) - v.th), -1.25, 1.25), scan ? 30 : 7, scan ? 30 : 7, dt);
+        // sakrash: havodagi to'p tushib kelayotganda yaqin turganlar
+        if (v.z <= 0 && b.owner < 0 && b.vz < 0 && b.z > 1.55 && b.z < 2.7 && bd < 1.7 && now - v.jt > 1.2 && !gk) { v.vz = 2.7; v.jt = now; }
+        ez(v, 'cel', won && m.phaseT < 2.3 - (i % 5) * 0.09 ? 1 : 0, 9, 5, dt); ez(v, 'sad', goal && !won ? 1 : 0, 3, 4, dt);
+        if (v.cel > 0.6 && v.z <= 0 && frac(now * 0.9 + i * 0.23) < 0.3) v.vz = 1.9 + (i % 4) * 0.25;
+        if (v.vz || v.z > 0) { v.z += v.vz * dt; v.vz -= 9.8 * dt; if (v.z <= 0) { v.z = 0; v.vz = 0; } }
+        // darvozabon
+        const dive = gk && ((p.dive && m.phase === 'play') || now - p.diveT < 0.5);
+        if (dive && v.D < 0.05) { v.d0 = now; v.side = p.dy < 0 || (p.dy === 0 && p.vy < 0) ? -1 : 1; }
+        ez(v, 'D', dive ? 1 : 0, 11, 4.5, dt);
+        const loose = b.owner < 0 && b.kicker !== i;
+        ez(v, 'reach', gk && loose && bd < 2.6 && !m.set ? 1 : 0, 16, 6, dt);
+        const set = m.set, thr = set && set.kind === 'aut' && set.by === i && hyp(x - set.x, y - set.y) < 1.3 && (mine || m.phaseT < SET0);
+        ez(v, 'over', thr ? 1 : 0, 9, 12, dt); ez(v, 'hold', (mine && b.held) || thr ? 1 : 0, 9, 12, dt);
+        // tana holatlari
+        const o = b.owner >= 0 ? m.P[b.owner] : null, near = o && o.team !== p.team ? bd : 99;
+        ez(v, 'gd', gk ? (bd < 32 && !b.held && m.ctrl !== p.team ? 0.9 : 0) : near < 5 && sp < 4.6 ? 1 : 0, 6, 4, dt);
+        ez(v, 'sh', p.shield ? 1 : 0, 8, 6, dt); ez(v, 'st', p.stun > 0 && !(act && act.k === 'ol' && ta < 0.3) ? 1 : 0, 14, 5, dt);
+        ez(v, 'up', p.team === 0 && i === m.u && ((m.req && now - m.req.t < 1) || (p.say && now - p.sayT < 0.8)) ? 1 : 0, 10, 5, dt);
+        v.ch = i === m.u && mine && m.charge > 0 ? m.charge : 0;
+        v.pose = pose(m, p, v, now, gk);
+      });
+      return w;
+    }
+    const SET0 = 0.9;
+
+    /* ---------- Poza: barcha bo'g'imlarning maydondagi o'rni ---------- */
+
+    function pose(m, p, v, now, gk) {
+      const { x, y, h, sp } = v, c = Math.cos(v.th), s = Math.sin(v.th), F = [c, s, 0], R = [-s, c, 0], Z = [0, 0, 1];
+      const run = clamp((sp - 1) / 5.8, 0, 1), amp = clamp(sp / 1.4, 0, 1), act = v.act, ta = act ? now - act.t : 9, i = p.i;
+      const vis = m.vw.ball || [m.b.x, m.b.y, m.b.z], idle = (1 - amp) * Math.sin(now * (1.5 + (i % 4) * 0.2) + i * 1.3);
+      let low = 0.34 * v.gd + 0.42 * v.sh + 0.3 * v.st + 0.25 * v.ch + (gk ? 0.15 * v.gd : 0);
+      // og'ish: tezlanish, tormoz va burilishda tana markazga qarab yotadi
+      const la = 0.021, lx0 = clamp(v.ax * la, -0.4, 0.4), ly0 = clamp(v.ay * la, -0.4, 0.4);
+      let lf = 0.04 + 0.17 * run * v.fw + 0.16 * v.gd + 0.1 * v.sh + (0.34 + 0.12 * Math.sin(now * 17 + i)) * v.st + 0.1 * v.sad, ls = (0.03 + 0.03 * v.sad) * idle;
+
+      // harakat (tepish, tortib olish, ...) og'irligi
+      let ax = null, aw = 0, aq = 1, arm = 0, armP = 0;
+      if (act) {
+        if (act.k === 'tep') {
+          const D = act.D, dir = [Math.cos(act.a), Math.sin(act.a), 0], u = ta / D, hipZ = 0.85 * h;
+          const back = [x - dir[0] * (0.18 + 0.34 * act.pw), y - dir[1] * (0.18 + 0.34 * act.pw), 0.2 + 0.36 * act.pw], hit = [act.p[0] - dir[0] * 0.13, act.p[1] - dir[1] * 0.13, clamp(act.p[2] + 0.1, 0.1, 0.6)];
+          const fol = [x + dir[0] * (0.52 + 0.2 * act.pw) + dir[1] * act.q * 0.14, y + dir[1] * (0.52 + 0.2 * act.pw) - dir[0] * act.q * 0.14, 0.3 + (hipZ - 0.3) * act.pw];
+          ax = u < 0.4 ? back : u < 1 ? M(back, hit, Math.pow((u - 0.4) / 0.6, 1.4)) : M(hit, fol, 1 - Math.pow(1 - clamp((ta - D) / 0.15, 0, 1), 2));
+          aw = ss(ta / (0.5 * D)) * (1 - ss((ta - D - 0.17) / (0.2 + 0.1 * act.pw))); aq = act.q;
+          arm = aw * (0.45 + 0.55 * act.pw); low += 0.22 * aw; lf += aw * mix(-0.1 - 0.2 * act.pw, 0.12 * act.pw, ss((u - 1) / 1.6));
+        } else if (act.k === 'ol') {
+          aw = ta < 0.09 ? ta / 0.09 : 1 - ss((ta - 0.24) / 0.3); aq = act.q; ax = act.p.slice();
+          low += 0.85 * aw; lf += 0.12 * aw; armP = 0.8 * aw;
+        } else if (act.k === 'qabul') {
+          aw = 0.9 * Math.sin(PI * clamp(ta / 0.3, 0, 1)); aq = act.q; ax = [vis[0], vis[1], clamp(vis[2] + 0.1, 0.1, 0.5)];
+          low += 0.3 * aw; armP = 0.5 * aw;
+        } else if (act.k === 'tur') {
+          aw = 0.7 * Math.sin(PI * clamp(ta / 0.2, 0, 1)); aq = act.q; ax = [vis[0] - c * 0.12, vis[1] - s * 0.12, 0.1];
+        } else if (act.k === 'bosh') {
+          lf += (-0.2 + 0.7 * ss(ta / 0.12)) * (1 - ss((ta - 0.14) / 0.3)); armP = 0.8 * (1 - ss((ta - 0.2) / 0.25));
+        } else if (act.k === 'tashla') lf += (-0.15 + 0.5 * ss(ta / 0.16)) * (1 - ss((ta - 0.2) / 0.3));
+        if (aw < 0.001) ax = null;
+      }
+      if (v.z > 0.02 && v.cel < 0.3) armP = Math.max(armP, 0.6);
+      if (v.over > 0) lf -= 0.12 * v.over;
+      if (ax) { const dx = ax[0] - x, dy = ax[1] - y, d = hyp(dx, dy); if (d > 0.85) { ax[0] = x + (dx / d) * 0.85; ax[1] = y + (dy / d) * 0.85; } }
+      const kl = 1 - Math.exp(-v.dt * 22); lf = v.lf += (lf - v.lf) * kl; low = v.low += (low - v.low) * kl;
+
+      let U = N([lx0 + F[0] * lf + R[0] * ls, ly0 + F[1] * lf + R[1] * ls, 1]);
+      const bob = amp * (0.016 + 0.026 * run) * -Math.cos(2 * TAU * (v.ph - 0.12)) * (run * 1.5 - 0.35);
+      const hz = (0.885 - 0.035 * run - 0.2 * Math.min(1.2, low)) * h + bob + v.z + 0.006 * idle;
+      let P = [x + R[0] * 0.035 * idle, y + R[1] * 0.035 * idle, hz]; // turganda og'irligini oyoqdan oyoqqa o'tkazadi
+      const D = ss(v.D), hold = v.hold;
+      if (D > 0.001) {
+        const a = D * 1.42, tD = now - v.d0, up = 0.5 * Math.sin(PI * clamp(tD / 0.55, 0, 1)), S = [0, v.side, 0];
+        U = N([U[0] * (1 - D), U[1] * (1 - D) + S[1] * Math.sin(a), Math.max(0.05, Math.cos(a)) + 0.16 * up]);
+        P = [x, y, mix(hz, 0.2 + up, D)];
+      }
+      const Q = V(P, U, SPINE * h);
+
+      // oyoqlar
+      const uL = sp > 0.15 ? [v.vx / sp, v.vy / sp, 0] : F, side = 0.62 + 0.38 * Math.abs(v.fw);
+      const a = (0.12 + 0.3 * clamp(sp / 2.4, 0, 1)) * side, d = clamp((2 * a) / v.L, 0.16, 0.64), legs = [];
+      for (const q of [-1, 1]) {
+        const f = frac(v.ph + (q > 0 ? 0.5 : 0)), sw = Math.cos(TAU * f);
+        let xr, z, pt;
+        if (f < d) { const k = f / d, he = Math.max(0, (k - 0.55) / 0.45); xr = a * (1 - 2 * k); z = 0.075 + 0.1 * he * he; pt = k < 0.2 ? 0.35 * (1 - k / 0.2) : -0.75 * he; }
+        else {
+          const k = (f - d) / (1 - d), H = 0.07 + 0.37 * run * v.fw * v.fw + 0.05 * run;
+          xr = mix(-a, a, ss(k)) - (k < 0.5 ? run * 0.24 * Math.sin(TAU * k) : run * 0.15 * Math.sin(TAU * k));
+          z = 0.075 + 0.1 * (1 - k) + H * Math.sin(PI * Math.pow(k, 0.66)); pt = mix(-0.75 - 0.5 * run, 0.35, Math.pow(k, 0.8));
+        }
+        const wide = 0.085 + 0.1 * (v.gd * (gk ? 1.3 : 0.8) + v.sh) + 0.03 * (1 - run), tw = [x - lx0 * 0.5, y - ly0 * 0.5, 0];
+        let T = [tw[0] + R[0] * q * wide + uL[0] * xr * amp, tw[1] + R[1] * q * wide + uL[1] * xr * amp, mix(0.075, z, amp) + v.z * (0.9 + 0.35 * (q > 0 ? 1 : 0.5))];
+        if (amp < 1) { const k = (1 - amp) * q * (0.06 + 0.1 * v.gd); T[0] += F[0] * k; T[1] += F[1] * k; }
+        pt *= amp; if (v.z > 0.03) pt = -0.7;
+        if (ax && q === aq) { T = M(T, ax, aw); pt = mix(pt, act.k === 'tep' ? (ta < act.D ? -0.7 : -0.35 * act.pw) : 0.1, aw); }
+        else if (ax && act.k !== 'tur') { T = M(T, [x + R[0] * q * 0.1, y + R[1] * q * 0.1, 0.075], 0.75 * aw); pt *= 1 - aw; }
+        if (D > 0.001) { const e = V(V(P, U, -0.8 * h), [F[0], F[1], 0.5], q * 0.13); e[2] = Math.max(0.08, e[2]); T = M(T, e, D); pt = mix(pt, -0.9, D); }
+        const hip = V(V(V(P, R, q * 0.09 * h), F, 0.04 * sw * run), U, -0.02);
+        // tizza doim oyoqning old tomoniga bukiladi: oyoq yo'nalishi bilan birga aylanadi, shuning uchun ag'darilib ketmaydi
+        const e = N([T[0] - hip[0], T[1] - hip[1], T[2] - hip[2]]);
+        const kneeOut = [-e[2] * R[1] + F[0] * 0.15 + R[0] * q * 0.1, e[2] * R[0] + F[1] * 0.15 + R[1] * q * 0.1, e[0] * R[1] - e[1] * R[0]], [kn, an] = ik(hip, T, TH * h, SH * h, kneeOut);
+        const toe = [an[0] + F[0] * 0.17 * Math.cos(pt) + R[0] * q * 0.025, an[1] + F[1] * 0.17 * Math.cos(pt) + R[1] * q * 0.025, an[2] - 0.035 + 0.17 * Math.sin(pt)];
+        legs.push({ q, hip, kn, an, toe: [toe[0], toe[1], Math.max(0.03, toe[2])], heel: [an[0] - F[0] * 0.035, an[1] - F[1] * 0.035, an[2] - 0.03], sw });
+      }
+
+      // qo'llar: qarama-qarshi oyoq bilan birga siltanadi, tirsak yugurganda bukiladi
+      const arms = [], swing = (0.25 + 0.62 * run) * amp;
+      let hands = null;
+      const tired = v.sad;
+      for (const q of [-1, 1]) {
+        const sw = legs[q < 0 ? 0 : 1].sw;
+        let A = -sw * swing + 0.06 + 0.05 * idle, fl = mix(0.28, 1.6, run) + 0.18 * -sw * run, out = 0.13 + 0.08 * run, inn = 0.3 * run;
+        const put = (k, a1, f1, o1, i1) => { A = mix(A, a1, k); fl = mix(fl, f1, k); out = mix(out, o1, k); inn = mix(inn, i1, k); };
+        if (v.gd > 0.01) put(v.gd * 0.7, gk ? 0.55 : 0.25, gk ? 1 : 0.75, gk ? 0.6 : 0.62, 0.1);
+        if (v.sh > 0.01) put(v.sh * 0.85, q > 0 ? -0.5 : 0.1, 0.9, 0.95, 0.1);
+        if (v.ch > 0) put(v.ch * 0.6, q === 1 ? -0.7 : 0.5, 0.6, 0.7, 0);
+        if (v.st > 0.01) put(v.st * 0.8, 0.75 + 0.35 * Math.sin(now * 15 + q), 0.5, 0.6, 0);
+        if (armP > 0.01) put(armP, -0.15, 1, 1.05, 0.1);
+        if (arm > 0.01) put(arm, q === aq ? -0.85 : 0.95, 0.45, 0.62, 0);
+        if (tired > 0.01) put(tired * 0.95, -0.42, 1.75, 0.78, 1.25);
+        if (v.cel > 0.01) put(v.cel, 2.65 + 0.2 * Math.sin(now * 9 + i + q), 0.35, 0.3, 0);
+        if (v.up > 0.01 && q === 1) put(v.up, 2.8 + 0.12 * Math.sin(now * 14), 0.15, 0.12, 0);
+        const sho = V(V(V(Q, R, q * 0.185 * h), F, -0.06 * sw * amp), U, -0.03);
+        const dirOf = (an, o, side1) => N([0, 1, 2].map((k) => -U[k] * Math.cos(an) * Math.cos(o) + F[k] * Math.sin(an) * Math.cos(o) + R[k] * q * Math.sin(o) * side1));
+        let el = V(sho, dirOf(A, out, 1), UA * h);
+        const fd = dirOf(A + fl, out * 0.6, 1), fd2 = N([0, 1, 2].map((k) => fd[k] - R[k] * q * inn * 0.6));
+        let ha = V(el, fd2, FA * h);
+        const grab = (T, k, hi) => { const r = ik(sho, T, UA * h, FA * h, hi); el = M(el, r[0], k); ha = M(ha, r[1], k); };
+        if (hold > 0.01) {
+          const T = M([x + F[0] * 0.3 + R[0] * q * 0.13, y + F[1] * 0.3 + R[1] * q * 0.13, P[2] + 0.28], [Q[0] - F[0] * 0.06 + R[0] * q * 0.1, Q[1] - F[1] * 0.06 + R[1] * q * 0.1, Q[2] + 0.58], v.over);
+          grab(T, hold, [R[0] * q - F[0] * 0.3, R[1] * q - F[1] * 0.3, v.over > 0.5 ? 0.2 : -0.8]);
+        }
+        if (act && act.k === 'tashla' && ta < 0.5) { const k = clamp(ta / 0.14, 0, 1); grab([Q[0] + F[0] * mix(-0.1, 0.45, k) + R[0] * q * 0.1, Q[1] + F[1] * mix(-0.1, 0.45, k) + R[1] * q * 0.1, Q[2] + mix(0.5, 0.2, k)], 1 - ss((ta - 0.25) / 0.25), [R[0] * q, R[1] * q, 0.2]); }
+        if (v.reach > 0.01 && v.D < 0.3) grab([vis[0] + R[0] * q * 0.1, vis[1] + R[1] * q * 0.1, Math.max(0.12, vis[2])], v.reach * 0.9, [R[0] * q, R[1] * q, -0.6]);
+        if (D > 0.01) grab(V(V(Q, U, 0.6), F, 0.06 * q + 0.05), D, [F[0], F[1], 0.4]);
+        arms.push({ q, sho, el, ha });
+        hands = hands ? M(hands, ha, 0.5) : ha;
+      }
+      const ht = v.th + v.hd * (1 - D), look = [Math.cos(ht), Math.sin(ht)];
+      const nod = 0.02 + 0.07 * v.sad, H = V(V(Q, U, (0.235 - 0.03 * v.sad) * h), [look[0], look[1], 0], nod);
+      return { F, R, U, P, Q, H, look, legs, arms, hands };
+    }
+
+    /* ---------- To'p: oyoq yoki qo'ldan chiqadi ---------- */
+
+    function ball(m, x, y, z, dt) {
+      const w = m.vw, b = m.b, now = w.now;
+      let q = [x, y, z];
+      // to'p oyoq yetib kelguncha kutadi, keyin o'z yo'lini ozgina kechikib bosib o'tadi va sekin yetib oladi
+      const hs = w.hist || (w.hist = []); hs.push([now, x, y, z]); while (hs.length > 2 && hs[1][0] < now - 0.3) hs.shift();
+      const past = (t) => { let k = hs.length - 1; while (k > 0 && hs[k - 1][0] > t) k--; if (!k) return hs[0].slice(1); const a = hs[k - 1], c = hs[k]; return M(a.slice(1), c.slice(1), clamp((t - a[0]) / Math.max(1e-6, c[0] - a[0]), 0, 1)); };
+      if (w.kb) {
+        const kb = w.kb, u = now - kb.t;
+        if (u > kb.D + 0.4 || m.phase === 'goal' && u > 0.6) w.kb = null;
+        else {
+          q = past(now - (u < kb.D ? u : kb.D * (1 - (u - kb.D) / 0.4)));
+          if (!kb.o) kb.o = [kb.p[0] - q[0], kb.p[1] - q[1], kb.p[2] - q[2]];
+          q = V(q, kb.o, 1 - ss((u - kb.D) / 0.25));
+        }
+      }
+      for (const p of m.P) { const v = p.vw; if (v.hold > 0.02 && v.pose && !w.kb) q = M(q, V(v.pose.hands, [0, 0, 1], v.over > 0.5 ? 0.06 : 0), ss(v.hold)); }
+      // yumalash: aylanish bosib o'tilgan yo'lga teng
+      const o = w.ball;
+      if (o) {
+        const dx = q[0] - o[0], dy = q[1] - o[1], d = hyp(dx, dy);
+        if (d > 1e-4 && d < 2) {
+          const an = Math.min(1.1, d / 0.16), kx = -dy / d, ky = dx / d, c = Math.cos(an), s = Math.sin(an), t = 1 - c, A = [t * kx * kx + c, t * kx * ky, s * ky, t * kx * ky, t * ky * ky + c, -s * kx, -s * ky, s * kx, c], B = w.R, n = [];
+          for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) n.push(A[r * 3] * B[k] + A[r * 3 + 1] * B[3 + k] + A[r * 3 + 2] * B[6 + k]);
+          w.R = n;
+        }
+      }
+      w.ball = q;
+      return q;
+    }
+    const G = (1 + Math.sqrt(5)) / 2, ICO = [];
+    for (const a of [-1, 1]) for (const c of [-G, G]) ICO.push(N([0, a, c]), N([a, c, 0]), N([c, 0, a]));
+    function ballSkin(m, X, Y, r) {
+      const Rm = m.vw.R;
+      g.fillStyle = '#fffdf6'; g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill();
+      g.save(); g.clip(); g.fillStyle = '#23283a';
+      for (const v of ICO) {
+        const vx = Rm[0] * v[0] + Rm[1] * v[1] + Rm[2] * v[2], vy = Rm[3] * v[0] + Rm[4] * v[1] + Rm[5] * v[2], vz = Rm[6] * v[0] + Rm[7] * v[1] + Rm[8] * v[2];
+        if (vx > 0.1) continue; // kameradan narigi tomonda
+        g.beginPath(); g.ellipse(X + vy * r * 0.96, Y - vz * r * 0.96, r * 0.32, r * 0.32 * Math.max(0.25, -vx), Math.atan2(-vz, vy) + PI / 2, 0, 7); g.fill();
+      }
+      g.fillStyle = 'rgba(20,26,50,.2)'; g.beginPath(); g.arc(X, Y, r, 0.1, PI - 0.1); g.arc(X, Y - r * 0.45, r * 1.05, PI - 0.35, 0.35, true); g.fill();
+      g.restore();
+    }
+
+    /* ---------- Chizish ---------- */
+
+    const pj = (a) => proj(a[0], a[1], a[2]);
+    const sm = (a, b, k) => ({ X: mix(a.X, b.X, k), Y: mix(a.Y, b.Y, k), s: mix(a.s, b.s, k) });
+    function limb(a, b, ra, rb, col) {
+      const dx = b.X - a.X, dy = b.Y - a.Y, wa = ra * a.s, wb = rb * b.s;
+      g.fillStyle = col; g.beginPath();
+      if (dx * dx + dy * dy <= (wa - wb) * (wa - wb) + 0.05) g.arc(wa > wb ? a.X : b.X, wa > wb ? a.Y : b.Y, Math.max(wa, wb), 0, 7);
+      else { const n = Math.atan2(dy, dx); g.arc(a.X, a.Y, wa, n + PI / 2, n + PI * 1.5); g.arc(b.X, b.Y, wb, n - PI / 2, n + PI / 2); g.closePath(); }
+      g.fill();
+    }
+    function shadow(p) {
+      const o = p.vw.pose, a0 = proj(p.vw.x, p.vw.y, 0);
+      if (!a0 || a0.d < 1.6 || a0.s < 9) return;
+      const at = (q) => proj(q[0] + q[2] * SX, q[1] + q[2] * SY, 0.015), line = (...qs) => { let st = 0; for (const q of qs) { const c = at(q); if (!c) return; if (st) g.lineTo(c.X, c.Y); else g.moveTo(c.X, c.Y); st = 1; } };
+      g.beginPath();
+      for (const l of o.legs) line(l.hip, l.kn, l.an, l.toe);
+      for (const r of o.arms) line(r.sho, r.el, r.ha);
+      line(o.arms[0].sho, o.legs[0].hip); line(o.arms[1].sho, o.legs[1].hip); line(o.Q, o.P); line(o.arms[0].sho, o.arms[1].sho);
+      line(V(o.H, o.R, -0.05), V(o.H, o.R, 0.05)); line(V(o.H, o.U, -0.12), V(o.H, o.U, 0.05));
+      g.strokeStyle = 'rgba(8,14,30,.34)'; g.lineWidth = a0.s * 0.12; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke();
+    }
+
+    function draw(m, p) {
+      const v = p.vw, o = v.pose, base = proj(v.x, v.y, 0.9), gk = p.ln === 'dv', i = p.i;
+      if (!base || base.d < 1.6) return;
+      const S = base.s, big = S > 42;
+      const shirt = gk ? (p.team ? '#7a5bb5' : '#e6a52c') : p.team ? C.oq : C.anor, trim = gk ? '#ffffff' : p.team ? C.kok : '#f3ead9';
+      const shorts = gk ? dark(shirt) : p.team ? C.kok : '#f3ead9', sock = gk ? shirt : p.team ? C.oq : C.anor, skin = C.teri[(i * 7) % 5], boot = BOOT[(i * 5 + (i > 10 ? 2 : 0)) % 6];
+      const sh = [pj(o.arms[0].sho), pj(o.arms[1].sho)], hp = [pj(o.legs[0].hip), pj(o.legs[1].hip)], P = pj(o.P), Q = pj(o.Q), H = pj(o.H);
+      if (!sh[0] || !sh[1] || !hp[0] || !hp[1] || !P || !Q || !H) return;
+      const far = Math.abs(o.R[0]) > 0.3 ? Math.sign(o.R[0]) : 0, parts = []; // far: kameradan narigi tomondagi qo'l-oyoq
+      o.legs.forEach((l, k) => parts.push([(l.hip[0] + l.kn[0] + l.an[0]) / 3 + (far === l.q ? 0.3 : 0), () => {
+        const c = far === l.q ? dark : (z) => z, kn = pj(l.kn), an = pj(l.an), toe = pj(l.toe), he = pj(l.heel); if (!kn || !an || !toe || !he) return;
+        limb(he, toe, 0.05, 0.04, c(boot));
+        limb(kn, an, 0.058, 0.04, c(skin)); limb(sm(kn, an, 0.2), an, 0.062, 0.043, c(sock));
+        if (big) limb(sm(kn, an, 0.17), sm(kn, an, 0.25), 0.062, 0.062, c(p.team && !gk ? C.kok : '#f3ead9'));
+        limb(hp[k], kn, 0.09, 0.06, c(skin)); limb(hp[k], sm(hp[k], kn, 0.56), 0.105, 0.098, c(shorts));
+      }]));
+      o.arms.forEach((r, k) => parts.push([(r.sho[0] + r.el[0] + r.ha[0]) / 3 + (far === r.q ? 0.3 : far ? -0.3 : 0), () => {
+        const c = far === r.q ? dark : (z) => z, el = pj(r.el), ha = pj(r.ha); if (!el || !ha) return;
+        limb(sh[k], el, 0.052, 0.043, c(gk ? shirt : skin)); limb(el, ha, 0.043, 0.032, c(gk ? shirt : skin));
+        limb(ha, ha, gk ? 0.062 : 0.043, gk ? 0.062 : 0.043, c(gk ? '#f4f4f0' : skin));
+        if (big && !gk) limb(sh[k], sm(sh[k], el, 0.68), 0.06, 0.063, c(trim));
+        limb(sh[k], sm(sh[k], el, 0.58), 0.072, 0.066, c(shirt));
+      }]));
+      parts.push([o.P[0] * 0.5 + o.Q[0] * 0.5, () => {
+        limb(hp[0], hp[1], 0.105, 0.105, shorts);
+        const w0 = sm(hp[0], P, 0.25), w1 = sm(hp[1], P, 0.25), lift = 0.09, u0 = sm(w0, sh[0], lift), u1 = sm(w1, sh[1], lift);
+        g.fillStyle = shirt; g.beginPath(); g.moveTo(sh[0].X, sh[0].Y); g.lineTo(sh[1].X, sh[1].Y); g.lineTo(u1.X, u1.Y); g.lineTo(u0.X, u0.Y); g.closePath(); g.fill();
+        limb(sm(Q, P, 0.12), sm(P, Q, 0.1), 0.135, 0.12, shirt); limb(sh[0], sh[1], 0.07, 0.07, shirt); limb(sh[0], u0, 0.07, 0.085, shirt); limb(sh[1], u1, 0.07, 0.085, shirt);
+        // soya tomoni: tanaga hajm beradi
+        const l = sh[0].X + hp[0].X < sh[1].X + hp[1].X ? 0 : 1, uu = l ? u1 : u0;
+        limb(sm(sh[l], uu, 0.12), uu, 0.05, 0.07, p.team && !gk ? 'rgba(40,56,100,.2)' : 'rgba(40,6,24,.22)');
+        const back = o.F[0], an = Math.atan2(Q.Y - P.Y, Q.X - P.X) + PI / 2;
+        if (Math.abs(back) > 0.3 && S > 17 && !gk) {
+          const c = sm(Q, P, back > 0 ? 0.4 : 0.22); g.save(); g.translate(c.X, c.Y); g.rotate(an); g.scale(S * 0.03 * Math.abs(back), S * 0.03);
+          if (back > 0) { g.fillStyle = p.team ? C.kok : '#fff'; g.font = '700 10px Bahnschrift, sans-serif'; g.textAlign = 'center'; g.fillText(String(p.num), 0, 3.6); }
+          else if (big) { g.fillStyle = trim; g.fillRect(-5.2, 0.4, 10.4, 1.5); g.beginPath(); g.arc(2.9, -2, 1, 0, 7); g.fill(); }
+          g.restore();
+        }
+      }]);
+      parts.push([o.H[0] + (o.U[2] > 0.6 ? -0.4 : 0), () => head(i, o, Q, H, skin, big, trim)]);
+      parts.sort((a, b) => b[0] - a[0]);
+      for (const q of parts) q[1]();
+    }
+
+    function head(i, o, Q, H, skin, big, trim) {
+      const s = H.s, hx = o.look[0], hy = o.look[1], hair = HAIR[(i * 3) % 7], style = (i * 5) % 7;
+      if (big) limb(Q, sm(Q, H, 0.14), 0.07, 0.066, trim); limb(sm(Q, H, 0.2), H, 0.056, 0.055, dark(skin));
+      g.save(); g.translate(H.X, H.Y); g.rotate(Math.atan2(H.Y - Q.Y, H.X - Q.X) + PI / 2); g.scale(s, s);
+      const E = (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
+      E(0, 0.005, 0.105, 0.13, skin);
+      if (style !== 6) { // 6: sochi olingan
+        const r = style === 1 ? 0.03 : style === 4 ? 0.012 : 0.004;
+        g.fillStyle = hair; g.beginPath(); g.ellipse(-hy * 0.012, -0.022, 0.112 + r, 0.12 + r, 0, 0, 7); g.fill();
+        if (style === 1) for (let k = 0; k < 7; k++) E(Math.cos(PI + (k * PI) / 6) * 0.115, -0.045 + Math.sin(PI + (k * PI) / 6) * 0.1, 0.036, 0.036, hair);
+        if (style === 3 && hx > -0.3) E(-hy * 0.05, 0.05, 0.095, 0.1, hair);
+      } else if (hx > -0.2) E(-hy * 0.015, -0.02, 0.105, 0.112, dark(skin));
+      // yuz: kameraga qaraganda to'liq, yonboshda yarim, orqadan ko'rinmaydi
+      const f = clamp(0.62 - hx * 0.75, 0, 1);
+      if (f > 0.05) E(hy * 0.05 * (1 - Math.max(0, -hx)) + hy * 0.012, 0.034, 0.1 * (0.42 + 0.58 * f) * Math.min(1, f * 2.2), 0.098, skin);
+      if (hx > 0.25) E(0, 0.1, 0.066, 0.04, skin);
+      if (big) {
+        for (const q of [-1, 1]) if (-q * hy < 0.3) E(q * hx * 0.106, 0.025, 0.013 + 0.01 * Math.abs(hy), 0.027, dark(skin));
+        if (hx < 0.25 && s > 60) { g.fillStyle = '#241a1c'; for (const q of [-1, 1]) { const ex = hy * 0.085 + q * 0.04 * -hx; if (Math.abs(ex) < 0.1) { g.beginPath(); g.ellipse(ex, 0.012, 0.012, 0.015, 0, 0, 7); g.fill(); } } g.fillRect(hy * 0.085 - 0.018, 0.072, 0.036 * (0.5 + 0.5 * Math.abs(hx)), 0.007); }
+      }
+      g.restore();
+    }
+
+    return { event, update, ball, ballSkin, shadow, draw };
+  };
+})();
+</script>
+<script>
+/* OWFootball 11x11 sinov: ko'rinish, boshqaruv, ovoz va hisobot. Match mantig'i sim.js da. */
+(function () {
+  'use strict';
+  const S = window.Sim, { L, W, GW, GH, DT, clamp, hyp } = S;
+  const $ = (id) => document.getElementById(id);
+  const cv = $('c'), g = cv.getContext('2d');
+  const C = {
+    anor: '#c8283f', anorT: '#8d1b2d', oq: '#eef1f5', kok: '#2a5da3', zar: '#ffc94d', koshin: '#58c4c0',
+    chiziq: '#efe5cd', yer1: '#1f6163', yer2: '#1b5759', teri: ['#d9a27a', '#c48a60', '#e2b48e', '#a9724c', '#cf9870'],
+  };
+
+  let VW = 0, VH = 0, K = 1, m = null, mode = 'menyu', opts = {}, camMode = 0, sound = true;
+  let acc = 0, last = 0, slowT = 0, ff = false, ffTime = 0, realTime = 0, t = 0;
+  let trail = [], zoneV = { x: 0, y: 0 }, bigT = 0, answers = {}, streak = 0, laneV = 1, frames = 0, rawDt = 0;
+  const hist = [];
+  const cam = { x: -30, y: 0, h: 14, pitch: 0.6, F: 800 };
+
+  function resize() {
+    const r = Math.min(window.devicePixelRatio || 1, 1.5);
+    VW = window.innerWidth; VH = window.innerHeight;
+    // K: yozuv va belgilar o'lchami, 1280x720 da 1, 1920x1080 da 1,5
+    const wide = VW >= 900 && VW / VH > 1.15, root = document.documentElement;
+    K = wide ? clamp(Math.min(VW / 1280, VH / 720), 0.7, 3) : 1;
+    root.style.setProperty('--k', K.toFixed(3)); root.classList.toggle('keng', wide);
+    cv.width = Math.round(VW * r); cv.height = Math.round(VH * r);
+    g.setTransform(r, 0, 0, r, 0, 0);
+  }
+  window.addEventListener('resize', resize); resize();
+
+  const odam = window.Odam(g, (x, y, z) => proj(x, y, z), C); // futbolchilar skeleti: odam.js
+
+  /* ---------- Kamera ---------- */
+
+  let cs = 1, sn = 0;
+  function toCam(x, y, z) {
+    const dx = x - cam.x, dz = z - cam.h;
+    return [y - cam.y, dx * sn + dz * cs, dx * cs - dz * sn];
+  }
+  const NEAR = 0.7;
+  const scr = (c) => [VW / 2 + (cam.F * c[0]) / c[2], VH / 2 - (cam.F * c[1]) / c[2]];
+  function proj(x, y, z) {
+    const c = toCam(x, y, z);
+    if (c[2] < NEAR) return null;
+    const p = scr(c);
+    return { X: p[0], Y: p[1], s: cam.F / c[2], d: c[2] };
+  }
+  function ground(X, Y) {
+    const a = (X - VW / 2) / cam.F, b = (VH / 2 - Y) / cam.F, k = sn - b * cs;
+    if (k < 0.02) return null;
+    const h = cam.h, dx = (h * (cs + b * sn)) / k;
+    const depth = dx * cs + h * sn;
+    return { x: cam.x + dx, y: cam.y + a * depth };
+  }
+  // 3D ko'pburchakni yaqin tekislik bilan kesib chizish
+  function poly(pts, fill, stroke, lw) {
+    const cpts = pts.map((p) => toCam(p[0], p[1], p[2] || 0)), out = [];
+    for (let i = 0; i < cpts.length; i++) {
+      const a = cpts[i], b = cpts[(i + 1) % cpts.length], ia = a[2] >= NEAR, ib = b[2] >= NEAR;
+      if (ia) out.push(a);
+      if (ia !== ib) { const k = (NEAR - a[2]) / (b[2] - a[2]); out.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, NEAR]); }
+    }
+    if (out.length < 3) return;
+    g.beginPath();
+    out.forEach((c, i) => { const p = scr(c); if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+    g.closePath();
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = (lw || 1) * K; g.stroke(); }
+  }
+  function seg(x0, y0, z0, x1, y1, z1, color, lw) {
+    const a = toCam(x0, y0, z0), b = toCam(x1, y1, z1);
+    if (a[2] < NEAR && b[2] < NEAR) return;
+    const cut = (p, q) => { const k = (NEAR - p[2]) / (q[2] - p[2]); return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, NEAR]; };
+    const p = scr(a[2] < NEAR ? cut(a, b) : a), q = scr(b[2] < NEAR ? cut(b, a) : b);
+    g.strokeStyle = color; g.lineWidth = lw * K; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke();
+  }
+  function disc(x, y, r, fill, stroke, lw, from, to) {
+    const pts = [], n = 28, a0 = from || 0, a1 = to === undefined ? Math.PI * 2 : to;
+    for (let i = 0; i <= n; i++) { const a = a0 + ((a1 - a0) * i) / n; pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r, 0.02]); }
+    if (to === undefined) { pts.pop(); poly(pts, fill, stroke, lw); return; }
+    for (let i = 0; i < n; i++) seg(pts[i][0], pts[i][1], 0.02, pts[i + 1][0], pts[i + 1][1], 0.02, stroke, lw);
+  }
+
+  // Kamera doim hujum tomonga qaraydi. To'p sizdan uzoqlashsa orqaga va balandga chiqadi, lekin siz kichrayib ketmaysiz
+  function camera(dt) {
+    const b = m.b, u = m.u >= 0 && mode !== 'menyu' ? m.P[m.u] : null;
+    let tx, ty, th, tp;
+    const aspect = VW / VH;
+    cam.F = VH * (aspect > 1.3 ? 0.98 : 0.8);
+    const wide = VW / 2 / cam.F;
+    if (!u) { tx = clamp(b.x - 30, -L - 14, L - 40); ty = b.y * 0.5; th = 14; tp = 0.42; }
+    else {
+      const hi = camMode === 1, sy = clamp(b.y - u.y, -30, 30);
+      ty = u.y + sy * 0.4;
+      const half = Math.abs(sy) * 0.6 + 3, d0 = hi ? 19 : 13;
+      // orqada qolgan to'p yoki zona vazifa yozuvidan yuqorida ko'rinib tursin
+      const zb = b.owner !== m.u && opts.zona !== '0' ? u.x - m.zone.x + 1.5 : 0, back = clamp(Math.max(u.x - b.x, zb), 0, 24);
+      const d = Math.max(d0, Math.min(30, half / wide / 0.9), back > 0.5 ? Math.min(31, (back + 6) / 0.75) : 0);
+      tx = Math.max(u.x - d, -L - 20);
+      th = (hi ? 17 : 7) + (d - d0) * (hi ? 0.35 : 0.42);
+      tp = (hi ? 0.72 : 0.37) + (d - d0) * 0.0085;
+    }
+    const r = Math.min(1, dt * (mode === 'match' ? 3.2 : 1.5));
+    cam.x += (tx - cam.x) * r; cam.y += (ty - cam.y) * r; cam.h += (th - cam.h) * r; cam.pitch += (tp - cam.pitch) * r;
+    cs = Math.cos(cam.pitch); sn = Math.sin(cam.pitch);
+  }
+
+  /* ---------- Sahna ---------- */
+
+  const rnd = (() => { let a = 77; return () => ((a = (a * 16807) % 2147483647) / 2147483647); })();
+  const HOUSES = [], TREES = [], PEAKS = [], CROWD = [];
+  for (let y = -120; y < 120;) { const w = 9 + rnd() * 12; HOUSES.push({ y, w, x: L + 26 + rnd() * 16, h: 5 + rnd() * 7, c: ['#5a3b41', '#6a4643', '#4c3a4a', '#73504a'][(rnd() * 4) | 0], win: rnd() }); y += w + rnd() * 4; }
+  for (let i = 0; i < 30; i++) TREES.push({ y: -125 + i * 8.6 + rnd() * 5, x: L + 34 + rnd() * 12, h: 11 + rnd() * 9 });
+  for (let i = 0; i <= 40; i++) PEAKS.push([-420 + i * 21, 10 + Math.abs(Math.sin(i * 1.7) * 13) + rnd() * 9]);
+  for (let i = 0; i < 260; i++) CROWD.push([(rnd() * 2 - 1) * (W + 2), (rnd() * 4) | 0, ['#d9a27a', '#c8283f', '#e6d9c0', '#58c4c0', '#8d8fa5', '#ffc94d'][(rnd() * 6) | 0]]);
+
+  function scene() {
+    const hz = clamp(VH / 2 - cam.F * Math.tan(cam.pitch), -400, VH);
+    const sky = g.createLinearGradient(0, hz - VH * 0.55, 0, hz + 4);
+    sky.addColorStop(0, '#26304f'); sky.addColorStop(0.55, '#8a5566'); sky.addColorStop(0.85, '#e58f5c'); sky.addColorStop(1, '#f6bd77');
+    g.fillStyle = sky; g.fillRect(0, 0, VW, Math.max(0, hz + 4));
+    g.fillStyle = '#4a3a3d'; g.fillRect(0, hz, VW, VH - hz);
+    if (hz > -120) {
+      poly([[380, -420, 0], ...PEAKS.map((p) => [380, p[0], p[1]]), [380, 420, 0]], '#7c5768');
+      for (const tr of TREES) {
+        const a = proj(tr.x + 14, tr.y, 0), b = proj(tr.x + 14, tr.y, tr.h);
+        if (a && b) { g.fillStyle = '#33383f'; g.beginPath(); g.ellipse(a.X, (a.Y + b.Y) / 2, (a.Y - b.Y) * 0.11, (a.Y - b.Y) / 2, 0, 0, 7); g.fill(); }
+      }
+      for (const h of HOUSES) {
+        poly([[h.x, h.y, 0], [h.x, h.y + h.w, 0], [h.x, h.y + h.w, h.h], [h.x, h.y, h.h]], h.c);
+        poly([[h.x - 0.3, h.y - 0.3, h.h], [h.x - 0.3, h.y + h.w + 0.3, h.h], [h.x - 0.3, h.y + h.w + 0.3, h.h + 0.5], [h.x - 0.3, h.y - 0.3, h.h + 0.5]], '#3a2a33');
+        for (let k = 1; k < h.w - 1.5; k += 2.6) if ((k * 7 + h.win * 10) % 3 > 1) poly([[h.x - 0.1, h.y + k, 1.3], [h.x - 0.1, h.y + k + 1, 1.3], [h.x - 0.1, h.y + k + 1, 2.6], [h.x - 0.1, h.y + k, 2.6]], '#ffd58a');
+      }
+    }
+    // tribunalar: hujum tomonda odamlar bilan, yonlarda past
+    for (let i = 0; i < 4; i++) poly([[L + 8 + i * 2, -W - 4, i * 1.1], [L + 8 + i * 2, W + 4, i * 1.1], [L + 8 + i * 2, W + 4, i * 1.1 + 1.1], [L + 8 + i * 2, -W - 4, i * 1.1 + 1.1]], i % 2 ? '#3d3348' : '#453a50');
+    if (hz > -120) for (const c of CROWD) { const a = proj(L + 8 + c[1] * 2, c[0], c[1] * 1.1 + 1.35); if (a && a.X > -9 && a.X < VW + 9) { g.fillStyle = c[2]; const q = a.s * 0.5; g.fillRect(a.X - q / 2, a.Y - q / 2, q, q); } }
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) poly([[-L - 4, s * (W + 8 + i * 2), i], [L + 4, s * (W + 8 + i * 2), i], [L + 4, s * (W + 8 + i * 2), i + 1], [-L - 4, s * (W + 8 + i * 2), i + 1]], i % 2 ? '#3d3348' : '#453a50');
+    // maydon
+    poly([[-L - 7, -W - 7], [L + 7, -W - 7], [L + 7, W + 7], [-L - 7, W + 7]], '#28504d');
+    for (let i = 0; i < 20; i++) { const x = -L + i * 5; poly([[x, -W], [x + 5.03, -W], [x + 5.03, W], [x, W]], i % 2 ? C.yer1 : C.yer2); }
+    const ln = (x0, y0, x1, y1) => { const dx = x1 - x0, dy = y1 - y0, n = hyp(dx, dy), a = (-dy / n) * 0.07, b = (dx / n) * 0.07; poly([[x0 + a, y0 + b], [x1 + a, y1 + b], [x1 - a, y1 - b], [x0 - a, y0 - b]], C.chiziq); };
+    ln(0, -W, 0, W); ln(-L, -W, L, -W); ln(-L, W, L, W); ln(L, -W, L, W); ln(-L, -W, -L, W);
+    disc(0, 0, 9.15, null, C.chiziq, 2); disc(0, 0, 0.22, C.chiziq);
+    for (const s of [-1, 1]) {
+      for (const [d, w] of [[S.BOX, S.BOXW], [5.5, 9.15]]) { ln(s * L, -w, s * (L - d), -w); ln(s * L, w, s * (L - d), w); ln(s * (L - d), -w, s * (L - d), w); }
+      disc(s * (L - 11), 0, 0.2, C.chiziq);
+      const q = Math.acos(5.5 / 9.15), c = s > 0 ? Math.PI : 0;
+      disc(s * (L - 11), 0, 9.15, null, C.chiziq, 2, c - q, c + q);
+      for (const k of [-1, 1]) { const a0 = s > 0 ? (k > 0 ? Math.PI : Math.PI / 2) : (k > 0 ? -Math.PI / 2 : 0); disc(s * L, k * W, 1, null, C.chiziq, 2, a0, a0 + Math.PI / 2); seg(s * L, k * W, 0, s * L, k * W, 1.5, '#f4ead6', 2); poly([[s * L, k * W, 1.5], [s * L, k * W, 1.1], [s * L, k * W - k * 0.55, 1.3]], C.zar); }
+    }
+    // bortlar
+    const board = (x0, y0, x1, y1) => {
+      poly([[x0, y0, 0], [x1, y1, 0], [x1, y1, 0.9], [x0, y0, 0.9]], C.anorT);
+      poly([[x0, y0, 0.82], [x1, y1, 0.82], [x1, y1, 0.94], [x0, y0, 0.94]], C.zar);
+    };
+    for (let i = 0; i < 10; i++) for (const s of [-1, 1]) board(-L + i * 10, s * (W + 6), -L + i * 10 + 10, s * (W + 6));
+    board(L + 6, -W - 6, L + 6, W + 6);
+    goalFrame(1, 1);
+  }
+  function nearWall() { goalFrame(-1, 0.75); }
+  function goalFrame(s, a) {
+    const x = s * L, bx = s * (L + 1.9), net = `rgba(245,240,228,${0.26 * a})`;
+    for (let i = 0; i <= 8; i++) { const y = -GW + (i * GW) / 4; seg(x, y, GH, bx, y, GH * 0.75, net, 1); seg(bx, y, 0, bx, y, GH * 0.75, net, 1); }
+    for (let i = 0; i <= 4; i++) { const z = (i * GH * 0.75) / 4; seg(bx, -GW, z, bx, GW, z, net, 1); for (const q of [-1, 1]) seg(x, q * GW, z * 1.33, bx, q * GW, z, net, 1); }
+    const p = proj(x, 0, 0), w = p ? Math.max(2, p.s * 0.11) : 2, col = `rgba(255,255,255,${a})`;
+    seg(x, -GW, 0, x, -GW, GH, col, w); seg(x, GW, 0, x, GW, GH, col, w); seg(x, -GW - 0.03, GH, x, GW + 0.03, GH, col, w);
+  }
+
+  /* ---------- Futbolchilar ---------- */
+
+  function player(p, x, y) {
+    const a = proj(x, y, 0);
+    if (!a || a.X < -200 || a.X > VW + 200) return;
+    const me = p.i === m.u;
+    odam.draw(m, p);
+    if (me && mode !== 'menyu') {
+      const top = proj(x, y, 2.12);
+      if (top) { const k = clamp(top.s * 0.16, 6 * K, 14 * K); g.fillStyle = C.zar; g.beginPath(); g.moveTo(top.X - k, top.Y - k); g.lineTo(top.X + k, top.Y - k); g.lineTo(top.X, top.Y + k * 0.4); g.fill(); }
+    }
+    if (m.zone && m.zone.kind === 'ushla' && m.zone.man === p.i && opts.zona !== '0' && mode === 'match') tag(x, y, 'Sizniki', '#fff');
+    if (p.say && m.t - p.sayT < 1.3) bubble(x, y, p.say, p.i === m.u);
+  }
+  function tag(x, y, txt, col) {
+    const a = proj(x, y, 2.05); if (!a) return;
+    g.font = '600 14px Bahnschrift, "Segoe UI", sans-serif'; g.textAlign = 'center';
+    g.save(); g.translate(a.X, a.Y); g.scale(K, K);
+    g.fillStyle = 'rgba(20,26,43,.8)'; const w = g.measureText(txt).width + 14; g.fillRect(-w / 2, -22, w, 20);
+    g.fillStyle = col; g.fillText(txt, 0, -7); g.restore();
+  }
+  function bubble(x, y, txt, me) {
+    const a = proj(x, y, 2.2); if (!a) return;
+    g.font = '600 17px Bahnschrift, "Segoe UI", sans-serif'; g.textAlign = 'center';
+    g.save(); g.translate(a.X, a.Y); g.scale(K, K);
+    const w = g.measureText(txt).width + 20, Y = -(me ? 22 : 8);
+    g.fillStyle = me ? C.zar : '#fff'; g.beginPath(); g.roundRect(-w / 2, Y - 28, w, 28, 6); g.fill();
+    g.beginPath(); g.moveTo(-6, Y - 1); g.lineTo(6, Y - 1); g.lineTo(0, Y + 7); g.fill();
+    g.fillStyle = '#1b2033'; g.fillText(txt, 0, Y - 8); g.restore();
+  }
+
+  function ballDraw(x, y, z) {
+    disc(x, y, 0.17, 'rgba(8,16,24,.45)');
+    for (let i = 0; i < trail.length; i++) { const q = trail[i], a = proj(q[0], q[1], q[2] + 0.12); if (a) { g.fillStyle = `rgba(255,244,214,${0.04 + 0.022 * i})`; g.beginPath(); g.arc(a.X, a.Y, a.s * (0.03 + 0.009 * i), 0, 7); g.fill(); } }
+    const a = proj(x, y, z + 0.15); if (!a) return;
+    odam.ballSkin(m, a.X, a.Y, Math.max(4 * K, a.s * 0.15));
+  }
+
+  /* ---------- O'yinchiga yordamchi belgilar ---------- */
+
+  let lineV = 0;
+  const live = () => m.phase === 'play' || m.phase === 'set';
+  function guides(x, y) {
+    const u = m.P[m.u], z = m.zone, mine = m.b.owner === m.u;
+    disc(x, y, 0.62, 'rgba(255,201,77,.16)', 'rgba(20,26,43,.6)', 5);
+    disc(x, y, 0.62, null, C.zar, 3, -Math.PI, -Math.PI + (Math.PI * 2 * u.N) / 100);
+    if (opts.zona !== '0' && !mine && live() && z.kind !== 'boshtop' && z.kind !== 'qabul') {
+      const def = ['bosim', 'ushla', 'yop', 'shakl'].includes(z.kind), run = z.kind === 'yoriq', c = def ? '238,241,245' : run ? '127,227,161' : z.kind === 'ofsayd' ? '255,122,107' : '255,201,77';
+      const d = hyp(zoneV.x - x, zoneV.y - y), pulse = 0.5 + 0.5 * Math.sin(t * (run ? 11 : 4));
+      if (z.kind !== 'bosim') disc(zoneV.x, zoneV.y, 3, `rgba(${c},${d < 3.4 ? 0.1 : 0.2 + pulse * 0.1})`, `rgba(${c},.85)`, 2);
+      if (d > 4) {
+        const ax = (zoneV.x - x) / d, ay = (zoneV.y - y) / d;
+        for (let i = 0; i < (run ? 5 : 3); i++) {
+          const q = 1.3 + i * 0.7, k = 0.34;
+          poly([[x + ax * (q + 0.42), y + ay * (q + 0.42), 0.03], [x + ax * q - ay * k, y + ay * q + ax * k, 0.03], [x + ax * (q + 0.14), y + ay * (q + 0.14), 0.03], [x + ax * q + ay * k, y + ay * q - ax * k, 0.03]], `rgba(${c},${0.95 - i * (run ? 0.12 : 0.25)})`);
+        }
+      }
+      // qaysi raqibga pas yo'lini yopayotganingiz
+      if ((z.kind === 'yop' || z.kind === 'ushla') && z.man >= 0 && m.b.owner >= 0) {
+        const q = m.P[z.man], on = z.kind === 'yop' && d < 3.4;
+        if (z.kind === 'yop') { g.globalAlpha = 0.55; seg(m.b.x, m.b.y, 0.04, q.x, q.y, 0.04, on ? '#7fe3a1' : '#fff', 2); g.globalAlpha = 1; }
+        disc(q.x, q.y, 0.9, null, 'rgba(255,255,255,.75)', 2);
+      }
+    }
+    // ofsayd chizig'i: hujumda va chiziqqa yaqin bo'lsangiz
+    if (m.ctrl === 0 && live() && !mine && x > m.line[0] - 14 && m.line[0] > 0.5) {
+      lineV += (m.line[0] - lineV) * 0.25;
+      const over = x > m.line[0] + 0.3;
+      for (let q = -W; q < W; q += 4) if (Math.abs(q + 1 - y) < 22) seg(lineV, q, 0.03, lineV, q + 2.2, 0.03, over ? '#ff7a6b' : 'rgba(238,241,245,.6)', over ? 3 : 2);
+    } else lineV = m.line[0];
+    if (opts.zona !== '0' && live()) {
+      const b = m.b, o = b.owner >= 0 ? m.P[b.owner] : null, pulse = 0.5 + 0.5 * Math.sin(t * 9);
+      if (o && o.team === 0 && !mine) {
+        // to'p egasidan sizgacha pas yo'li: yashil ochiq, qizil yopiq
+        laneV += (S.laneToUser(m) - laneV) * 0.2;
+        g.globalAlpha = 0.7; seg(m.b.x, m.b.y, 0.04, x, y, 0.04, laneV > 0.65 ? '#7fe3a1' : laneV > 0.35 ? C.zar : '#ff7a6b', 3); g.globalAlpha = 1;
+      } else if (z.kind === 'qabul') {
+        seg(b.x, b.y, 0.04, zoneV.x, zoneV.y, 0.04, '#7fe3a1', 4);
+        disc(zoneV.x, zoneV.y, 1.1 + pulse * 0.4, 'rgba(127,227,161,.35)', '#7fe3a1', 4);
+      } else if (z.kind === 'boshtop') disc(zoneV.x, zoneV.y, 0.7 + pulse * 0.2, 'rgba(255,255,255,.18)', '#fff', 3);
+    }
+    if (m.t - m.scanT < 1.6) {
+      for (const p of m.P) {
+        const far = hyp(p.x - x, p.y - y);
+        if (p.i === m.u || p.role === 'dv' || far > 38) continue;
+        if (p.team === 0) {
+          const ln = S.lane(m, x, y, p.x, p.y, 0, S.laneV(far)), op = S.nearestOpp(m, p.x, p.y, 0, true).d;
+          const col = ln > 0.6 && op > 2.5 ? '#7fe3a1' : ln > 0.35 ? C.zar : '#ff7a6b';
+          disc(p.x, p.y, 0.95, null, col, 3); seg(x, y, 0.05, p.x, p.y, 0.05, col, 2);
+        } else if (far < 11) disc(p.x, p.y, 0.8, 'rgba(255,110,95,.28)', '#ff7a6b', 2);
+      }
+    }
+    if (m.charge > 0) {
+      const p = proj(x, y, 0);
+      if (p) { const w = 84 * K, X = p.X - w / 2, Y = p.Y + 18 * K; g.fillStyle = 'rgba(20,26,43,.8)'; g.fillRect(X - 2 * K, Y - 2 * K, w + 4 * K, 12 * K); g.fillStyle = m.charge > 0.9 ? '#ff7a6b' : C.zar; g.fillRect(X, Y, w * m.charge, 8 * K); }
+    }
+    if (mine) {
+      const a = aimVec(u);
+      const q = S.pickMate(m, u, a[0], a[1], a[2]);
+      if (q) disc(q.x, q.y, 0.75, 'rgba(255,255,255,.14)', '#fff', 2.5);
+    }
+    const ap = inp.aimOn && mine ? ground(mouse.x, mouse.y) : null;
+    if (ap) disc(ap.x, ap.y, 0.25, null, 'rgba(255,255,255,.8)', 2);
+  }
+  function aimVec(u) {
+    const a = inp.aimOn ? ground(mouse.x, mouse.y) : null;
+    if (a) { const dx = a.x - u.x, dy = a.y - u.y, d = hyp(dx, dy); if (d > 0.6) return [dx / d, dy / d, d]; }
+    const n = hyp(cur.mx, cur.my);
+    return n > 0.2 ? [cur.mx / n, cur.my / n, 10] : [u.fx, u.fy, 10];
+  }
+
+  // Kichik xarita doim ko'rinadi: katta maydonda to'p ko'pincha ekrandan tashqarida
+  function radar() {
+    const k = 2.3 * K, w = L * 2 * k, h = W * 2 * k, X = VW - h - 22 * K, Y = VH - w - 22 * K, on = m.t - m.scanT < 1.6;
+    g.fillStyle = `rgba(20,26,43,${on ? 0.88 : 0.66})`; g.fillRect(X - 5 * K, Y - 5 * K, h + 10 * K, w + 10 * K);
+    g.strokeStyle = 'rgba(239,229,205,.45)'; g.lineWidth = K; g.strokeRect(X, Y, h, w); g.beginPath(); g.moveTo(X, Y + w / 2); g.lineTo(X + h, Y + w / 2); g.stroke();
+    for (const s of [0, 1]) g.strokeRect(X + (W - S.BOXW) * k, s ? Y + w - S.BOX * k : Y, S.BOXW * 2 * k, S.BOX * k);
+    const at = (x, y) => [X + (y + W) * k, Y + (L - x) * k], dot = (x, y, r, c) => { const q = at(x, y); g.fillStyle = c; g.beginPath(); g.arc(q[0], q[1], r * K, 0, 7); g.fill(); };
+    if (opts.zona !== '0' && live() && !['top', 'qabul', 'boshtop'].includes(m.zone.kind)) { const q = at(zoneV.x, zoneV.y); g.strokeStyle = m.ctrl ? 'rgba(238,241,245,.9)' : C.zar; g.lineWidth = 1.5 * K; g.beginPath(); g.arc(q[0], q[1], 7 * K, 0, 7); g.stroke(); }
+    for (const p of m.P) if (p.i !== m.u) dot(p.x, p.y, 3.1, p.team ? C.oq : C.anor);
+    const u = m.P[m.u]; dot(u.x, u.y, 6, '#141a2b'); dot(u.x, u.y, 4.8, C.zar);
+    const q = at(clamp(m.b.x, -L, L), clamp(m.b.y, -W, W)); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 1.2 * K; g.beginPath(); g.arc(q[0], q[1], 3.2 * K, 0, 7); g.fill(); g.stroke();
+  }
+  // To'p kadrda bo'lmasa, ekran chetida yo'nalish va masofa
+  function ballArrow(bx, by) {
+    const u = m.P[m.u], d = hyp(bx - u.x, by - u.y), a = proj(bx, by, 0.2);
+    if (a && a.X > 0 && a.X < VW && a.Y > 0 && a.Y < VH) return;
+    const c = proj(u.x, u.y, 0.9) || { X: VW / 2, Y: VH / 2 }, ang = Math.atan2(-(bx - u.x), by - u.y), cx = Math.cos(ang), cy = Math.sin(ang);
+    const px = 60 * K, k = Math.min(cx > 0 ? (VW - px - c.X) / cx : cx < 0 ? (px - c.X) / cx : 1e9, cy > 0 ? (VH - 150 * K - c.Y) / cy : cy < 0 ? (120 * K - c.Y) / cy : 1e9);
+    const X = c.X + cx * k, Y = c.Y + cy * k;
+    g.save(); g.translate(X, Y); g.scale(K, K);
+    g.fillStyle = 'rgba(20,26,43,.85)'; g.beginPath(); g.arc(0, 0, 21, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.font = '600 14px Bahnschrift, "Segoe UI", sans-serif'; g.textAlign = 'center'; g.fillText(d.toFixed(0) + ' m', 0, 5);
+    g.rotate(ang); g.fillStyle = m.ctrl ? C.oq : C.anor; g.beginPath(); g.moveTo(36, 0); g.lineTo(24, -8); g.lineTo(24, 8); g.fill(); g.restore();
+  }
+
+  function draw(al, dt) {
+    const lerp = (a, b) => a + (b - a) * al, b = m.b;
+    camera(dt);
+    g.clearRect(0, 0, VW, VH);
+    scene();
+    zoneV.x += (m.zone.x - zoneV.x) * Math.min(1, dt * 7); zoneV.y += (m.zone.y - zoneV.y) * Math.min(1, dt * 7);
+    const pos = m.P.map((p) => [lerp(p.px, p.x), lerp(p.py, p.y)]);
+    for (const e of m.ev) odam.event(m, e);
+    odam.update(m, pos, al);
+    const [bx, by, bz] = odam.ball(m, lerp(b.px, b.x), lerp(b.py, b.y), lerp(b.pz, b.z));
+    if (b.owner < 0 && (b.kind === 'zarba' || b.z > 0.6 || hyp(b.vx, b.vy) > 16)) { if (dt > 0) trail.push([bx, by, bz]); } else trail.splice(0, 2);
+    if (trail.length > 10) trail.shift();
+    for (const p of m.P) odam.shadow(p);
+    if (m.u >= 0 && mode !== 'menyu') guides(pos[m.u][0], pos[m.u][1]);
+    const list = m.P.map((p, i) => ({ x: pos[i][0], f: () => player(p, pos[i][0], pos[i][1]) }));
+    list.push({ x: bx - 0.02, f: () => ballDraw(bx, by, bz) });
+    list.sort((p, q) => q.x - p.x);
+    for (const o of list) o.f();
+    // to'p sizning tanangiz ortida qolsa ham ko'rinib tursin
+    if (m.u >= 0 && mode !== 'menyu' && bx > pos[m.u][0] && hyp(bx - pos[m.u][0], by - pos[m.u][1]) < 2.4) ballDraw(bx, by, bz);
+    nearWall();
+    if (mode === 'match') { ballArrow(bx, by); radar(); }
+  }
+
+  /* ---------- Boshqaruv ---------- */
+
+  const keys = {}, mouse = { x: 0, y: 0, l: false }, inp = { aimOn: false }, edge = {};
+  let cur = { mx: 0, my: 0 }, pad = {};
+  const GAME = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab', 'KeyQ', 'KeyE', 'KeyF', 'KeyJ', 'KeyK', 'KeyL', 'KeyT'];
+  window.addEventListener('keydown', (e) => {
+    if (mode === 'match' && GAME.includes(e.code)) e.preventDefault();
+    if (e.repeat) { if (e.code === 'Space' && e.target.tagName !== 'TEXTAREA') e.preventDefault(); return; } // bosib turilgan probel tanaffusni yopib yubormasin
+    if (e.code === 'Escape' && (mode === 'match' || mode === 'pauza')) { mode === 'match' ? pause() : go(); return; }
+    if (mode !== 'match') return;
+    keys[e.code] = true;
+    if (e.code === 'KeyJ') { edge.pass = true; inp.aimOn = false; }
+    if (e.code === 'KeyK') inp.aimOn = false;
+    if (e.code === 'KeyE' || e.code === 'KeyL') edge.through = true;
+    if (e.code === 'KeyF') edge.tackle = true;
+    if (e.code === 'KeyQ') edge.scan = true;
+    if (e.code === 'KeyV') camMode = 1 - camMode;
+    if (e.code === 'KeyM') { sound = !sound; toast(sound ? 'Ovoz yoqildi' : "Ovoz o'chirildi"); }
+  });
+  window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+  cv.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; inp.aimOn = true; });
+  let rDown = false;
+  window.addEventListener('mousedown', (e) => { if (mode !== 'match') return; mouse.x = e.clientX; mouse.y = e.clientY; inp.aimOn = true; if (e.button === 0) mouse.l = true; if (e.button === 2) { edge.pass = true; rDown = true; } });
+  window.addEventListener('mouseup', (e) => { if (e.button === 0) mouse.l = false; });
+  // ba'zi brauzer va sensorli panellar o'ng bosishni faqat contextmenu sifatida yuboradi
+  window.addEventListener('contextmenu', (e) => { if (mode === 'match') { e.preventDefault(); if (!rDown) edge.pass = true; } rDown = false; });
+  window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouse.l = false; if (mode === 'match' && performance.now() - fsT > 800) pause(); });
+
+  /* ---------- To'liq ekran ---------- */
+
+  // Brauzer ruxsat bermasa o'yin oynada davom etaveradi, joylashuv oynaga ham moslashadi
+  let fsT = -9999;
+  $('ekranQator').hidden = !document.fullscreenEnabled;
+  function fullscreen() {
+    if (opts.ekran === '0' || !document.fullscreenEnabled || document.fullscreenElement) return;
+    fsT = performance.now(); // ekran almashayotgandagi blur tanaffusga olib bormasin
+    document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => { fsT = -9999; toast("To'liq ekran ochilmadi. F11 ni bosib ko'ring"); });
+  }
+  // Esc to'liq ekrandan chiqaradi: match ham to'xtab turadi
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && mode === 'match') pause(); });
+
+  function readInput() {
+    const k = keys;
+    let mx = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), my = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0);
+    let sprint = k.ShiftLeft || k.ShiftRight, shield = k.Space, shoot = mouse.l || k.KeyK, fast = k.Tab || k.KeyT;
+    const gp = navigator.getGamepads ? [...navigator.getGamepads()].find((q) => q && q.connected) : null;
+    if (gp) {
+      const B = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed), ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+      if (hyp(ax, ay) > 0.22) { mx = -ay; my = ax; inp.aimOn = false; }
+      const hit = (i) => { const n = B(i), r = n && !pad[i]; pad[i] = n; if (r) inp.aimOn = false; return r; };
+      if (hit(0)) edge.pass = true; if (hit(3)) edge.through = true; if (hit(2)) edge.tackle = true; if (hit(4)) edge.scan = true;
+      if (hit(9)) pause();
+      if (B(1)) { shoot = true; inp.aimOn = false; }
+      sprint = sprint || B(7); shield = shield || B(6); fast = fast || B(12);
+    }
+    cur = { mx, my, sprint, shield, shoot, fast };
+  }
+
+  /* ---------- Ovoz ---------- */
+
+  let ac = null, noise = null;
+  function audio() {
+    if (ac || !(window.AudioContext || window.webkitAudioContext)) return;
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  function thump(f, v, len) {
+    if (!ac || !sound) return;
+    const o = ac.createOscillator(), q = ac.createGain(), n = ac.currentTime;
+    o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(f * 0.4, n + len);
+    q.gain.setValueAtTime(v, n); q.gain.exponentialRampToValueAtTime(0.001, n + len);
+    o.connect(q).connect(ac.destination); o.start(n); o.stop(n + len);
+  }
+  function hiss(freq, v, len, rise) {
+    if (!ac || !sound) return;
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), q = ac.createGain(), n = ac.currentTime;
+    s.buffer = noise; s.loop = true; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.8;
+    q.gain.setValueAtTime(0.001, n); q.gain.linearRampToValueAtTime(v, n + (rise || 0.01)); q.gain.exponentialRampToValueAtTime(0.001, n + len);
+    s.connect(f).connect(q).connect(ac.destination); s.start(n); s.stop(n + len);
+  }
+  function whistle(n) {
+    if (!ac || !sound) return;
+    for (let i = 0; i < n; i++) {
+      const o = ac.createOscillator(), q = ac.createGain(), a = ac.currentTime + i * 0.28;
+      o.type = 'square'; o.frequency.value = 2350; q.gain.setValueAtTime(0.03, a); q.gain.setValueAtTime(0.03, a + 0.17); q.gain.linearRampToValueAtTime(0, a + 0.2);
+      o.connect(q).connect(ac.destination); o.start(a); o.stop(a + 0.21);
+    }
+  }
+
+  /* ---------- HUD ---------- */
+
+  const fmt = (v, d) => v.toFixed(d === undefined ? 1 : d).replace('.', ',').replace('-', '−');
+  const TASK = {
+    joy: "Bo'sh joyni oling", qarshi: 'Qarshi hujum! Oldinga', yoriq: 'Himoya orqasiga yuguring!', burchak: 'Jarima maydoniga kiring', ofsayd: 'Ofsayddasiz, orqaga qayting',
+    bosim: 'Bosim qiling', ushla: 'Raqibingizni ushlang', yop: "Pas yo'lini yoping", shakl: 'Joyingizni saqlang', boshtop: "To'pga birinchi yeting", qabul: 'Pas sizga kelyapti',
+  };
+  const HINT = {
+    joy: "Keskin burilish qo'riqchini ortda qoldiradi", qarshi: 'E: "orqaga tashla!"', yoriq: 'Shift bilan hozir, sherik pasga tayyor', burchak: "To'p havodan keladi, chap tugma: bosh bilan zarba", ofsayd: "Qizil chiziqdan beriga o'ting, aks holda pas bekor bo'ladi",
+    bosim: "Probelni bosib turing: to'pni o'zi tortib oladi", ushla: "Probelni bosib turing: ushlaydi, to'p kelsa o'zi oladi", yop: "To'p bilan belgilangan raqib orasida turing yoki Probelni bosib turing", shakl: '', boshtop: '', qabul: "Yashil doira: to'p shu yerga keladi",
+  };
+  const SET = { aut: 'Aut', burchak: "Burchak to'pi", darvoza: 'Darvozadan zarba', jarima: 'Jarima zarbasi' };
+  let taskTxt = '', taskT = 0, farT = 0;
+  function toast(text, v) {
+    const li = document.createElement('li');
+    li.textContent = v === undefined ? text : `${text} ${v > 0 ? '+' : ''}${fmt(v, Math.abs(v * 10 - Math.round(v * 10)) > 0.01 ? 2 : 1)}`;
+    if (v !== undefined) li.className = v > 0 ? 'plus' : 'minus';
+    $('xabar').prepend(li);
+    while ($('xabar').children.length > 4) $('xabar').lastChild.remove();
+    setTimeout(() => { li.style.opacity = 0; }, 2600); setTimeout(() => li.remove(), 3100);
+  }
+  let bigGoal = false;
+  function big(txt, sec) { bigGoal = m.phase === 'goal'; $('katta').textContent = txt; $('katta').hidden = false; bigT = sec; }
+
+  function hud(dt) {
+    const u = m.P[m.u], left = Math.max(0, m.o.half * m.half - m.clock);
+    $('g0').textContent = m.score[0]; $('g1').textContent = m.score[1];
+    $('vaqt').textContent = `${m.half}-b ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`;
+    $('nafas').style.transform = `scaleX(${u.N / 100})`; $('zaxira').style.transform = `scaleX(${u.Z / 100})`;
+    $('rey').textContent = fmt(m.us.rating);
+    $('tez').hidden = !ff;
+    farT = farBall() ? farT + dt : 0;
+    if (bigT > 0 && ((bigT -= dt) <= 0 || (bigGoal && m.phase !== 'goal'))) { bigT = 0; $('katta').hidden = true; }
+    let k = m.b.owner === m.u ? 'top' : m.b.owner < 0 && m.b.passTo === m.u ? 'qabul' : m.zone.kind, a, b;
+    if (k === 'top') { a = "To'p sizda"; b = "Sichqoncha: chap tugma zarba, o'ng tugma pas"; }
+    else {
+      a = TASK[k] || ''; b = HINT[k] || '';
+      if (m.auto && b && m.ctrl === 1) { b = k === 'bosim' ? "Yaqinlashyapti, payti kelganda o'zi tortib oladi" : "Probel ishlayapti: to'p kelsa, o'zi olishga harakat qiladi"; k += 'A'; }
+      if ((k === 'joy' || k === 'qarshi') && m.b.owner >= 0) {
+        const o = m.P[m.b.owner];
+        if (k === 'joy' && farBall() && farT > 4) { b = "To'p uzoqda. Tab ni bosib tursangiz vaqt ×3 tezlashadi"; k = 'uzoq'; }
+        if (S.isOpen(m)) { a = "Ochiqsiz: to'p so'rang"; b = "Sichqonchaning o'ng tugmasini bosing"; k = 'ochiq'; }
+        if (m.req && o.team === 0 && m.t - m.req.t < S.REQT[m.o.diff]) { a = "So'rovingiz eshitildi"; b = "Chiziq yashil bo'lishi bilan pas keladi"; k = 'soradi'; }
+      }
+    }
+    taskT += dt;
+    if (k !== taskTxt && (taskT > 0.35 || k === 'qabul' || k === 'top' || k === 'yoriq')) {
+      taskTxt = k; taskT = 0;
+      $('vazifa').textContent = a; $('vazifa').hidden = !a;
+      if (b) { const s = document.createElement('small'); s.textContent = b; $('vazifa').append(s); }
+    }
+  }
+
+  function events() {
+    for (const e of m.ev) {
+      if (mode === 'menyu') continue;
+      if (e.k === 'kick') thump(e.v > 14 ? 130 : 190, e.v > 14 ? 0.5 : 0.22, 0.12);
+      else if (e.k === 'touch') { if (e.i === m.u) thump(230, 0.05, 0.05); }
+      else if (e.k === 'set') { if (e.kind !== 'jarima') toast(`${SET[e.kind]}: ${e.team ? 'raqib' : 'biz'}`); if (e.kind !== 'aut') whistle(1); }
+      else if (e.k === 'ofsayd') big(e.p === m.u ? 'Ofsayd! Erta yugurdingiz' : e.team ? 'Raqib ofsaydda' : 'Ofsayd', 1.3);
+      else if (e.k === 'yugur') { thump(990, 0.14, 0.1); setTimeout(() => thump(1320, 0.14, 0.12), 90); }
+      else if (e.k === 'wall') { thump(90, Math.min(0.35, e.v * 0.025), 0.16); hiss(700, Math.min(0.12, e.v * 0.01), 0.12); }
+      else if (e.k === 'tackle') hiss(420, 0.08, 0.14);
+      else if (e.k === 'save') { hiss(500, 0.16, 0.3); if (e.team === 0) big('Seyv!', 0.8); }
+      else if (e.k === 'sizga') { thump(620, 0.16, 0.12); if (m.o.diff === 0 && slowT <= 0) slowT = 0.5; }
+      else if (e.k === 'raqibda') toast("To'p raqibda, avval qaytarib oling");
+      else if (e.k === 'rate') toast(e.text, e.v);
+      else if (e.k === 'mine') { if (m.t - m.scanT < 2.2 && m.o.diff < 2) slowT = 0.7; }
+      else if (e.k === 'goal') {
+        hiss(e.team ? 500 : 900, e.team ? 0.12 : 0.3, 2, 0.12); whistle(1);
+        big(e.team ? 'Gol yedik' : e.by === m.u ? 'GOL! Siz urdingiz' : e.assist === m.u ? 'GOL! Sizning pasingizdan' : 'GOL!', 2.1);
+      }
+    }
+    m.ev.length = 0;
+  }
+
+  /* ---------- Sikl ---------- */
+
+  // Tezlatish faqat to'p uzoq va sizga zudlik bilan ish yo'q paytda
+  function farBall() {
+    const u = m.P[m.u], b = m.b, d = hyp(b.x - u.x, b.y - u.y);
+    if (m.phase === 'goal' || m.phase === 'set') return true;
+    return d > (ff ? 19 : 24) && b.owner !== m.u && b.passTo !== m.u && !['bosim', 'yoriq', 'qabul', 'boshtop'].includes(m.zone.kind);
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    rawDt = Math.min(1, (now - last) / 1000 || 0); last = now;
+    const dt = Math.min(0.05, rawDt);
+    if (m) tick(dt);
+  }
+  function tick(dt) {
+    t += dt;
+    let al = 1;
+    if (mode === 'match' || mode === 'menyu') {
+      let k = 1;
+      if (mode === 'match') {
+        readInput();
+        ff = !!cur.fast && farBall();
+        if (ff) { k = 3; ffTime += dt; }
+        if (slowT > 0) { slowT -= dt; k = 0.45; }
+        realTime += rawDt || dt; frames++;
+      }
+      acc += dt * k;
+      let n = 0;
+      while (acc >= DT && n++ < 14) {
+        acc -= DT;
+        S.step(m, mode === 'match' ? Object.assign({ pass: edge.pass, through: edge.through, tackle: edge.tackle, scan: edge.scan, aim: inp.aimOn ? ground(mouse.x, mouse.y) : null }, cur) : null);
+        edge.pass = edge.through = edge.tackle = edge.scan = false;
+      }
+      if (n >= 14) acc = 0;
+      al = clamp(acc / DT, 0, 1);
+      if (mode === 'match') {
+        if (m.phase === 'half') { events(); halftime(); }
+        else if (m.phase === 'end') { events(); finish(); }
+      } else if (m.phase === 'end') attract();
+    }
+    draw(al, dt);
+    events();
+    if (mode === 'match') hud(dt);
+  }
+
+  /* ---------- Ekranlar ---------- */
+
+  function show(id) { for (const k of ['bosh', 'tanaffus', 'yakun']) $(k).hidden = k !== id; $('hud').hidden = !!id && id !== 'tanaffus'; if (id) $(id).scrollTop = 0; }
+  function attract() { m = S.createMatch({ seed: (Math.random() * 1e9) | 0, user: false, auto: true, half: 600 }); }
+  function start() {
+    audio();
+    if (ac && ac.state === 'suspended') ac.resume();
+    for (const k in keys) keys[k] = false;
+    mouse.l = false; edge.pass = edge.through = edge.tackle = edge.scan = false; bigT = 0;
+    m = S.createMatch({ seed: (Math.random() * 1e9) | 0, role: opts.role, rel: +opts.rel, energy: +opts.energy, diff: +opts.diff, half: +opts.half });
+    zoneV = { x: m.zone.x, y: m.zone.y }; trail = []; acc = 0; slowT = 0; ffTime = 0; realTime = 0; frames = 0; laneV = 1; answers = {}; taskTxt = ''; taskT = 1; farT = 0; $('vazifa').hidden = true; streak++;
+    $('xabar').textContent = ''; $('izoh').value = ''; $('katta').hidden = true;
+    const u = m.P[m.u]; cam.x = u.x - 26; cam.y = u.y; cam.h = 14; cam.pitch = 0.45;
+    mode = 'match'; show(null); whistle(1);
+    toast('Topshiriq: ' + m.task.text);
+    if (document.activeElement) document.activeElement.blur();
+  }
+  function pause() {
+    mode = 'pauza'; $('davom').textContent = 'Davom etish'; $('tSarlavha').textContent = 'Tanaffusda'; $('tHisob').textContent = m.score.join(':');
+    $('tMatn').textContent = "Match to'xtatildi."; $('chiqish').textContent = 'Matchni tugatish'; show('tanaffus'); $('davom').focus();
+  }
+  function go() { if (m.phase === 'half') { S.resume(m); whistle(1); } acc = 0; mode = 'match'; show(null); if (document.activeElement) document.activeElement.blur(); }
+  function halftime() {
+    mode = 'pauza'; whistle(2);
+    const u = m.us, z = u.inZone / Math.max(1, u.off);
+    $('tSarlavha').textContent = "Yarmi o'ynaldi, yana bitta bo'lim bor"; $('tHisob').textContent = m.score.join(':');
+    $('tMatn').textContent = 'Murabbiy: ' + (m.task.ok ? "topshiriqni bajardingiz, zo'r. " : m.task.id === 'zona' ? `to'psiz vaqtning ${Math.round(z * 100)}% ini zonada o'tkazdingiz, maqsad 50%. ` : `topshiriq: ${m.task.done}/${m.task.need}. `) +
+      (z < 0.3 ? "Joyingizni tez-tez tashlab ketyapsiz, zonaga qarang." : u.offside > 1 ? 'Ofsaydga tez-tez tushyapsiz, sherik tepganda chiziqdan beride bo\'ling.' : u.touches < 4 ? "Ko'proq bo'sh joyga chiqing va to'p so'rang." : u.losses > u.wins + 2 ? "To'pni ko'p yo'qotyapsiz, oldinroq pas bering." : 'Shu zaylda davom eting.');
+    $('chiqish').textContent = 'Shu yerda tugatish'; $('davom').textContent = "Ikkinchi bo'limni boshlash"; show('tanaffus'); $('davom').focus();
+  }
+  function row(tb, cells) { const tr = tb.insertRow(); for (const c of cells) tr.insertCell().textContent = c; }
+  function gaps() {
+    const a = m.us.touchTimes, all = [0, ...a, m.clock]; let mx = 0;
+    for (let i = 1; i < all.length; i++) mx = Math.max(mx, all[i] - all[i - 1]);
+    return { avg: a.length ? m.clock / a.length : m.clock, max: mx };
+  }
+  function finish() {
+    mode = 'yakun'; whistle(3);
+    const full = m.phase === 'end', u = m.us, [a, b] = m.score, q = gaps(), off = (100 * u.off) / Math.max(1, u.off + u.onBall);
+    $('sababQator').hidden = full;
+    $('yNatija').textContent = !full ? "Match oxirigacha o'ynalmadi" : a > b ? "G'alaba" : a === b ? 'Durang' : "Mag'lubiyat";
+    $('yHisob').textContent = `${a}:${b}`; $('yRey').textContent = fmt(u.rating);
+    const lg = $('yLog'); lg.textContent = '';
+    row(lg, ["Boshlang'ich", '6,0']);
+    const lgs = u.log.sort((x, y) => Math.abs(y.v) - Math.abs(x.v));
+    if (lgs.length > 6) { const q = lgs.splice(5); lgs.push({ text: 'Boshqalar', v: q.reduce((s, r) => s + r.v, 0), n: 1 }); } // jadval ekranga sig'sin
+    for (const r of lgs) row(lg, [r.text + (r.n > 1 ? ` (${r.n} marta)` : ''), (r.v > 0 ? '+' : '') + fmt(r.v, Math.abs(r.v * 10 % 1) > 0.01 && Math.abs(r.v * 10 % 1) < 0.99 ? 2 : 1)]);
+    const st = $('yStat'); st.textContent = '';
+    m.rep = [
+      ["O'ynalgan vaqt", `${m.clock.toFixed(0)} / ${m.o.half * 2} soniya`],
+      ["To'psiz o'tgan vaqt", `${off.toFixed(0)}%`],
+      ["To'pga teginish", u.touches ? `${u.touches} marta, o'rtacha har ${q.avg.toFixed(0)} soniyada` : 'bir marta ham emas'],
+      ['Sizga berilgan pas / yetib kelgani', `${u.passIn} / ${u.passGot}`],
+      ["Eng uzoq to'psiz qolgan payt", `${q.max.toFixed(0)} soniya`],
+      ["To'p so'radingiz / keldi", `${u.req} / ${u.reqOk}`],
+      ['Ideal zonada', `${((100 * u.inZone) / Math.max(1, u.off)).toFixed(0)}%`],
+      ["To'pni qaytarib olish / yo'qotish", `${u.wins} / ${u.losses}`],
+      ['Himoya orqasiga: signal / yugurish', `${u.cues} / ${u.runs}`],
+      ['Ofsayd', `${u.offside} marta`],
+      ["Pas yo'lini yopish / joy ochish", `${u.closed} / ${u.decoy}`],
+      ["To'psiz paytda qimirlamay turgan", `${((100 * u.idle) / Math.max(1, u.off)).toFixed(0)}%`],
+      ['Atrofga qarash', `${u.scans} marta`],
+      ['Tezlatilgan vaqt', `${ffTime.toFixed(0)} soniya`],
+      ['Kadr tezligi', `${(frames / Math.max(0.1, realTime)).toFixed(0)} FPS`],
+    ];
+    for (const r of m.rep) row(st, r);
+    // nusxalash tugmasi javobdan keyin chiqadi: javobning o'zi natijani nusxalaydi
+    $('nusxa').hidden = true; $('nusxa').textContent = 'Yana nusxalash'; $('nIzoh').textContent = "Yuqoridagi savolga javob bossangiz, natija o'zi nusxalanadi.";
+    document.querySelectorAll('[data-q] input').forEach((i) => { i.checked = false; });
+    save(); show('yakun'); $('yNatija').tabIndex = -1; $('yNatija').focus({ preventScroll: true });
+  }
+  function report() {
+    const names = { ...(m.phase === 'end' ? {} : { sabab: "Nega to'xtatdi" }), qiziq: "To'psiz o'ynash", top: "To'p yetarli keldimi", sherik: 'Sheriklar' };
+    return [`OWFootball 11x11 sinov, ${streak}-match (${opts.role}, qiyinlik ${['oson', "o'rta", 'qiyin'][+opts.diff]}, munosabat ${opts.rel}, energiya ${opts.energy}, zona ${opts.zona === '0' ? 'yashirin' : "ko'rinadi"})`,
+      `Hisob ${m.score.join(':')}, reyting ${fmt(m.us.rating)}, gol ${m.us.goals}, golli pas ${m.us.assists}`,
+      ...m.rep.map((r) => `${r[0]}: ${r[1]}`), ...Object.keys(names).map((k) => `${names[k]}: ${answers[k] || '-'}`),
+      `Izoh: ${$('izoh').value.trim() || '-'}`].join('\n');
+  }
+  // Har match yakunida yoziladi, javob berilganda oxirgi yozuv yangilanadi (update)
+  function save(update) {
+    const r = report();
+    if (update) hist[hist.length - 1] = r; else hist.push(r);
+    try {
+      const a = JSON.parse(localStorage.getItem('owf11x11') || '[]');
+      if (update) a.pop();
+      a.push({ d: new Date().toISOString(), r });
+      localStorage.setItem('owf11x11', JSON.stringify(a.slice(-50)));
+    } catch (e) { /* saqlash imkoni yo'q */ }
+  }
+
+  const Q = { sabab: ['Zerikdim', 'Nima qilishni bilmadim', "To'p kelmadi", 'Boshqaruv qiyin', 'Sekin ishladi', 'Shunchaki sinadim'], qiziq: ['Qiziq', "O'rtacha", 'Zerikarli'], top: ['Kam', 'Yetarli', "Ko'p"], sherik: ['Yomon', "O'rtacha", 'Yaxshi'] };
+  document.querySelectorAll('[data-q]').forEach((box) => {
+    const k = box.dataset.q;
+    for (const v of Q[k]) {
+      const l = document.createElement('label'), i = document.createElement('input'), s = document.createElement('span');
+      i.type = 'radio'; i.name = 'q_' + k; i.value = v; s.textContent = v; l.append(i, s); box.append(l);
+      i.addEventListener('change', () => { answers[k] = v; save(true); if (answers.qiziq) { $('nusxa').hidden = false; copy(); } });
+    }
+  });
+  $('izoh').addEventListener('input', () => { save(true); $('nusxa').textContent = 'Yana nusxalash'; $('nIzoh').textContent = answers.qiziq ? "Izohni yozib bo'lgach, \"Yana nusxalash\"ni bosing." : "Yuqoridagi savolga javob bossangiz, izoh ham birga nusxalanadi."; });
+  $('soz').addEventListener('submit', (e) => { e.preventDefault(); opts = Object.fromEntries(new FormData(e.target)); fullscreen(); start(); });
+  $('davom').addEventListener('click', () => { fullscreen(); go(); });
+  $('chiqish').addEventListener('click', finish);
+  $('yana').addEventListener('click', () => { fullscreen(); start(); });
+  $('menyu').addEventListener('click', () => { mode = 'menyu'; attract(); show('bosh'); });
+  async function copy() {
+    const txt = hist.join('\n\n'); let ok = false;
+    try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
+      const a = document.createElement('textarea'), f = document.activeElement; a.value = txt; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove();
+      if (f) f.focus({ preventScroll: true });
+    }
+    $('nusxa').textContent = ok ? 'Nusxalandi' : "Nusxalab bo'lmadi";
+    $('nIzoh').textContent = ok ? `Natija nusxalandi. ${document.fullscreenElement ? "Esc bosib to'liq ekrandan chiqing va" : 'Endi'} uni menga yuboring (Ctrl+V).` : 'Brauzer nusxalashga ruxsat bermadi. Tugmani yana bir marta bosing.';
+  }
+  $('nusxa').addEventListener('click', copy);
+
+  attract(); show('bosh');
+  cam.x = -30; cam.h = 14; cam.pitch = 0.42; cs = Math.cos(cam.pitch); sn = Math.sin(cam.pitch);
+  requestAnimationFrame(frame);
+  window.OWF = { get m() { return m; }, get mode() { return mode; }, get ff() { return ff; }, get slow() { return slowT; }, ground, proj, cam, tick, report };
+})();
+</script>
+</body>
+</html>

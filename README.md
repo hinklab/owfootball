@@ -11,6 +11,10 @@ Karyera shu brauzerning o'zida saqlanadi va boshqa qurilmaga o'zi o'tmaydi. Ko'c
 
 Boshqaruv tugmalari o'yin ichida: **Boshqaruv tugmalari**.
 
+## Ishlab chiqish
+
+Hozirgi holat, keyingi qadamlar va boshqa kompyuterda davom ettirish: [HOLAT.md](HOLAT.md). Rejalar [docs](docs) papkasida, kod [prototip](prototip) papkasida.
+
 ## Ishlatilgan materiallar
 
 [LITSENZIYALAR.md](LITSENZIYALAR.md)

@@ -1,0 +1,10 @@
+prototip/karyera.html
+prototip/asboblar/rasm/
+prototip/asboblar/*.txt
+prototip/asboblar/*.jsonl
+manba/*
+!manba/OQING.md
+!manba/skriptlar/
+manba/skriptlar/od/
+node_modules/
+__pycache__/

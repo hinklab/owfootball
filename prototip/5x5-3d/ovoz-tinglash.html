@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OWFootball ovozlarini tinglash</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 24px 64px; background: #0d1530; color: #f3ecdc; font: 18px/1.45 Bahnschrift, 'Segoe UI', sans-serif; }
+  main { max-width: 860px; margin: 0 auto; }
+  h1 { margin: 0 0 8px; font-size: 34px; line-height: 1.15; }
+  h2 { margin: 40px 0 6px; font-size: 24px; }
+  p { margin: 0 0 12px; max-width: 62ch; color: #c9cbdb; }
+  .q { display: grid; grid-template-columns: 250px 1fr; gap: 8px 20px; align-items: center; padding: 10px 0; border-top: 1px solid #26315a; }
+  .q > div { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { min-width: 52px; min-height: 44px; padding: 8px 16px; border: 0; background: #1d4a78; color: #fff; font: inherit; cursor: pointer; }
+  button:hover { background: #27609a; }
+  button.yon { background: #e09a26; color: #14182b; }
+  button.katta { background: #c81f3b; font-weight: 600; }
+  button.katta:hover { background: #de2f4c; }
+  button:focus-visible { outline: 3px solid #f4b400; outline-offset: 3px; }
+  #holat { min-height: 1.45em; }
+  @media (max-width: 640px) { .q { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>O'yin ovozlarini tinglash</h1>
+  <p>Tugmani bossangiz, ovoz o'yindagi balandligida chalinadi. Yoqmaganini nomi va raqami bilan ayting, masalan: «tuman stadioni, gol 1».</p>
+  <p id="holat" role="status">Ovozlar tayyorlanmoqda. Birinchi tugmani bossangiz, ochiladi.</p>
+  <div id="joy"></div>
+</main>
+<script src="ovoz-data.js"></script>
+<script src="ovoz.js"></script>
+<script>
+  const o = Ovoz.chalgich(), joy = document.getElementById('joy'), holat = document.getElementById('holat'); o.daraja = 2;
+  const el = (t, c, m) => { const e = document.createElement(t); if (c) e.className = c; if (m) e.textContent = m; return e; };
+  const kut = (s) => new Promise((r) => setTimeout(r, s * 1000));
+  // liga almashsa, o'sha maydon yozuvlari ochilguncha kutadi
+  let liga = -1; async function tayyor(k) { o.boshla(); if (k !== undefined && k !== liga) { liga = k; o.joy(k); } for (let i = 0; i < 200 && (!o.tayyor || !o.ac || o.ac.state !== 'running'); i++) await kut(0.05); await kut(0.06); holat.textContent = o.ac && o.ac.state === 'running' ? '' : "Brauzer ovozni ochmadi. Sahifani yangilab, yana bosing."; }
+  const tugma = (matn, nom, ish, c) => { const b = el('button', c, matn); b.type = 'button'; b.setAttribute('aria-label', nom); b.onclick = async () => { b.classList.add('yon'); await ish(); await kut(0.3); b.classList.remove('yon'); }; return b; };
+  function qator(nom, tugmalar) { const q = el('div', 'q'), d = el('div'); q.append(el('div', '', nom), d); d.append(...tugmalar); joy.append(q); }
+
+  joy.append(el('h2', '', "To'p va oyoq"));
+  for (const [k, nom, v] of [['zarba', 'Kuchli zarba', 1], ['pas', 'Pas', 0.8], ['osma', 'Oshirma', 0.9], ['teg', "To'p olib yurish", 0.6], ['sakra', "To'p yerga urilishi", 0.9], ['kokrak', "Tanaga urilishi", 1], ['qolqop', "Darvozabon qo'lqopi", 1.1], ['devor', "Bortga urilishi", 0.9]])
+    qator(nom, Ovoz.TOP[k].map((f, i) => tugma(String(i + 1), nom + ' ' + (i + 1), async () => { await tayyor(); o.chal(f, v); })));
+
+  const NOM = { gol: 'Gol', uh: "Gol bo'lmay qoldi", oh: "Raqib gol urdi", yey: 'Chiroyli harakat', chapak: 'Qarsak' }, V = { gol: 1, uh: 1, oh: 0.9, yey: 0.8, chapak: 0.8 };
+  ['Muxlislar: mahalla maydoni', 'Muxlislar: tuman stadioni', "Muxlislar: to'la tribuna"].forEach((sar, k) => {
+    joy.append(el('h2', '', sar));
+    qator('Matchdagidek', [tugma("Pas, zarba, gol", sar + ', pas, zarba, gol', async () => { await tayyor(k); o.chal('pas', 0.8); o.chal('teg', 0.6, { t: 0.55 }); o.chal('teg', 0.6, { t: 0.95 }); o.chal('zarba', 1, { t: 1.5 }); o.chal('tor', 0.8, { t: 2.05 }); await kut(2.05); o.olomon('gol', 1); o.olomon('chapak', 0.8); }, 'katta')]);
+    for (const t of ['gol', 'uh', 'oh', 'chapak', 'yey']) qator(NOM[t], Ovoz.XALQ[t][k].map((f, i) => tugma(String(i + 1), sar + ', ' + NOM[t] + ' ' + (i + 1), async () => { await tayyor(k); o.chal(f, V[t] * Ovoz.OLOMON[k] * 1.5, { xalq: true }); })));
+  });
+  joy.append(el('h2', '', 'Chetdan qichqiriqlar'));
+  qator('Bitta odam ovozi', Ovoz.XALQ.hey[0].map((f, i) => tugma(String(i + 1), 'Qichqiriq ' + (i + 1), async () => { await tayyor(0); o.chal(f, 0.6 * Ovoz.OLOMON[0] * 1.5, { xalq: true }); })));
+</script>
+</body>
+</html>

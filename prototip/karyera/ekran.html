@@ -1,0 +1,21 @@
+<section id="karyera" class="yukl">
+  <header id="tepa"><div id="klubQ"></div><div id="holatQ"></div></header>
+  <main id="ekran" tabindex="-1"><div class="pan" id="yoq3d" hidden><h1>3D ochilmadi</h1><p>Brauzerda WebGL o'chirilgan yoki videokarta uni qo'llamaydi. O'yinni Chrome yoki Edge'ning yangi versiyasida oching.</p></div></main>
+  <div id="xabarnoma"></div>
+  <footer id="bort">
+    <nav id="bolim" aria-label="Bo'limlar" hidden></nav>
+    <div id="asos"><p>Maydon tayyorlanmoqda</p></div>
+  </footer>
+  <input type="file" id="faylTanla" accept=".json,application/json" hidden>
+</section>
+<script>
+/* Birinchi kadr: og'ir kodlar va 3D sahna yuklanguncha ham shu ko'rinish turadi. O'lcham hisobi view.js dagi resize bilan bir xil. Saqlangan karyera bo'lsa, bort bo'limlari darhol chiqadi */
+(function () {
+  var w = innerWidth, h = innerHeight, keng = w >= 900 && w / h > 1.15, r = document.documentElement, bor = false;
+  r.style.setProperty('--k', keng ? Math.max(0.7, Math.min(3, w / 1280, h / 720)).toFixed(3) : 1); r.classList.toggle('keng', keng);
+  try { bor = !!localStorage.getItem('owfkar'); } catch (e) { /* xotira yopiq */ }
+  if (!bor) { document.getElementById('klubQ').innerHTML = "<div><b>OWFootball</b><small>Ko'cha futboli karyerasi</small></div>"; return; }
+  var n = document.getElementById('bolim'); n.hidden = false;
+  ['Hafta', 'Jamoa', 'Jadval', 'Xabarlar', "Do'kon", 'Men'].forEach(function (t, i) { var b = document.createElement('button'); b.type = 'button'; b.disabled = true; b.textContent = t; if (!i) b.setAttribute('aria-current', 'page'); n.appendChild(b); });
+})();
+</script>
