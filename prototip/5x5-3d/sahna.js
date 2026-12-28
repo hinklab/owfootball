@@ -209,12 +209,13 @@
     // tomoshabinlar
     const joy = U.joy, cm = (o, ust, H) => { const m = new T.MeshLambertMaterial(o); m.customProgramCacheKey = () => 'olomon' + (ust ? 1 : H ? 'b' + H.y.toFixed(3) + H.z.toFixed(3) : 0); m.onBeforeCompile = (sh) => { sh.uniforms.uJ = joy; sh.uniforms.uTm = U.t; sh.fragmentShader = 'varying vec3 vK;varying float vH;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (ust ? 'float a1=fract(vH*7.31),a2=fract(vH*13.7);vec3 k0=diffuseColor.rgb;if(a1<.13)diffuseColor.rgb=mix(k0,vec3(.72,.70,.64),step(.5,fract(vK.y*13.)));else if(a1<.42)diffuseColor.rgb=mix(k0*.35,k0,step(vK.t0,.0));else if(a1<.60)diffuseColor.rgb=mix(k0,k0*.3+.02,smoothstep(.016,.010,abs(vK.x)));if(a2>.62){float sf=smoothstep(.0,.02,vK.y-.575)*step(abs(vK.x),.17);diffuseColor.rgb=mix(diffuseColor.rgb,mix(a2>.82?vec3(.80,.46,.02):vec3(.62,.02,.05),a2>.82?vec3(.02,.05,.16):vec3(.8,.8,.78),step(.5,fract(vK.x*16.))),sf);}'.replace('step(vK.t0,.0)', 'step(.36,vK.y)') : H ? `{vec3 q=vK-vec3(0.,${H.y.toFixed(4)},${H.z.toFixed(4)});if(length(q)<.17&&q.z<-.02){float ax=abs(q.x);float kz=smoothstep(.012,.006,length(vec2(ax-.032,(q.y-.0)*1.5)));float qo=smoothstep(.0065,.003,abs(q.y-.022+ax*.08))*smoothstep(.012,.016,ax)*smoothstep(.056,.048,ax);float og=smoothstep(.006,.002,abs(q.y+.072))*smoothstep(.026,.020,ax);diffuseColor.rgb*=1.-.86*max(kz,max(qo*.8,og*.62));diffuseColor.rgb*=1.-.30*smoothstep(.03,.012,length(vec2(ax-.032,(q.y-.008)*1.1)));if(fract(vH*5.7)<.42)diffuseColor.rgb*=1.-.68*smoothstep(-.045,-.062,q.y-ax*.35)*(1.-og);}}` : '') + 'diffuseColor.rgb*=.42+.58*smoothstep(-.35,.55,vK.y);'); sh.vertexShader = 'varying vec3 vK;varying float vH;uniform float uJ,uTm;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=position;vH=fract(sin(instanceMatrix[3].x*3.17+instanceMatrix[3].z*7.93)*917.3);{float h=fract(sin(instanceMatrix[3].x*12.9+instanceMatrix[3].z*78.2)*4375.);float up=smoothstep(.0,.5,position.y);transformed.y+=uJ*abs(sin(uTm*(5.+2.*h)+h*20.))*.24;transformed.x+=up*(.008*sin(uTm*(.8+h)+h*30.)+uJ*.04*sin(uTm*7.+h*9.));}'); }; return m; };
     const CL = [0xb3243c, 0xe7dfd0, 0x24548f, 0x2f3340, 0xd49a34, 0x5e6b78, 0x7c2f33, 0x1c7f7b, 0x3f4b3a, 0xc9c2b4], TR = [0x23252e, 0x2f3542, 0x4a4038, 0x1f2a3d, 0x5a5348], SK = [0xd3a07a, 0xb97f58, 0xe0b492, 0x94603f], HR = [0x1b1512, 0x2c1c13, 0x14100f, 0x8d8a86, 0x3b3f4c, 0x14100f];
-    const kinds = ['egik', 'otir', 'tik', 'otir'], hairs = [0, 4, 0, 3], M = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), one = new T.Vector3(), col = new T.Color();
+    const kinds = ['egik', 'otir', 'tik', 'otir'], hairs = [0, 4, 0, 3], M = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), one = new T.Vector3(), col = new T.Color(), joylar = [], eskilar = [];
     kinds.forEach((kd, i) => {
       const my = seats.filter((_, k) => k % kinds.length === i && (kd !== 'tik' || k % 8 < 4)), G = window.Tana.crowdGeo(kd, hairs[i]), sets = [[G.ust, CL], [G.past, TR], [G.teri, SK], [G.soch, HR]];
-      const pick = my.map(() => [rnd(), rnd(), rnd(), rnd()]);
-      sets.forEach(([g, pal], j) => { const im = new T.InstancedMesh(g, cm({}, j === 0, j === 2 ? G.bosh : null), my.length); im.frustumCulled = false; my.forEach(([x, y, z, a], n) => { const sc = 0.93 + pick[n][3] * 0.12; one.setScalar(sc); q.setFromEuler(e.set(0, -a + PI + (pick[n][2] - 0.5) * 0.5, 0)); M.compose(V(x, y, z - (kd === 'tik' ? 0.45 : 0)), q, one); im.setMatrixAt(n, M); im.setColorAt(n, col.set(pal[(pick[n][j % 4] * pal.length) | 0])); }); scene.add(im); });
+      const pick = my.map(() => [rnd(), rnd(), rnd(), rnd()]); my.forEach(([x, y, z, a], n) => joylar.push([V(x, y, z), -a + PI + (pick[n][2] - 0.5) * 0.5, 0.93 + pick[n][3] * 0.12, pick[n][0]]));
+      sets.forEach(([g, pal], j) => { const im = new T.InstancedMesh(g, cm({}, j === 0, j === 2 ? G.bosh : null), my.length); im.frustumCulled = false; my.forEach(([x, y, z, a], n) => { const sc = 0.93 + pick[n][3] * 0.12; one.setScalar(sc); q.setFromEuler(e.set(0, -a + PI + (pick[n][2] - 0.5) * 0.5, 0)); M.compose(V(x, y, z - (kd === 'tik' ? 0.45 : 0)), q, one); im.setMatrixAt(n, M); im.setColorAt(n, col.set(pal[(pick[n][j % 4] * pal.length) | 0])); }); scene.add(im); eskilar.push(im); });
     });
+    if (window.Muxlis) window.Muxlis.qur(scene, { joy, t: U.t }, joylar, eskilar); // muxlis.js faqat sinov sahifasida bor
     { // telefon chaqnashlari va jamoa bayroqlari
       const fp = [], fh = []; seats.forEach(([x, y, z], i) => { if (i % 3) return; fp.push(y, z + 0.75, -x); fh.push(rnd()); }); const fg = new T.BufferGeometry(); fg.setAttribute('position', new T.Float32BufferAttribute(fp, 3)); fg.setAttribute('h', new T.Float32BufferAttribute(fh, 1));
       const fo = new T.Points(fg, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uTm: U.t, uJ: joy, H: U.vh }, vertexShader: 'attribute float h;uniform float uTm,uJ,H;varying float k;void main(){vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;float q=uTm*2.2+h*37.,s=fract(sin(floor(q)*12.9+h*781.)*4375.5);k=step(mix(.9965,.86,uJ),s)*smoothstep(.0,.08,fract(q))*smoothstep(.34,.10,fract(q));gl_PointSize=k*H*1.1/-m.z;}', fragmentShader: 'varying float k;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(5.,5.2,5.8)*pow(max(0.,1.-r),4.)*k,1.);}' })); fo.frustumCulled = false; fo.renderOrder = 6; scene.add(fo);
@@ -327,14 +328,18 @@
       this.first = pmat('vec3 s(vec2 o){vec3 c=clamp(texture2D(t,vUv+o*px).rgb,0.,14.);float l=max(c.r,max(c.g,c.b));float k=smoothstep(1.25,2.5,l);return c*k/(1.+l*.12);}void main(){gl_FragColor=vec4((s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.25,1.);}');
       this.down = pmat('void main(){vec3 c=texture2D(t,vUv).rgb*4.;c+=texture2D(t,vUv+px).rgb+texture2D(t,vUv-px).rgb+texture2D(t,vUv+vec2(px.x,-px.y)).rgb+texture2D(t,vUv+vec2(-px.x,px.y)).rgb;gl_FragColor=vec4(c/8.,1.);}');
       this.up = pmat('void main(){vec3 c=texture2D(t,vUv+vec2(-2.*px.x,0.)).rgb+texture2D(t,vUv+vec2(2.*px.x,0.)).rgb+texture2D(t,vUv+vec2(0.,2.*px.y)).rgb+texture2D(t,vUv+vec2(0.,-2.*px.y)).rgb;c+=2.*(texture2D(t,vUv+px).rgb+texture2D(t,vUv-px).rgb+texture2D(t,vUv+vec2(px.x,-px.y)).rgb+texture2D(t,vUv+vec2(-px.x,px.y)).rgb);gl_FragColor=vec4(c/12.*.9,1.);}', {}, { blending: T.AdditiveBlending, transparent: true });
-      this.final = pmat(`uniform sampler2D b;uniform float bloom,tiniq;vec3 tn(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}
-        void main(){vec3 c=texture2D(t,vUv).rgb;vec2 o=px*2.;vec3 k=tn(c),n=tn(texture2D(t,vUv+vec2(o.x,0.)).rgb)+tn(texture2D(t,vUv-vec2(o.x,0.)).rgb)+tn(texture2D(t,vUv+vec2(0.,o.y)).rgb)+tn(texture2D(t,vUv-vec2(0.,o.y)).rgb);
+      this.final = pmat(`uniform sampler2D b;uniform float bloom,tiniq,arzon;vec3 tn(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}
+        // arzon silliqlash (FXAA usuli): qirra topilsa, uning yo'nalishi bo'ylab qo'shni nuqtalar aralashtiriladi
+        float yo(vec3 c){return sqrt(dot(c,vec3(.3,.6,.1)));}vec3 ol(vec2 u){return tn(max(texture2D(t,u).rgb,0.));}
+        vec3 silliq(vec2 u){vec3 m=texture2D(t,u).rgb;vec2 p=px*2.;float a=yo(ol(u-p)),b=yo(ol(u+vec2(p.x,-p.y))),c=yo(ol(u+vec2(-p.x,p.y))),d=yo(ol(u+p)),e=yo(tn(m)),lo=min(e,min(min(a,b),min(c,d))),hi=max(e,max(max(a,b),max(c,d)));if(hi-lo<max(.03,hi*.10))return m;
+          vec2 r=vec2(c+d-a-b,a+c-b-d);r=clamp(r/(min(abs(r.x),abs(r.y))+max((a+b+c+d)*.03125,.0078)),-8.,8.)*p;vec3 A=.5*(ol(u-r/6.)+ol(u+r/6.)),B=A*.5+.25*(ol(u-r*.5)+ol(u+r*.5));float l=yo(B);if(l<lo||l>hi)B=A;return B/max(1.-max(B.r,max(B.g,B.b)),.004);}
+        void main(){vec3 c=arzon>.5?silliq(vUv):texture2D(t,vUv).rgb;vec2 o=px*2.;vec3 k=tn(c),n=tn(texture2D(t,vUv+vec2(o.x,0.)).rgb)+tn(texture2D(t,vUv-vec2(o.x,0.)).rgb)+tn(texture2D(t,vUv+vec2(0.,o.y)).rgb)+tn(texture2D(t,vUv-vec2(0.,o.y)).rgb);
         float e=dot(k-n*.25,vec3(.3,.6,.1));c*=1.+clamp(e*tiniq/(dot(k,vec3(.3,.6,.1))+.08),-.12,.12); // mayda tafsilotni tiniqlashtirish
         c+=texture2D(b,vUv).rgb*bloom;vec2 q=vUv-.5;c*=1.-.30*smoothstep(.2,.62,dot(q,q)*1.5);gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
         vec3 d=gl_FragColor.rgb;float l=dot(d,vec3(.2126,.7152,.0722));d=mix(vec3(l),d,1.10);d+=mix(vec3(-.002,.001,.009),vec3(.010,.004,-.010),smoothstep(0.,.55,l));d=clamp(d,0.,1.);d=mix(d,d*d*(3.-2.*d),.20);gl_FragColor.rgb=d;
         #include <colorspace_fragment>
-        gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;}`, { b: { value: null }, bloom: { value: 0.42 }, tiniq: { value: 0.6 } }, { toneMapped: true });
+        gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;}`, { b: { value: null }, bloom: { value: 0.42 }, tiniq: { value: 0.6 }, arzon: { value: 0 } }, { toneMapped: true });
       this.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); this.quad = new T.Mesh(g, this.first); this.quad.frustumCulled = false; this.scene = new T.Scene(); this.scene.add(this.quad);
     }
     size(w, h) { w = Math.max(2, w | 0); h = Math.max(2, h | 0); if (w === this.w && h === this.h) return; this.w = w; this.h = h; this.main.setSize(w, h); this.mips.forEach((m, i) => { const k = 2 << i; m.setSize(Math.max(1, Math.round(w / k)), Math.max(1, Math.round(h / k))); }); }
@@ -412,19 +417,25 @@
   window.Sahna = function (canvas) {
     const r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.2; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(54, 1, 0.3, 700), noise = noiseTex(), post = new Post(r);
-    const U = { kor: { value: 0 }, b: { value: new T.Vector3(1.1, 0.2, 0.7) }, kn: { value: 0.3 }, vh: { value: 800 }, t: { value: 0 }, focus: { value: new T.Vector2() }, joy: { value: 0 }, rim: { value: new T.Color(1.25, 0.56, 0.26) }, sun: { value: SUN }, key: { value: KEY } };
+    const U = { kes: { value: 0 }, kor: { value: 0 }, b: { value: new T.Vector3(1.1, 0.2, 0.7) }, kn: { value: 0.3 }, vh: { value: 800 }, t: { value: 0 }, focus: { value: new T.Vector2() }, joy: { value: 0 }, rim: { value: new T.Color(1.25, 0.56, 0.26) }, sun: { value: SUN }, key: { value: KEY } };
     const sky = buildSky(scene, noise, U.kor); scene.fog = new T.FogExp2(0x34304a, 0.0062); scene.environment = buildEnv(r, noise); scene.environmentIntensity = 0.55;
     const key = new T.DirectionalLight(0xfff3e4, 3.7); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); const SB = 19; Object.assign(key.shadow.camera, { left: -SB, right: SB, top: SB, bottom: -SB, near: 1, far: 70 }); key.shadow.bias = -0.0007; key.shadow.normalBias = 0.034; key.shadow.radius = 2.2;
     const sun = new T.DirectionalLight(0xff9a55, 1.35); sun.position.copy(SUN).multiplyScalar(50); scene.add(key, key.target, sun, new T.HemisphereLight(0x9db4e6, 0x3f4a30, 0.85));
     const field = pitch(scene, noise, U), ar = arena(scene, U), ct = city(scene, noise, U), odam = window.Tana.odamlar(scene, noise, U, camera), ball = ballMesh(scene);
+    // Soch va barglarning yarim shaffof cheti 4x silliqlashga tayanadi. Arzon silliqlashda (U.kes 1) ular nuqta-nuqta kesiladi, aks holda cheti qalin bo'lib qoladi
+    { const bor = new Set(); scene.traverse((o) => { const m = o.material; if (!m || !m.alphaToCoverage || bor.has(m)) return; bor.add(m); const f = m.onBeforeCompile, k = m.customProgramCacheKey() + '|kes'; m.customProgramCacheKey = () => k;
+      m.onBeforeCompile = (sh, q) => { f.call(m, sh, q); sh.uniforms.uKes = U.kes; sh.fragmentShader = 'uniform float uKes;\n' + sh.fragmentShader.replace(/}\s*$/, 'if(uKes>.5&&gl_FragColor.a<.30+.40*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}'); }; }); }
     const marks = new Chizma(scene, 9000, 2), fx = new Chizma(scene, 600, 8, { blending: T.AdditiveBlending }), dust = new Zarra(scene), soya = new Soya(scene);
-    let VW = 2, VH = 2, pr = 1, level = 0, seen = 0, joyT = 0; const K = { slow: 0, ort: 0.0134, eski: 0, sin: 0, yax: 0, sx: 0, kut: 6, tos: 0, bekor: 10, past: 0, eng: 0 };
+    let VW = 2, VH = 2, pr = 1, level = 0, seen = 0, joyT = 0; const K = { slow: 0, ort: 0.0134, eski: 0, sin: 0, yax: 0, sx: 0, kut: 6, tos: 0, bekor: 10, past: 0, eng: 0, bosh: 0 };
     const qx = new T.Vector3(), qy = new T.Vector3(), tg = new T.Vector3();
     const size = () => { r.setPixelRatio(pr); r.setSize(VW, VH, false); post.size(VW * pr, VH * pr); dust.u.h.value = VH * pr; U.vh.value = VH * pr; };
     const BL = field.blades.geometry.instanceCount;
-    // kompyuter ulgurmasa, avval o't tolalari va chet silliqligi, keyin aniqlik kamayadi
-    function setLevel(n) { level = clamp(n, 0, 3); field.blades.geometry.instanceCount = [BL, BL * 0.45, 0, 0][level] | 0; field.blades.visible = level < 2; const q = level ? 2 : 4; if (post.main.samples !== q) { post.main.samples = q; post.main.dispose(); } pr = Math.min(base, [base, base, 0.85, 0.7][level]); size(); }
+    // 0: to'liq sifat, 4x silliqlash. Kompyuter ulgurmasa: 1 arzon silliqlash va siyrak o't, 2 va 3 aniqlik ham kamayadi
+    function setLevel(n) { level = clamp(n, 0, 3); field.blades.geometry.instanceCount = [BL, BL * 0.45, 0, 0][level] | 0; field.blades.visible = level < 2; const q = level ? 0 : 4; if (post.main.samples !== q) { post.main.samples = q; post.main.dispose(); } U.kes.value = post.final.uniforms.arzon.value = level ? 1 : 0; pr = Math.min(base, [base, base, 0.85, 0.7][level]); size(); }
     let base = 1, korN = 0;
+    // topilgan pog'ona eslab qolinadi: keyingi safar o'yin sekin boshlanmaydi
+    const eslab = () => { try { localStorage.setItem('owf5x5g', String(level)); } catch (e) { /* xotira yo'q */ } };
+    try { const n = +localStorage.getItem('owf5x5g'); if (n > 0) setLevel(n); } catch (e) { /* xotira yo'q */ }
     // Liga ko'rinishi: 0 mahalla maydoni (shom), 1 shahar (ko'k kech, baland uylar), 2 respublika (tungi stadion)
     function kor(n) {
       if (n === korN) return; korN = n; U.kor.value = n; ar.kor(n); ct.kor(n); scene.fog.color.set([0x34304a, 0x1d2540, 0x0d111d][n]); U.rim.value.setRGB(...[[1.25, 0.56, 0.26], [0.62, 0.74, 1.10], [0.95, 1.0, 1.12]][n]); sun.color.set([0xff9a55, 0x86a2e0, 0xdfe8ff][n]); sun.intensity = [1.35, 0.95, 1.15][n];
@@ -433,13 +444,19 @@
     return {
       r, scene, post, camera, U, odam, marks, fx, dust, soya, setLevel, get level() { return level; }, seats: ct.seats,
       resize(w, h, ratio) { VW = w; VH = h; base = ratio; pr = Math.min(base, [base, base, 0.85, 0.7][level]); size(); },
-      // Kadr sekinlashsa grafika bir pog'ona pasayadi. Foydasi bo'lmasa (kompyuter boshqa ish bilan band) darrov qaytadi, tezlik tiklansa yana ko'tariladi
+      // Kadr sekinlashsa grafika yetarli tezlikkacha pasayadi. Eng pastida ham foydasi bo'lmasa (kompyuter boshqa ish bilan band) boshlang'ich pog'onaga qaytadi, tezlik tiklansa yana ko'tariladi
       watch(dt) {
         if (document.hidden || dt > 0.2) return; if (level) K.past += dt; seen += dt; if (seen < 2.5) return;
-        K.slow += ((dt > 0.0215 ? 1 : 0) - K.slow) * 0.03; K.ort += (dt - K.ort) * 0.1; K.tos -= dt; K.sx -= dt;
-        if (K.sin > 0 && (K.sin -= dt) <= 0) { if (K.slow > 0.5 && K.ort > K.eski * 0.88) { setLevel(level - 1); K.tos = K.bekor = Math.min(90, K.bekor * 2); K.slow = 0; return; } K.bekor = 10; }
-        if (K.slow > 0.6 && level < 3 && K.tos <= 0 && K.sin <= 0) { if (K.sx > 0) K.kut = Math.min(60, K.kut * 2); K.eski = K.ort; setLevel(level + 1); K.eng = Math.max(K.eng, level); K.sin = 2.2; K.slow = K.yax = 0; return; }
-        K.yax = level && K.slow < 0.05 ? K.yax + dt : 0; if (K.yax > K.kut) { setLevel(level - 1); K.yax = 0; K.sx = 6; }
+        K.slow += ((dt > 0.0215 ? 1 : 0) - K.slow) * 0.02; K.ort += (dt - K.ort) * 0.1; K.tos -= dt; K.sx -= dt;
+        // sinov: yangi pog'ona 2,2 soniya kuzatiladi. Hali sekin bo'lsa pastga davom etadi, foyda butun yo'l bo'yicha o'lchanadi
+        if (K.sin > 0) {
+          if ((K.sin -= dt) > 0) return;
+          if (K.slow > 0.3 && level < 3) { setLevel(level + 1); K.eng = Math.max(K.eng, level); K.sin = 2.2; K.slow = 0; return; }
+          if (K.slow > 0.3 && K.ort > K.eski * 0.88) { setLevel(K.bosh); K.tos = K.bekor = Math.min(90, K.bekor * 2); } else { K.bekor = 10; eslab(); }
+          K.slow = K.yax = 0; return;
+        }
+        if (K.slow > 0.4 && level < 3 && K.tos <= 0) { if (K.sx > 0) K.kut = Math.min(300, K.kut * 2); K.eski = K.ort; K.bosh = level; setLevel(level + 1); K.eng = Math.max(K.eng, level); K.sin = 2.2; K.slow = K.yax = 0; return; }
+        K.yax = level && K.slow < 0.05 ? K.yax + dt : 0; if (K.yax > K.kut) { setLevel(level - 1); eslab(); K.yax = 0; K.sx = 6; }
       },
       get yuk() { return { past: K.past, eng: K.eng }; }, yangiMatch() { K.past = 0; K.eng = level; },
       cheer(v) { joyT = v; },
