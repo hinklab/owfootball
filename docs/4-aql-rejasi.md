@@ -354,7 +354,45 @@ Hujumning 20 sahnasidan 18 tasi o'tadi. "Devor qaytadi" 59% (kerak 60%) va "Bosi
 
 **Tekshirilmagan:** oson va qiyin darajadagi farq (qoplovchi osonda 0,8, o'rtada 0,3, qiyinda 0,1 soniya kechikadi, lekin natijaga ta'siri o'lchanmadi) va to'rt klub uslubi yangi himoya bilan.
 
-**Qolgani.** Sizning bahongiz (A1, A2, A3 birga), gol sonini mo'ljalga qaytarish, yuqoridagi ikki tekshiruv.
+**Qolgani.** Quyidagi yakunda.
+
+### A3 yakuni: gol, daraja va uslub o'lchandi (2026-12-29)
+
+**Gol.** Avval 12 ta son 325 matchda tasodifiy o'zgartirildi, keyin eng yaxshi to'plam yangi matchlarda eskisi bilan yonma-yon tekshirildi (har biri 183 match):
+
+| O'lchov | Avval | Hozir | Mo'ljal |
+|---|---|---|---|
+| Gol, ikki jamoa | 4,13 ± 0,28 | 4,37 ± 0,28 | 4,5–6, **0,13 yetmadi** |
+| Zarba, ikki jamoa | 14,7 | 15,3 | 12–16 |
+| Bir teginishda pas | 12,2% | 12,2% | 12–18% |
+| Orqaga pas | 22% | 20% | 25% dan kam |
+| Pas aniqligi | 81% | 81% | 80% dan kam emas |
+| To'p ortidagi himoyachi | 2,57 | 2,57 | 2,8, **yetmadi** |
+
+- **O'zgargan sonlar** (`SOZ`): `yb` 0,055 → 0,03, `dgz` 8,2 → 9,7 (yorib kirganda necha metrdan uradi, yangi son), `yxg` 0,246 → 0,36, `zmin` 0,09 → 0,1, `pb` 0,045 → 0,038, `bb` -0,06 → -0,045.
+- **Aniqligi.** +0,24 farq shu 183 matchning o'zida xato ichida, demak o'sish ehtimoli katta, lekin isbotlanmagan.
+- **Zarbaning joyi va kuchi** ham sinaldi (to'rt variant, 74 tadan match): farqi tasodifdan ajralmadi, tegilmadi.
+- **Nega to'xtadi.** Zarba soni chegaraga yaqin (15,3 / 16). Qolgan gol qarshi hujumdan kelishi kerak, bu A4 ning ishi: hozir gollarning 7% i undan.
+
+**Daraja** (raqib oson yoki qiyin, siz tomon o'rtada, 32 tadan match). Gol farqi biz tomondan: oson +0,81 ± 0,68, qiyin -0,69 ± 0,69. Daraja ishlaydi. Qiyin raqib bir teginishda ko'proq o'ynaydi.
+
+**To'rt klub uslubi** (raqib shu uslubda, 86–87 tadan match):
+
+| Uslub | Gol, ikki jamoa | Raqib foydasiga farq | Zarba | Nimasi bilan ajraladi |
+|---|---|---|---|---|
+| Uslubsiz | 4,37 | 0,12 ± 0,28 | 15,3 | |
+| Bosim | 5,10 ± 0,47 | 0,14 ± 0,44 | 17,6 | Ochiq o'yin, gol va zarba eng ko'p |
+| Chuqur | 3,17 ± 0,36 | -0,32 ± 0,38 | 12,9 | Yopiq o'yin, gol eng kam, orqada 2,76 kishi |
+| Qarshi | 4,30 ± 0,38 | 0,30 ± 0,37 | 15,1 | Oldinga o'ynaydi: orqaga pas 13% |
+| Ko'cha | 4,01 ± 0,34 | 0,31 ± 0,33 | 14,9 | Raqamlarda uslubsizdan deyarli farq qilmaydi |
+
+Kuch bo'yicha birortasi ham isbotlangan ustunlikka ega emas. Chuqur sal kuchsiz bo'lishi mumkin, Ko'cha esa yangi aqlda deyarli sezilmaydi: ikkalasi A6 da ko'riladi.
+
+**Siz** (o'rningizda sinov boti, qanot, 48 tadan match): teginish 40,2 → 40,5, gol va assist 0,96 → 1,25 (farqi xato ichida, kamaymagani aniqroq).
+
+**Tekshirildi.** 2D bitigacha bir xil, 3D 9/9, himoya sahnalari 12/12, hujum 18/20: "Devor qaytadi" 59% va "Bosimdan chiqish" 67%, ikkalasi avval ham shunday edi. Sinov sahifasida xato yo'q. Karyeraga tegilmadi.
+
+**Qolgani.** Sizning bahongiz (A1, A2, A3 birga).
 
 **Nega shu tartib:** himoya yaxshilansa-yu hujum o'sha qolsa, gol yo'qoladi va o'yin zerikarli bo'ladi. Shuning uchun avval hujum, keyin himoya. Ko'rish cheklovi oxirida, chunki u hamma qarorni birdan yomonlashtiradi va xatoni topish qiyinlashadi.
 

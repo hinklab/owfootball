@@ -54,13 +54,13 @@
     // tayanchning to'pga chiqib kelishi va himoya ortda qolgan holat
     kd: 6, ko: 0.3, kc: 1.921, qn: 2,
     // To'pli qaror, hammasi gol ehtimoli birligida. Olib yurish: tasodif, bosim narxi va masofasi, uzoq ushlash, bo'sh yo'l, burilish, yo'nalishda qolish, sherikka yo'l ochadigan tomon
-    shov: 0.02, yb: 0.055, yr: 1.75, yh: 0.016, yo: 0.017, burl: 0.016, yq: 0.107, yoch: 2.2,
+    shov: 0.02, yb: 0.03, yr: 1.75, yh: 0.016, yo: 0.017, burl: 0.016, yq: 0.107, yoch: 2.2,
     // bosim yo'q paytdagi yurish (to'la tezlikdan), fint qaysi chiziqdan oldinda (m)
     yus: 0.45, fnt: 4,
-    // zarba: og'irligi, eng kam gol ehtimoli, yakkama-yakkada bosim ostida qachon uradi
-    zk: 0.95, zmin: 0.09, yxg: 0.246,
+    // zarba: og'irligi, eng kam gol ehtimoli, yakkama-yakkada bosim ostida qachon uradi va necha metrdan uradi
+    zk: 0.95, zmin: 0.1, yxg: 0.36, dgz: 9.7,
     // pas: foydasi, bir teginishda berish (oddiy va bosim ostida), xato va orqaga pas narxi, eng kam ishonch (oddiy, bosim ostida, bir teginishda), xavfli joyga ishonch chegarasi pastroq, oshirish ishonchi
-    pb: 0.045, bb: -0.06, bbq: 0.125, xato: 0.038, orq2: 0.05, pm: 0.707, pmb: 0.568, bp: 0.88, pv: 1.639, lp: 0.25,
+    pb: 0.038, bb: -0.045, bbq: 0.125, xato: 0.038, orq2: 0.05, pm: 0.707, pmb: 0.568, bp: 0.88, pv: 1.639, lp: 0.25,
     // siz: munosabat va so'rov og'irligi; devorni qaytarish
     sizB: 0.15, sorB: 0.1, dvb: 0.05,
     // to'pni olgandan keyin birinchi qarorgacha (s): eng kami va tasodifiy qo'shimcha; bir teginishdagi xato: zarba (m), pas (masofaning ulushi)
@@ -282,7 +282,7 @@
       let yq = near; for (const r of m.P) if (r.team !== t && r.role !== 'dv') yq = Math.min(yq, hyp(r.x + r.vx * 0.4 - p.x - cx * 1.4, r.y + r.vy * 0.4 - p.y - cy * 1.4)); // yarim soniyadan keyin kim yaqin bo'ladi
       B.u = qiymat(joyBelgi(m, t, p, q.x, q.y, 0.5, I)) - SOZ.yb * clamp((SOZ.yr - yq) / 1.2, 0, 1) - SOZ.yh * Math.max(0, hold - 0.6) + SOZ.yo * (d.sc - 0.6) - SOZ.burl * (1 - cx * p.fx - cy * p.fy) * (hold < 0.6 ? 1 : 0.4) + (tk ? ((tk.yur || 0) + (tk.otil && m.t - m.transT < tk.otil && s * cx > 0.5 ? tk.otb : 0)) * 0.1 : 0) + sh();
       const uz = SOZ.zk * xg + sh(); if (xg > SOZ.zmin && uz > B.u) { B.k = 'zarba'; B.u = uz; }
-      if (yorib && !bir) { const dg = hyp(s * L - p.x, p.y); if (dg < 8.2 || (near < 1.2 && xg > SOZ.yxg)) { B.k = 'zarba'; B.u = 1; } else { B.k = 'yur'; B.u = 0.5; B.dir = Math.atan2(-p.y * (dg > 11 ? 0.75 : 0.95), s * L - p.x); } } // yakkama-yakka: o'zi yorib kiradi va uradi
+      if (yorib && !bir) { const dg = hyp(s * L - p.x, p.y); if (dg < SOZ.dgz || (near < 1.2 && xg > SOZ.yxg)) { B.k = 'zarba'; B.u = 1; } else { B.k = 'yur'; B.u = 0.5; B.dir = Math.atan2(-p.y * (dg > 11 ? 0.75 : 0.95), s * L - p.x); } } // yakkama-yakka: o'zi yorib kiradi va uradi
       if (yorib && bir && xg > 0.25) { B.k = 'zarba'; B.u = 1; }
     }
     for (const q of m.P) {

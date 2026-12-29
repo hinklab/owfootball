@@ -1,4 +1,4 @@
-# OWFootball: hozirgi holat (2026-12-26)
+# OWFootball: hozirgi holat (2026-12-29)
 
 Boshqa kompyuterda davom etish uchun shu fayl yetarli. O'yin: https://hinklab.github.io/owfootball/
 
@@ -16,7 +16,7 @@ Bitta futbolchining karyerasi. New Star Soccer uslubida, match 5×5 ko'cha futbo
 | Aql A0 (o'lchov asbobi) | Tayyor |
 | Aql A1 (sheriklar harakati) | Yozildi, bahongiz kutilmoqda |
 | Aql A2 (to'pli odam qarori) | Yozildi, bahongiz kutilmoqda |
-| Aql A3 (himoya) | Yozildi, gol hali kam: bir matchda 4 atrofida, kerak 4,5 |
+| Aql A3 (himoya) | Yozildi va o'lchandi: gol 4,4 (kerak 4,5), daraja ishlaydi, bahongiz kutilmoqda |
 | Aql A4–A7 | Boshlanmagan |
 | Telefon | Sababi topildi, tuzatish boshlanmagan |
 
@@ -25,9 +25,9 @@ Bitta futbolchining karyerasi. New Star Soccer uslubida, match 5×5 ko'cha futbo
 ## Keyin nima qilinadi
 
 1. **Siz:** sinov sahifasida "Yangi" bilan 2 ta match o'ynab, hisobotni yuborasiz.
-2. **T1. Telefonda qotmasin.** Sabablari va rejasi: [docs/3-karyera-5x5.md](docs/3-karyera-5x5.md), "Telefonda qotish" bo'limi. Eng kattasi: `sahna.js` dagi `watch()` grafikani bir pog'ona tushirib, foyda sezmay, yana eng og'iriga qaytaradi.
-3. **A3 dan qolgani:** gol sonini 4,5 ga yetkazish, oson va qiyin darajani o'lchash, to'rt klub uslubini tekshirish.
-4. **A4. O'tish:** qarshi hujum va qayta bosim. Hozir gollarning 8% i qarshi hujumdan, kerak 25–35%.
+2. **T1. Telefonda qotmasin.** Sabablari va rejasi: [docs/3-karyera-5x5.md](docs/3-karyera-5x5.md), "Telefonda qotish" bo'limi. Eng kattasi: `sahna.js` dagi `watch()`: 2026-12-28 da tuzatildi, telefonda hali sinalmagan. Qolgani boshlanmagan.
+3. **A3 tugadi** (2026-12-29). Gol 4,4: qolgan 0,1 ni A4 berishi kerak. Ko'cha uslubi yangi aqlda deyarli sezilmaydi, A6 da ko'riladi.
+4. **A4. O'tish:** qarshi hujum va qayta bosim. Hozir gollarning 7% i qarshi hujumdan, kerak 25–35%.
 5. **A5. Siz bilan**, keyin **T2** (telefonda o'ynash tugmalari), **A6** uslub, **A7** va **T3** sayqal.
 6. Siz "yoqamiz" desangiz, yangi aql karyerada yoqiladi.
 
