@@ -6876,7 +6876,7 @@ void main() {
     // bosim yo'q paytdagi yurish (to'la tezlikdan), fint qaysi chiziqdan oldinda (m)
     yus: 0.45, fnt: 4,
     // zarba: og'irligi, eng kam gol ehtimoli, yakkama-yakkada bosim ostida qachon uradi va necha metrdan uradi
-    zk: 0.95, zmin: 0.1, yxg: 0.36, dgz: 9.7,
+    zk: 0.95, zmin: 0.15, yxg: 0.36, dgz: 9.7,
     // pas: foydasi, bir teginishda berish (oddiy va bosim ostida), xato va orqaga pas narxi, eng kam ishonch (oddiy, bosim ostida, bir teginishda), xavfli joyga ishonch chegarasi pastroq, oshirish ishonchi
     pb: 0.038, bb: -0.045, bbq: 0.125, xato: 0.038, orq2: 0.05, pm: 0.707, pmb: 0.568, bp: 0.88, pv: 1.639, lp: 0.25,
     // siz: munosabat va so'rov og'irligi; devorni qaytarish
@@ -6884,6 +6884,25 @@ void main() {
     // to'pni olgandan keyin birinchi qarorgacha (s): eng kami va tasodifiy qo'shimcha; bir teginishdagi xato: zarba (m), pas (masofaning ulushi)
     t0: 0.308, t1: 0.195, bxz: 0.5, bxp: 0.05,
   };
+
+  /* ---------- O'tish: to'p endi olindi yoki yo'qotildi ---------- */
+  const OTI = {
+    // qarshi hujum: necha soniya, oldinda ko'pi bilan nechta raqib, to'p qayerdan orqada olinsa boshlanadi, qaysi chiziqdan o'tsa tugaydi, ko'pi bilan nechta pas
+    T: 6, n: 2, bx: 4, fx: 13, pas: 4,
+    // yuguruvchilar: soni, to'pdan qancha oldinga, qanotga qancha
+    kim: 2, yx: 10, yy: 6,
+    // to'pli odam: birinchi qarorgacha (s), sprint uchun bo'sh joy (m), oldinga pas foydasi, orqaga pas narxi, oldi ochiq bo'lsa olib yurish foydasi, yonga pas narxi, oldi ochiqligida pas berishga shoshmaslik, yugurayotgan sherikning necha metr oldiga beradi, sherikka yo'l ochish og'irligi
+    t0: 0.12, bosh: 1.3, old: 0.06, orq: 0.08, yur: 0.1, yon: 0.04, kut: 0.17, o1: 3, o2: 5, yoch: 0.6,
+    // qayta bosim: necha soniya, to'p o'z darvozamizdan kamida qancha uzoqda (markazga nisbatan), ikkinchi bosuvchi qancha masofadan keladi
+    Tq: 3, qx: -6, qd: 8,
+  };
+  const qarshida = (m, t) => !!(m.fikr && m.fikr[t] && m.fikr[t].Q); // t jamoasi hozir qarshi hujumda
+  // Qarshi hujum to'p olinganda boshlanadi. Raqib qaytib ulgursa, pas ko'paysa yoki vaqt o'tsa, oddiy hujumga o'tadi
+  function qarshiHol(m, t, H, a, yangi) {
+    const s = t ? -1 : 1, tk = m.tk[t], T = OTI.T && tk && tk.otil ? Math.max(OTI.T, tk.otil) : OTI.T; let n = 0; for (const q of m.P) if (q.team !== t && q.role !== 'dv' && s * (q.x - a.x) > 0) n++;
+    if (yangi) H.Q = T && m.transT > 0 && m.t - m.transT < 0.5 && s * a.x < OTI.bx && n <= OTI.n ? { t: m.t, pas: 0 } : null;
+    else if (H.Q && (m.t - H.Q.t > T || n > OTI.n || s * a.x > OTI.fx || H.Q.pas > OTI.pas)) H.Q = null;
+  }
 
   /* ---------- Jamoa fikri ---------- */
   // To'p kimda (yoki kimga ketyapti) va u qayerda bo'ladi: hamma shu odamga qarab harakat qiladi
@@ -6898,7 +6917,7 @@ void main() {
   }
   function holat(m, t, a) {
     const s = t ? -1 : 1, f = s * a.x; if (m.ctrl !== t) return m.t - m.transT < 3 && m.transT > 0 ? 'qayta' : 'himoya';
-    if (m.transT > 0 && m.t - m.transT < 4 && f < 14) { let n = 0; for (const q of m.P) if (q.team !== t && q.role !== 'dv' && s * q.x > f) n++; if (n <= 2) return 'qarshi'; }
+    if (OTI.T) { if (qarshida(m, t)) return 'qarshi'; } else if (m.transT > 0 && m.t - m.transT < 4 && f < 14) { let n = 0; for (const q of m.P) if (q.team !== t && q.role !== 'dv' && s * q.x > f) n++; if (n <= 2) return 'qarshi'; }
     return f > L - 12 ? 'yakun' : f > 0 ? 'hujum' : 'qurish';
   }
 
@@ -7000,7 +7019,7 @@ void main() {
     if (a.p && a.p.vz) a.p.vz = null; a.n0 = 0; for (const q of m.P) if (q.team !== t && q.role !== 'dv' && s * (q.x - a.x) > 0) a.n0++; // to'pli odam oldida nechta raqib qoldi
     a.och = a.n0 <= SOZ.qn && !!a.EX && s * a.EX[12] > 3; // himoya ortda qoldi, to'pli odam oldinga yuguryapti
     // tugagan yugurishlar: o'sha joydan joy vazifasiga o'tadi, nishon sakramaydi
-    for (const p of D) { const v = p.vz; if (v && v.T && (m.t - v.t > v.T || (!v.kut && m.t - v.t > SOZ.tas && S.nearestOpp(m, p.x, p.y, t, true).d < 1.6 && S.lane(m, a.x, a.y, p.x, p.y, t, 9, false) < 0.25) || (hyp(v.x - p.x, v.y - p.y) < 1 && !v.kut) || (v.k === 'uzoq' && Math.abs(a.y) < 4))) { joy('kenglik', p, m, { x: v.x, y: v.y, tom: Math.sign(v.y - a.y) || 1 }); H.yT = m.t; } }
+    for (const p of D) { const v = p.vz; if (v && v.T && (m.t - v.t > v.T || (!v.kut && v.k !== 'otilish' && m.t - v.t > SOZ.tas && S.nearestOpp(m, p.x, p.y, t, true).d < 1.6 && S.lane(m, a.x, a.y, p.x, p.y, t, 9, false) < 0.25) || (hyp(v.x - p.x, v.y - p.y) < 1 && !v.kut) || (v.k === 'uzoq' && Math.abs(a.y) < 4))) { joy('kenglik', p, m, { x: v.x, y: v.y, tom: Math.sign(v.y - a.y) || 1 }); H.yT = m.t; } }
     const yord = () => D.find((p) => p.vz && p.vz.k === 'yordam');
     const bosh = () => D.filter((p) => !yuguradi(p) && !(p.vz && p.vz.k === 'yordam') && p.N > 30);
 
@@ -7011,7 +7030,7 @@ void main() {
     };
     // Pas ketdi: bergan odam va uchinchi odam shu zahoti yuguradi. Shart: orqada xavfsiz yordamga boshqa odam qoladi
     if (b.kickT !== H.kickT) {
-      H.kickT = b.kickT; const A = b.kicker >= 0 ? m.P[b.kicker] : null, B = b.passTo >= 0 ? m.P[b.passTo] : null;
+      H.kickT = b.kickT; if (H.Q) H.Q.pas++; const A = b.kicker >= 0 ? m.P[b.kicker] : null, B = b.passTo >= 0 ? m.P[b.passTo] : null;
       if (A && B && b.kind === 'pas' && A.team === t && B.team === t && b.owner < 0 && B.role !== 'dv') {
         const old = s * (B.x - A.x), yaqin = (p) => hyp(p.x - a.x, p.y - a.y) < SOZ.yk, yetadi = (p) => yaqin(p) && S.lane(m, a.x, a.y, p.x, p.y, t, 9, false) > SOZ.tay; let qol = D.length;
         if (D.includes(A) && A.N > 30 && old > -2.5 && D.some((p) => p !== A && yaqin(p))) {
@@ -7024,15 +7043,28 @@ void main() {
         if (s * B.x > -14 && qol > 1 && old > -2.5) { let q = null, bg = null; for (const p of D) { const g = p === A || yuguradi(p) || p.N < 30 || !D.some((e) => e !== p && !yuguradi(e) && yetadi(e)) ? null : nishon(m, t, p, a, a.tb + 0.2); if (g && g.c > SOZ.uch && (!bg || g.c > bg.c)) { bg = g; q = p; } } if (q) yugurish('uchinchi', q, bg); }
       }
     }
+    if (H.Q && !H.Q.boldi) { // qarshi hujum boshlandi: eng orqadagi odam yordamda qoladi, qolganlari otilishga bo'sh
+      H.Q.boldi = true; const q = D.slice().sort((c, d) => s * (c.x - d.x))[0]; for (const p of D) p.vz = null; if (q) joy('yordam', q, m);
+    }
     // Xavfsiz yordam doim band
     if (!yord() && D.length) {
       let q = null, bc = 1e9; for (const p of D) { const g = asos(m, t, { k: 'yordam' }, p, a, hol), c = hyp(g.x - p.x, g.y - p.y) + (yuguradi(p) ? 9 : 0) - (p.role === 'orqa' ? 2 : 0) + (s * p.x > s * a.x + 3 ? 2 : 0); if (c < bc) { bc = c; q = p; } }
       joy('yordam', q, m, q.vz && !q.vz.T ? { x: q.vz.x, y: q.vz.y } : null);
     }
     { // yordamchi uzoqda qolib ketsa, yaqinroqdagi sherik shu ishni oladi
-      const q = yord(), d = (p) => hyp(p.x + p.vx * 0.3 - a.x - a.vx * 0.5, p.y + p.vy * 0.3 - a.y - a.vy * 0.5); if (q && d(q) > SOZ.al) { let r = null, bd = d(q) - 2.5; for (const p of D) if (p !== q && !yuguradi(p) && d(p) < bd) { bd = d(p); r = p; } if (r) { const e = r.vz && r.vz.k !== 'yordam' ? r.vz.k : 'kenglik'; joy('yordam', r, m); joy(e, q, m, { uz: true }); } }
+      const q = yord(), d = (p) => hyp(p.x + p.vx * 0.3 - a.x - a.vx * 0.5, p.y + p.vy * 0.3 - a.y - a.vy * 0.5); if (q && !H.Q && d(q) > SOZ.al) { let r = null, bd = d(q) - 2.5; for (const p of D) if (p !== q && !yuguradi(p) && d(p) < bd) { bd = d(p); r = p; } if (r) { const e = r.vz && r.vz.k !== 'yordam' ? r.vz.k : 'kenglik'; joy('yordam', r, m); joy(e, q, m, { uz: true }); } }
     }
 
+    // Qarshi hujum: ikki sherik to'pdan oldinga, ikki qanotga otiladi. Uchinchisi (yordam) orqada qoladi
+    if (H.Q) {
+      const band = D.filter((p) => p.vz && p.vz.k === 'otilish'), u = siz >= 0 && m.P[siz].team === t && a.p !== m.P[siz] && s * (m.P[siz].x - a.x) > 0 ? m.P[siz] : null; // siz oldinda bo'lsangiz, sizning qanotingiz bo'sh qoldiriladi
+      for (const p of band) { const v = p.vz; v.x = s * clamp(Math.max(s * v.x, s * a.x + OTI.yx), -L + 3, L - 4); v.T = m.t - v.t + 0.6; } // nishon to'p bilan birga oldinga suriladi, yugurish qarshi hujum tugaguncha davom etadi
+      const tomlar = band.map((p) => p.vz.tom).concat(u ? [Math.sign(u.y) || 1] : []);
+      for (const p of bosh().sort((c, d) => s * (d.x - c.x))) {
+        if (tomlar.length >= OTI.kim) break; let tom = tomlar.length ? -tomlar[0] : Math.sign(p.y - a.y) || 1; if (!tomlar.length && Math.abs(a.y) > 5) tom = -Math.sign(a.y);
+        const g = { x: s * clamp(Math.max(s * a.x + OTI.yx, s * p.x + 5), -L + 3, L - 4), y: clamp(tom * OTI.yy, -W + 2, W - 2) }; yugur('otilish', p, m, g, clamp(vaqt(p, g.x, g.y) + 0.3, 0.8, 2.6), { tom }); tomlar.push(tom); H.yT = m.t; H.son.otilish = (H.son.otilish || 0) + 1;
+      }
+    }
     // To'pli odam boshini ko'tardi: orqaga kirish yoki uzoq ustun
     const o = b.owner >= 0 ? m.P[b.owner] : null, n = o ? S.nearestOpp(m, o.x, o.y, t, true).d : 0;
     if (o && m.t - o.got > 0.25 && n > 1 && !D.some(yuguradi) && m.t - H.yT > (hol === 'qarshi' ? 0.2 : n > 2.5 ? SOZ.yub : SOZ.yug)) {
@@ -7082,36 +7114,38 @@ void main() {
   const qiymat = (F) => ehtimol(GOLU, F) - ehtimol(GOLY, F); // holat qanchalik foydali
   const yoqot = (f) => 0.03 + 0.11 / (1 + Math.exp(0.16 * (f + 6))); // to'p shu joyda yo'qolsa, qancha xavf
   // Olib yurish yo'nalishi: darvoza tomondagi eng bo'sh yo'l. Oldingi yo'nalishi sezilarli yomonlashmasa, o'shanda qoladi
-  function yonal(m, p, I) {
+  function yonal(m, p, I, wy) {
     const g = Math.atan2(-p.y, p.s * L - p.x), oldi = m.t - p.got > 0.2 && p.dir !== undefined ? p.dir : null; let sc = -9, a = g;
     const kor = (c, off, q) => { const cx = Math.cos(c), cy = Math.sin(c); if (Math.abs(p.x + cx * 4.5) > L - 0.8 || Math.abs(p.y + cy * 4.5) > W - 0.8) return; let bo = 4; for (const r of m.P) { if (r.team === p.team) continue; const u = clamp((r.x - p.x) * cx + (r.y - p.y) * cy, 0, 4.5); bo = Math.min(bo, hyp(r.x - p.x - cx * u, r.y - p.y - cy * u)); } const e = bo / 4 - Math.abs(off) / 4.54 + q; if (e > sc) { sc = e; a = c; B0 = bo; } }; let B0 = 0;
     if (I) for (const o of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.8]) { // qaysi tomonga yursa, sheriklariga yo'l ham ochiladi
-      const c = g + o, x = p.x + Math.cos(c) * 1.8, y = p.y + Math.sin(c) * 1.8; if (Math.abs(x) > L - 0.8 || Math.abs(y) > W - 0.8) continue; const F = joyBelgi(m, p.team, p, x, y, 0.4, I); kor(c, o, SOZ.yoch * F[9]);
+      const c = g + o, x = p.x + Math.cos(c) * 1.8, y = p.y + Math.sin(c) * 1.8; if (Math.abs(x) > L - 0.8 || Math.abs(y) > W - 0.8) continue; const F = joyBelgi(m, p.team, p, x, y, 0.4, I); kor(c, o, wy * F[9]);
     } else for (const o of [0, 0.49, -0.49, 1.01, -1.01, 1.66, -1.66, 2.62]) kor(g + o, o, 0); if (oldi !== null) kor(oldi, Math.atan2(Math.sin(oldi - g), Math.cos(oldi - g)), SOZ.yq);
     return { a, sc: B0 / 4 };
   }
+  // Oldinga yo'l qanchalik bo'sh (0..1): darvoza tomondagi eng yaqin raqib 3 m da bo'lsa 0, 9 m da 1
+  const oldiOchiq = (m, p) => { let d = 9; for (const r of m.P) if (r.team !== p.team && r.role !== 'dv' && p.s * (r.x - p.x) > -0.5 && Math.abs(r.y - p.y) < 5) d = Math.min(d, hyp(r.x - p.x, r.y - p.y)); return clamp((d - 3) / 6, 0, 1); };
   // Hamma yo'lni solishtiradi: zarba, har sherikka uch xil pas (oyog'iga, oldiga, uzoqroq oldiga), olib yurish. Birligi: gol ehtimoli
   function tanlov(m, p, I, bir) {
-    const s = p.s, t = p.team, dv = p.role === 'dv', near = S.nearestOpp(m, p.x, p.y, t, true).d, hold = m.t - p.got, f = s * p.x, rd = t === 1 ? m.o.rd : 1, sh = () => (m.rnd() - 0.5) * SOZ.shov * [1.6, 1, 0.6][rd] * (near < 1.4 ? 1.4 : 1), Y = I.YORDAM, dif = m.o.diff, tk = m.tk[t];
+    const s = p.s, t = p.team, dv = p.role === 'dv', near = S.nearestOpp(m, p.x, p.y, t, true).d, hold = m.t - p.got, f = s * p.x, rd = t === 1 ? m.o.rd : 1, sh = () => (m.rnd() - 0.5) * SOZ.shov * [1.6, 1, 0.6][rd] * (near < 1.4 ? 1.4 : 1), Y = I.YORDAM, dif = m.o.diff, tk = m.tk[t], Q = !dv && qarshida(m, t), ochq = Q ? oldiOchiq(m, p) : 0;
     const olgan = m.lastPass && m.lastPass.to === p.i && m.t - m.lastPass.t < 2 ? m.lastPass.from : -1, xg = dv ? 0 : I.xgAt(m, p.x, p.y, t), yorib = !dv && I.clearRun(m, p), B = { k: 'yur', u: -9 }, siz = m.u >= 0 && t === 0 ? m.u : -1, sorov = siz >= 0 && m.req && m.t - m.req.t < S.sorovT(m), kut = siz >= 0 && m.o.tabiiy && m.o.kutPas !== false; // kut: sizga pas faqat turgan joyingizga yo'l ochiq bo'lsa beriladi (sim.js bilan bir xil qoida)
     const quruq = siz >= 0 ? Y.DRY[dif] * clamp((m.t - (m.us.touches ? m.us.touchTimes[m.us.touches - 1] : 0) - 8) / 14, 0, 1) : 0; let men = null;
     if (!dv) {
-      const d = yonal(m, p, SOZ.yoch > 0 && !yorib ? I : null); B.dir = d.a; const cx = Math.cos(d.a), cy = Math.sin(d.a), q = { x: clamp(p.x + cx * 2.5, -L + 1, L - 1), y: clamp(p.y + cy * 2.5, -W + 1, W - 1) };
+      const d = yonal(m, p, SOZ.yoch > 0 && !yorib ? I : null, Q ? OTI.yoch : SOZ.yoch); B.dir = d.a; const cx = Math.cos(d.a), cy = Math.sin(d.a), q = { x: clamp(p.x + cx * 2.5, -L + 1, L - 1), y: clamp(p.y + cy * 2.5, -W + 1, W - 1) };
       let yq = near; for (const r of m.P) if (r.team !== t && r.role !== 'dv') yq = Math.min(yq, hyp(r.x + r.vx * 0.4 - p.x - cx * 1.4, r.y + r.vy * 0.4 - p.y - cy * 1.4)); // yarim soniyadan keyin kim yaqin bo'ladi
-      B.u = qiymat(joyBelgi(m, t, p, q.x, q.y, 0.5, I)) - SOZ.yb * clamp((SOZ.yr - yq) / 1.2, 0, 1) - SOZ.yh * Math.max(0, hold - 0.6) + SOZ.yo * (d.sc - 0.6) - SOZ.burl * (1 - cx * p.fx - cy * p.fy) * (hold < 0.6 ? 1 : 0.4) + (tk ? ((tk.yur || 0) + (tk.otil && m.t - m.transT < tk.otil && s * cx > 0.5 ? tk.otb : 0)) * 0.1 : 0) + sh();
+      B.u = qiymat(joyBelgi(m, t, p, q.x, q.y, 0.5, I)) - SOZ.yb * clamp((SOZ.yr - yq) / 1.2, 0, 1) - SOZ.yh * Math.max(0, hold - 0.6) + SOZ.yo * (d.sc - 0.6) - SOZ.burl * (1 - cx * p.fx - cy * p.fy) * (hold < 0.6 ? 1 : 0.4) + (Q ? OTI.yur * s * cx * ochq : 0) + (tk ? ((tk.yur || 0) + (tk.otil && m.t - m.transT < tk.otil && s * cx > 0.5 ? tk.otb : 0)) * 0.1 : 0) + sh();
       const uz = SOZ.zk * xg + sh(); if (xg > SOZ.zmin && uz > B.u) { B.k = 'zarba'; B.u = uz; }
       if (yorib && !bir) { const dg = hyp(s * L - p.x, p.y); if (dg < SOZ.dgz || (near < 1.2 && xg > SOZ.yxg)) { B.k = 'zarba'; B.u = 1; } else { B.k = 'yur'; B.u = 0.5; B.dir = Math.atan2(-p.y * (dg > 11 ? 0.75 : 0.95), s * L - p.x); } } // yakkama-yakka: o'zi yorib kiradi va uradi
       if (yorib && bir && xg > 0.25) { B.k = 'zarba'; B.u = 1; }
     }
     for (const q of m.P) {
       if (q.team !== t || q === p) continue; if (q.role === 'dv' && (near > 2 || f > 2 || bir)) continue;
-      const isU = q.i === siz, thrU = isU && sorov && m.req.through, l0 = kut && isU ? S.lane(m, p.x, p.y, q.x, q.y, t, 9, true) : 1, yop = l0 <= 0.5 && !thrU, sp = hyp(q.vx, q.vy), n = q.role !== 'dv' && sp > 2.2 ? 3 : 1;
-      for (let k = 0; k < n; k++) {
-        const L0 = I.leadPoint(m, p, q); let x = L0.x, y = L0.y, thr = false; if (k || thrU) { const e = thrU ? 6.5 : sp * 0.45 + (k === 1 ? 1.5 : 3.5), ux = sp > 1.5 ? q.vx / sp : s, uy = sp > 1.5 ? q.vy / sp : 0; x = clamp(q.x + ux * e, -L + 1.2, L - 1.2); y = clamp(q.y + uy * e, -W + 1.2, W - 1.2); thr = true; }
+      const isU = q.i === siz, thrU = isU && sorov && m.req.through, l0 = kut && isU ? S.lane(m, p.x, p.y, q.x, q.y, t, 9, true) : 1, yop = l0 <= 0.5 && !thrU, sp = hyp(q.vx, q.vy), otl = Q && s * q.vx > 3 && !isU, n = q.role !== 'dv' && sp > 2.2 ? 3 : 1;
+      for (let k = otl ? 1 : 0; k < n; k++) { // qarshi hujumda yugurayotgan sherikka to'p oyog'iga emas, oldiga beriladi
+        const L0 = I.leadPoint(m, p, q); let x = L0.x, y = L0.y, thr = false; if (k || thrU) { const e = thrU ? 6.5 : sp * 0.45 + (k === 1 ? (otl ? OTI.o1 : 1.5) : otl ? OTI.o2 : 3.5), ux = sp > 1.5 ? q.vx / sp : s, uy = sp > 1.5 ? q.vy / sp : 0; x = clamp(q.x + ux * e, -L + 1.2, L - 1.2); y = clamp(q.y + uy * e, -W + 1.2, W - 1.2); thr = true; }
         const d = hyp(x - p.x, y - p.y); if (d < 2.5 || d > 28) continue;
         const F = pasBelgi(m, p, q, x, y, thr, bir), P = ehtimol(PAS, F); if (yop) { if (!men || P > men.P) men = { P, och: F[2], yop }; continue; }
         const H = joyBelgi(m, t, q, x, y, 0.17 + d / (thr ? 7 : 9), I), V = q.role === 'dv' ? 0.01 : qiymat(H), old = (s * (x - p.x)) / d;
-        let u = P * (V + SOZ.pb + (bir ? SOZ.bb + SOZ.bbq * clamp((2.8 - near) / 1.4, 0, 1) : 0)) - (1 - P) * (yoqot(s * (p.x + x) / 2) + SOZ.xato) - (old < -0.35 ? SOZ.orq2 : 0) + sh() * 0.6 + (q.i === olgan && old > 0.2 && s * q.vx > 2.5 ? SOZ.dvb : 0) + (tk && tk.prog ? tk.prog * 0.1 * old : 0); const top = clamp((V - 0.05) * SOZ.pv, 0, 0.2) + (isU ? Math.max(0.14 * quruq, sorov ? 0.18 + Y.REQGATE[dif] : 0) : 0); // joyi xavfli bo'lsa, ishonch kamroq bo'lsa ham beradi
+        let u = P * (V + SOZ.pb + (bir ? SOZ.bb + SOZ.bbq * clamp((2.8 - near) / 1.4, 0, 1) : 0)) - (1 - P) * (yoqot(s * (p.x + x) / 2) + SOZ.xato) - (old < -0.35 ? SOZ.orq2 : 0) + sh() * 0.6 + (q.i === olgan && old > 0.2 && s * q.vx > 2.5 ? SOZ.dvb : 0) + (tk && tk.prog ? tk.prog * 0.1 * old : 0) + (Q ? (old > 0 ? OTI.old * old : OTI.orq * old) - OTI.yon * clamp(1 - Math.abs(old) / 0.6, 0, 1) - OTI.kut * ochq : 0); const top = clamp((V - 0.05) * SOZ.pv, 0, 0.2) + (isU ? Math.max(0.14 * quruq, sorov ? 0.18 + Y.REQGATE[dif] : 0) : 0); // joyi xavfli bo'lsa, ishonch kamroq bo'lsa ham beradi
         if (yorib && !dv) { const so = isU && sorov; if (!(P > (so ? 0.7 : 0.85) && s * x > f - 0.5 && H[1] > Math.max(so ? 0.2 : 0.32, xg * (so ? 1.2 : 1.8)))) continue; u += 1; } // yakkama-yakka: faqat darvoza oldida ancha yaxshi turgan sherikka, so'rasangiz sizga sal yaxshiroq joy ham yetadi
         else if (isU) {
           if (!sorov && s * x < f - 1 && (xg > 0.1 || (f > 2 && near > 1.2))) continue; // so'ramagan bo'lsangiz, zarba joyidan yoki bosim yo'q paytda sizga orqaga pas bermaydi
@@ -7209,8 +7243,13 @@ void main() {
       const u = m.P[siz], k = R[siz], g = k === 'bosadi' ? { x: a.x, y: a.y } : J[k], dx = g.x - u.x, dy = g.y - u.y, d = hyp(dx, dy); Z.siz = k;
       if (d > (k === 'bosadi' ? 3.5 : 5) && (dx * u.vx + dy * u.vy) / (d || 1) < 2) { const P = def.filter((p) => p !== u); R = taqsim(P, ['bosadi', 'qoplaydi', 'muvozanat'].slice(0, P.length)); R[siz] = undefined; }
     }
+    Z.qay = !!car && m.transT > 0 && m.t - m.transT < OTI.Tq && -sA * b.x > OTI.qx; let b2 = null; // to'p hozirgina oldinda yo'qotildi: ikki kishi darrov siqadi, qolganlari darvoza tomonga qaytadi
+    if (Z.qay) {
+      const e = (p) => hyp(p.x + p.vx * 0.3 - b.x, p.y + p.vy * 0.3 - b.y), S1 = def.filter((p) => p.i !== siz && R[p.i] !== 'bosadi').sort((c, d) => e(c) - e(d)); b2 = S1.length > 1 && e(S1[0]) < OTI.qd ? S1[0] : null;
+      if (b2) { const bk = Object.keys(R).find((i) => R[i] === 'bosadi'), sr = siz >= 0 ? R[siz] : undefined, P = S1.slice(1), N = taqsim(P, ['qoplaydi', 'muvozanat'].filter((k) => k !== sr)); if (bk !== undefined) N[bk] = 'bosadi'; if (sr) N[siz] = sr; R = N; }
+    }
     Z.rol = R; const bi = def.find((p) => R[p.i] === 'bosadi'), qo = def.find((p) => R[p.i] === 'qoplaydi'), ti = def.find((p) => R[p.i] === 'tosadi'), mu = def.find((p) => R[p.i] === 'muvozanat'); Z.qop = qo || null;
-    m.press[t] = car && bi && !(tk && tk.kut !== undefined && -sA * b.x > tk.kut) ? bi.i : -1; if (!(tk && tk.ikki)) m.bos2[t] = -1;
+    m.press[t] = car && bi && !(tk && tk.kut !== undefined && -sA * b.x > tk.kut) ? bi.i : -1; if (b2) m.bos2[t] = b2.i; else if (!(tk && tk.ikki)) m.bos2[t] = -1;
     const mk = {}; if (ti && Z.tos) mk[ti.i] = Z.tos.i; if (mu && Z.muv) mk[mu.i] = Z.muv.i; m.marks[t] = mk;
     if (siz >= 0 && b.owner !== siz && m.zone && m.zone.kind !== 'boshtop') { const k = Z.siz; if (k === 'bosadi' && car) m.zone = { x: b.x, y: b.y, kind: 'bosim' }; else { const g = joyH(m, t, Z, k); m.zone = { x: g.x, y: g.y, kind: 'ushla', qop: k === 'qoplaydi', man: k === 'tosadi' && Z.tos ? Z.tos.i : k === 'muvozanat' && Z.muv ? Z.muv.i : -1 }; } }
   }
@@ -7225,7 +7264,7 @@ void main() {
     const kuch = (p.team === 1 ? [0.6, 1, 1.5][m.o.rd] : 1) * ((m.tk[p.team] && m.tk[p.team].tash) || 1);
     if (d < 1.6) {
       const qr = o.fx * nx + o.fy * ny, yangi = m.t - o.got < 0.4; // qr: to'pli odam darvozaga qarab turibdimi
-      const yol = yop || m.yon[p.team] ? 1 : 0.3; // ortida qoplovchi bo'lmasa, shoshmaydi
+      const yol = yop || m.yon[p.team] || Z.qay ? 1 : 0.3; // ortida qoplovchi bo'lmasa, shoshmaydi
       const r = HIM.h0 * yol + HIM.huz * clamp((gap - HIM.uz0) / 0.4, 0, 1) + yol * (yangi ? HIM.hqa * (qr < -0.2 ? 1 : 0.3) : 0) + (qr < -0.4 ? HIM.hor : 0) + HIM.hsa * yol * clamp((p.jk - 1.2) / 1.5, 0, 1) + HIM.hxa * xavf + (sp > 3 ? HIM.hto * (m.yon[p.team] ? HIM.yst : yol) * clamp((o.vx * dx + o.vy * dy) / (sp * (d || 1)) - 0.5, 0, 0.5) * 2 : 0);
       if (m.rnd() < r * kuch * dt) I.hamla(m, p);
     } else if (d < 2 && hyp(p.vx, p.vy) > 4.6 && sp > 3.4 && old < 0.5 && m.rnd() < 1.1 * dt) I.tackle(m, p, false);
@@ -7242,13 +7281,14 @@ void main() {
     ega(m, p, dt, I) {
       const rd = p.team === 1 ? m.o.rd : 1;
       if (p.aqG !== p.got) { // to'p endi keldi: qaror u kelguncha tayyor bo'lgan bo'lishi mumkin
-        p.aqG = p.got; p.bor = true; p.think = SOZ.t0 + m.rnd() * SOZ.t1 + [0.2, 0, -0.08][rd];
+        p.aqG = p.got; p.bor = true; p.think = (qarshida(m, p.team) ? OTI.t0 : SOZ.t0) + m.rnd() * SOZ.t1 + [0.2, 0, -0.08][rd];
         if (p.qab && m.b.z < 0.6 && m.rnd() < [0.5, 0.8, 0.95][rd]) { const B = tanlov(m, p, I, true); if (B.k !== 'yur' && (B.k !== 'pas' || B.P > SOZ.bp) && bajar(m, p, B, I)) { javob(m, p, B, I); p.think = 0.3; return true; } }
       }
       if ((p.think -= dt) <= 0) { const B = tanlov(m, p, I, false); javob(m, p, B, I); p.brk = B.yorib; p.bor = !!B.bor && p.s * p.x < SOZ.fnt; if (B.dir !== undefined) p.dir = B.dir; p.think = 0.13 + m.rnd() * 0.07; if (B.k !== 'yur') { if (bajar(m, p, B, I)) return true; p.think = 0.05; } } // to'p hali oyoqdan uzoq: kelishi bilan tepadi
       const a = p.dir === undefined ? Math.atan2(-p.y, p.s * L - p.x) : p.dir, o = S.nearestOpp(m, p.x, p.y, p.team, true); p.dx = Math.cos(a); p.dy = Math.sin(a);
       p.run = p.brk ? p.N > 12 && p.s * p.x < 12.5 : o.d > 2.2 && p.N > 35 && p.s * p.x < 14 && m.t - m.transT < 4;
-      if (!p.run && SOZ.yus < 1 && o.d > 2 && m.t - m.transT > 2 && p.s * p.x < 12) { p.dx *= SOZ.yus; p.dy *= SOZ.yus; } // bosim yo'q: boshini ko'tarib, sekin olib yuradi
+      const Q = qarshida(m, p.team); if (Q && !p.brk) p.run = o.d > OTI.bosh && p.N > 20 && p.s * p.x < 14;
+      if (!p.run && !Q && SOZ.yus < 1 && o.d > 2 && m.t - m.transT > 2 && p.s * p.x < 12) { p.dx *= SOZ.yus; p.dy *= SOZ.yus; } // bosim yo'q: boshini ko'tarib, sekin olib yuradi
       if (p.fintT <= 0 && !p.fint && !p.bor) I.aiKocha(m, p, o, dt);
       return true;
     },
@@ -7257,7 +7297,7 @@ void main() {
     },
     jamoa(m, t) {
       const H = (m.fikr || (m.fikr = [null, null]))[t] || (m.fikr[t] = { hol: '', t: m.t, son: {}, kickT: -9, yT: -9, ctrl: -1 }); xarita(m);
-      const a = markaz(m, t), hol = holat(m, t, a); if (hol !== H.hol) { H.hol = hol; H.t = m.t; }
+      const a = markaz(m, t); if (m.ctrl !== t) H.Q = null; else qarshiHol(m, t, H, a, H.ctrl !== t); const hol = holat(m, t, a); if (hol !== H.hol) { H.hol = hol; H.t = m.t; }
       if (m.ctrl !== t) { if (H.ctrl !== m.ctrl) for (const p of m.P) if (p.team === t) p.vz = null; H.ctrl = m.ctrl; himoyaJamoa(m, t); return; }
       if (H.ctrl !== t) { H.ctrl = t; H.kickT = m.b.kickT; H.yT = m.t; }
       if (a.p) hujumJamoa(m, t, H, a, hol);
@@ -7277,7 +7317,7 @@ void main() {
     top: ["To'p bilan", 'top'], qabul: ['Pas oladi', 'top'], topga: ["To'pga boradi", 'top'],
     joy: ['Joy qidiradi', 'hujum'],
     yordam: ['Xavfsiz yordam', 'hujum'], kenglik: ['Kenglikda', 'hujum'], ustun: ['Tayanch', 'hujum'],
-    devor: ['Devorga yuguradi', 'hujum'], orqaga: ['Orqaga kiradi', 'hujum'], uchinchi: ['Uchinchi odam', 'hujum'], almash: ['Almashadi', 'hujum'], joyoch: ['Joy ochadi', 'hujum'], uzoq: ['Uzoq ustunga', 'hujum'],
+    devor: ['Devorga yuguradi', 'hujum'], orqaga: ['Orqaga kiradi', 'hujum'], uchinchi: ['Uchinchi odam', 'hujum'], almash: ['Almashadi', 'hujum'], joyoch: ['Joy ochadi', 'hujum'], uzoq: ['Uzoq ustunga', 'hujum'], otilish: ['Qarshi hujumga otiladi', 'hujum'],
     bosadi: ['Bosadi', 'himoya'], ikkinchi: ['Ikkinchi bosuvchi', 'himoya'], qoplaydi: ['Qoplaydi', 'himoya'], tosadi: ["Pas yo'lini to'sadi", 'himoya'], muvozanat: ['Muvozanat', 'himoya'], qoriq: ["Odam qo'riqlaydi", 'himoya'], kutadi: ['Kutadi', 'himoya'], darvoza: ['Darvozada', 'himoya'],
   };
 
@@ -7346,7 +7386,7 @@ void main() {
     ['Zarba, ikki jamoa, bir matchda', (R) => R.zarba / R.match, son, '12–16', (v) => v >= 12 && v <= 16],
     ['Qarshi hujumdan urilgan gol', (R) => R.qarshi / R.gol, foiz, '25–35%', (v) => v >= 0.25 && v <= 0.35],
   ];
-  return { YANGI, SOZ, HIM, pasBelgi, joyBelgi, tanla, vaqt, xarita, kx, ky, NX, NY, ISH, yol, ochiq, hisob, BOSH, qosh, JADVAL, QARSHI, foiz, son };
+  return { YANGI, SOZ, HIM, OTI, pasBelgi, joyBelgi, tanla, vaqt, xarita, kx, ky, NX, NY, ISH, yol, ochiq, hisob, BOSH, qosh, JADVAL, QARSHI, foiz, son };
 });
 </script>
 <script>

@@ -9,6 +9,7 @@ Hammasi shu papkadan ishga tushiriladi. Node 20+ kerak, `.py` fayllarga Python v
 | `node ../5x5/aql-olchov.js 36 4` | Hozirgi va yangi aql jadvali, 1 daqiqa | docs/4 dagi jadval |
 | `node ../5x5/aql-sahna.js 60` | 20 ta hujum sahnasi | kamida 18 tasi |
 | `node ../5x5/aql-sahna-himoya.js 40` | 12 ta himoya sahnasi | 12/12 |
+| `node ../5x5/aql-sahna-otish.js 60` | 9 ta o'tish sahnasi | 9/9 |
 | `node ../karyera/sinov.js 200` | 800 karyera mavsumi | Xato yo'q |
 | `bash himoya-olchov.sh nom '{}' x 0 14` | 56 match, himoya tafsiloti. Ikkinchi so'z: sinab ko'riladigan sonlar, masalan `'{"bo":1.3}'`; `x` o'rniga `duel` (yangi himoya eskisiga qarshi) yoki `siz` | |
 | `node sonlar-namuna.js 540 n.jsonl`, keyin `python sonlar-hisob.py n.jsonl` | Har match tasodifiy sonlar bilan: qaysi son nimaga ta'sir qiladi | |

@@ -394,6 +394,83 @@ Kuch bo'yicha birortasi ham isbotlangan ustunlikka ega emas. Chuqur sal kuchsiz 
 
 **Qolgani.** Sizning bahongiz (A1, A2, A3 birga).
 
+### A4 holati: yozildi, gol yetdi, qarshi hujum ulushi yetmadi (2026-12-29)
+
+**Nima o'zgardi.** To'p qo'ldan qo'lga o'tgan soniyalar endi alohida o'ynaladi. Kod `prototip/5x5/aql.js`, "O'tish" bo'limi (`OTI` sonlari). `sim.js` ga tegilmadi. `T: 0` qarshi hujumni, `Tq: 0` qayta bosimni o'chiradi.
+
+- **Sabab.** Yangi aql to'pni o'z yarmida olgach sekinlab pas o'ynardi: 3 soniyada 3,1 m siljirdi (hozirgi aql 6,3 m), 6 soniya ichida bir matchda 0,95 zarba berardi (hozirgisi 2,79).
+- **Qarshi hujum.** To'p olinganda oldinda ko'pi bilan ikki raqib bo'lsa boshlanadi (eng ko'pi 6 soniya, 4 pas). Ikki sherik ikki qanotga otiladi, eng orqadagisi orqada qoladi. To'pli odam himoyachi yaqinlashguncha o'zi olib yuradi, keyin yugurayotgan sherikning oldiga beradi. Raqib qaytib ulgursa, oddiy hujumga o'tadi.
+- **Qayta bosim.** To'p oldinda yo'qotilsa, 3 soniya ikki kishi siqadi, qolgan ikkisi darvoza tomonga qaytadi.
+- **Siz bilan.** To'pni siz olsangiz ham sheriklar otiladi. Siz oldinda bo'lsangiz, qanotingiz bo'sh qoldiriladi.
+
+**Raqamlar.** Uch alohida o'lchov, har safar yangi matchlar. A3: 179 match, A4: 145 match.
+
+| O'lchov | A3 | A4 | Mo'ljal | |
+|---|---|---|---|---|
+| Gol, ikki jamoa | 4,36 ± 0,26 | 4,86 ± 0,34 | 4,5–6 | Yetdi |
+| Qarshi hujumdan gol ulushi | 8% | 10% | 25–35% | **Yetmadi** |
+| Shundan bir matchda gol | 0,35 | 0,51 | | |
+| O'z yarmida olgach 6 s ichida zarba | 1,45 | 1,97 | | |
+| Olgach 3 soniyada siljish | 3,5 m | 4,8 m | | |
+| To'pni 5 soniyada qaytarib olish | 39% | 42% | | |
+| Zarba, ikki jamoa | 15,5 | 16,4 | 12–16 | **0,4 ko'p** |
+| Pas aniqligi | 81% | 80% | 80% dan kam emas | Yetdi |
+| Bir teginishda pas | 12% | 14% | 12–18% | Yetdi |
+| Uchlik zanjir | 45% | 42% | 40% dan kam emas | Yetdi |
+| Orqaga pas | 19% | 18% | 25% dan kam | Yetdi |
+| Ochiq sherik yo'q | 26% | 27% | 25% dan ko'p emas | **2% yetmadi** |
+| To'p ortidagi himoyachi | 2,55 | 2,45 | 2,8 dan kam emas | **Yomonlashdi** |
+| Bir hisob qadami, o'rtacha | 0,16 ms | 0,16 ms | +0,2 dan kam | Yetdi |
+
+Yangi aql hozirgisini 58 matchda 3,74:1,19 yutadi. **Siz** (sinov boti, 94 tadan match): teginish 40,5 → 39,6 (farqi xato ichida), gol va assist 1,07 → 1,30 (xato ichida).
+
+**25% ga nega yetmadi.** O'lchov gol to'p olingandan keyin 6 soniyada bo'lishini talab qiladi. Bir matchda 20 marta olinadi, shundan 35% ida oldinda ko'pi bilan ikki raqib bor. Hujumlarning 32% i pasda, 12% i oyoqdan uziladi. 322 matchda 19 ta son tasodifiy o'zgartirildi, birortasi ulushni keskin oshirmadi. Tez-tez hujum qilish (oldinda 4 raqib bo'lsa ham) ulushni 11% ga chiqaradi, lekin zarba 17,8 ga, zanjir 34% ga buziladi. Mo'ljalning o'zi (taxminiy edi) yaxshi himoyaga nisbatan baland bo'lishi mumkin: buni sizning bahongizdan keyin ko'rib chiqish kerak.
+
+**Himoyachilar soni nega kamaydi.** Ikki kishi oldinda siqadi, hujumga ikki kishi otiladi: to'p yo'qotilsa, orqada kamroq odam qoladi. Yo'qotilgandan keyingi 5 soniyada yeyilgan gol bo'yicha javob aniq emas: asosiy o'lchovda 0,68 → 0,61, sinov boti bilan 0,53 → 0,73.
+
+**9 ta o'tish sahnasi.** `node aql-sahna-otish.js 60`, hammasi o'tadi:
+
+| Sahna | Hozirgi | Yangi | Kerak |
+|---|---|---|---|
+| To'p olindi: tez oldinga | 80% | 98% | 70% |
+| Ikki qanotga otiladi | 0% | 90% | 70% |
+| Orqada odam qoladi | 100% | 100% | 75% |
+| Uch kishi bittaga qarshi | 93% | 97% | 60% |
+| Yopiq bo'lsa shoshmaydi | 58% | 92% | 75% |
+| Ikki kishi darrov siqadi | 60% | 100% | 70% |
+| Qolganlari orqaga qaytadi | 100% | 98% | 75% |
+| Keyin tinchlanadi | 2% | 85% | 70% |
+| Siz to'p oldingiz: sheriklar otiladi | 0% | 93% | 70% |
+
+Kutilgan natijalar oldindan yozildi, lekin ikkitasining vaqti natijadan keyin uzaytirildi: "Ikki qanotga otiladi" (2 → 3 soniya, avval 50–57% edi) va "Siz to'p oldingiz" (2,2 → 3 soniya, avval 50% edi). Hamma bir chiziqdan bir xil tezlikda yuguradi, to'pdan o'tib olishga 2 soniya yetmaydi. Vaqt ikkala aqlga bir xil.
+
+**Tekshirildi.** 2D bitigacha bir xil, 3D 9/9, himoya 12/12, hujum 18/20 ("Devor qaytadi" 57%, "Bosimdan chiqish" 68%, A3 dagi ikkitasi). O'tish qismlari o'chirilsa, match A3 bilan bitigacha bir xil. Sinov sahifasida xato yo'q. Karyeraga tegilmadi.
+
+**Daraja va klub uslublari A4 bilan** (2026-12-29, yangi matchlar). Raqib shu daraja yoki uslubda, biz o'rta va uslubsiz.
+
+| Raqib | Match | Biz : raqib | Farq biz tomondan |
+|---|---|---|---|
+| Oson | 41 | 2,63 : 1,93 | +0,71 ± 0,55 |
+| Qiyin | 41 | 1,88 : 2,66 | -0,78 ± 0,48 |
+
+Daraja avvalgidek ishlaydi. Uslublar (uslubsiz 227, qolgani 226 tadan match):
+
+| Uslub | Gol, A3 da | Gol, A4 da | Zarba | Farq biz tomondan | Raqibning qarshi hujum goli (186 match) | Nimasi bilan ajraladi |
+|---|---|---|---|---|---|---|
+| Uslubsiz | 4,37 | 4,78 ± 0,25 | 16,0 | -0,07 ± 0,27 | 0,26 ± 0,07 | |
+| Bosim | 5,10 | 5,70 ± 0,30 | 18,6 | +0,26 ± 0,28 | 0,26 ± 0,07 | Ochiq o'yin, gol va zarba eng ko'p |
+| Chuqur | 3,17 | 3,94 ± 0,24 | 13,8 | -0,01 ± 0,23 | 0,17 ± 0,06 | Yopiq o'yin, gol eng kam, zanjir uzun (46%) |
+| Qarshi | 4,30 | 4,95 ± 0,24 | 16,2 | +0,11 ± 0,28 | 0,52 ± 0,10 | Qarshi hujumi ikki barobar xavfli |
+| Ko'cha | 4,01 | 4,73 ± 0,24 | 15,6 | -0,14 ± 0,29 | 0,30 ± 0,08 | Deyarli ajralmaydi |
+
+- **Kuchi teng.** Birortasi ham sezilarli ustun yoki zaif emas.
+- **Qarshi** uslubi endi nomiga mos: o'zining qarshi hujum zarbasi 0,90 emas, 1,84, goli 0,26 emas, 0,52.
+- **Bosim** bilan zarba 18,6: mo'ljaldan (12–16) baland, gol esa 6 ga yaqin. A6 da jilovlanadi.
+- **Ko'cha** hali ham sezilmaydi. Fint va yakkama-yakkaning o'zi alohida o'lchanmadi. A6 da ko'riladi.
+- **Uslubsiz A4 ning aniqroq bahosi** shu 227 matchdan: gol 4,78, zarba 16,0 (chegaraning o'zi), qarshi hujum ulushi 12%.
+
+**Qolgani.** Sizning bahongiz (A1–A4 birga), qarshi hujum ulushining mo'ljali.
+
 **Nega shu tartib:** himoya yaxshilansa-yu hujum o'sha qolsa, gol yo'qoladi va o'yin zerikarli bo'ladi. Shuning uchun avval hujum, keyin himoya. Ko'rish cheklovi oxirida, chunki u hamma qarorni birdan yomonlashtiradi va xatoni topish qiyinlashadi.
 
 **Karyera bilan navbati.** Dastlabki tavsiyam A0–A3 ni K4 dan oldin qilish edi, siz avval karyerani tanladingiz: K4 va K5 yozildi, aql endi boshlandi. O'sha paytdagi sabab: K4 yangi ligalar va klublar qo'shadi, lekin ular bir xil o'ynasa, ikkinchi liga birinchisining takrori bo'ladi. 17 matchni qiziq qiladigan ham aynan raqibning aqli.

@@ -24,18 +24,17 @@ Bu fayl yangi Claude chati uchun: loyiha nima, nima qilingan, nima qolgan va qan
 
 1. Karyera o'yini to'liq o'ynaladi (K1–K5 tayyor).
 2. Raqib va sheriklarning **yangi aqli** (A1–A4) yozilgan, lekin **karyerada yoqilmagan**, faqat sinov sahifasida ishlaydi. Egasi uni hali o'ynab baholamagan.
-3. **A4 ning kodi hammasidan keyin yozilgan.** U omborda bor-yo'qligini 2-bo'limdagi usul bilan tekshiring.
+3. **Hamma ish GitHub'da,** `main` tarmog'ida. Noutbukda yuborilmagan kod qolmagan.
 
 ---
 
-## 2. A4 kodi qayerda
+## 2. Hozir nima qayerda turibdi
 
-2026-12-29 da A4 (qarshi hujum va qayta bosim) faqat egasining noutbukida edi: `Desktop\Claude\owfootball` papkasi, `aql/a4-otish` tarmog'i, commit qilinmagan. GitHub'dagi `main` da esa A3 turgan edi.
-
-**Tekshirish:** omborda `prototip/5x5/aql-sahna-otish.js` fayli bormi?
-
-- **Bor bo'lsa,** A4 yuborilgan, hammasi joyida.
-- **Yo'q bo'lsa,** A4 hali o'sha noutbukda. Uni qaytadan yozmang, avval egasidan noutbukdagi o'zgarishlarni yuborishni so'rang. `HOLAT.md` va `docs/4-aql-rejasi.md` ham bu holda A3 gacha bo'lgan holatni ko'rsatadi, A4 natijasi shu faylning 5-bo'limida.
+| Joy | Holati |
+|---|---|
+| Karyera (`index.html`) | Eski aql bilan ishlaydi. Oxirgi o'zgarish: tezlik, 2026-12-28 |
+| Sinov sahifasi | Yangi aql A1–A4 bilan, "Yangi" tanlansa yoqiladi |
+| Kod va hujjatlar | Hammasi `main` da, A4 ham |
 
 ---
 
@@ -47,7 +46,7 @@ Bu fayl yangi Claude chati uchun: loyiha nima, nima qilingan, nima qolgan va qan
 | 2026-12-25 | 5×5 3D match ma'qullandi. Karyera K1–K5 yozildi. O'yin havolaga chiqdi. Aql rejasi va o'lchov asbobi (A0) |
 | 2026-12-26 | Haqiqiy ovozlar, sajda, pas yo'li, burchakda qisish. Yangi aql: A1 (sheriklar harakati), A2 (to'pli odam qarori), A3 (himoya). Telefonda qotish sababi topildi |
 | 2026-12-28 | Loyiha noutbukka ko'chirildi. Kuchsiz kompyuterda tezlik tuzatildi, karyera yangilandi. Yangi 3D muxlis sinab ko'rildi |
-| 2026-12-29 | A3 yakunlandi va GitHub'ga yuborildi. A4 yozildi va o'lchandi. Loyiha pauzaga qo'yildi |
+| 2026-12-29 | A3 yakunlandi va GitHub'ga yuborildi. A4 yozildi, o'lchandi va GitHub'ga yuborildi. Loyiha pauzaga qo'yildi |
 
 ---
 
@@ -248,7 +247,7 @@ Tekshiruvlar:
 | `node prototip/asboblar/tenglik-3d.js` | 9/9 |
 | `node prototip/5x5/aql-sahna.js 60` | Kamida 18/20 |
 | `node prototip/5x5/aql-sahna-himoya.js 40` | 12/12 |
-| `node prototip/5x5/aql-sahna-otish.js 60` | 9/9 (A4 bilan birga keladi) |
+| `node prototip/5x5/aql-sahna-otish.js 60` | 9/9 |
 | `node prototip/5x5/aql-olchov.js 36 4` | Eski va yangi aql jadvali |
 | `node prototip/karyera/sinov.js 200` | Xato yo'q |
 

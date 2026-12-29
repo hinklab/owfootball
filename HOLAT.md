@@ -17,17 +17,18 @@ Bitta futbolchining karyerasi. New Star Soccer uslubida, match 5×5 ko'cha futbo
 | Aql A1 (sheriklar harakati) | Yozildi, bahongiz kutilmoqda |
 | Aql A2 (to'pli odam qarori) | Yozildi, bahongiz kutilmoqda |
 | Aql A3 (himoya) | Yozildi va o'lchandi: gol 4,4 (kerak 4,5), daraja ishlaydi, bahongiz kutilmoqda |
-| Aql A4–A7 | Boshlanmagan |
+| Aql A4 (qarshi hujum, qayta bosim) | Yozildi: gol 4,8 (mo'ljalda), qarshi hujum ulushi 12% (kerak 25%), bahongiz kutilmoqda |
+| Aql A5–A7 | Boshlanmagan |
 | Telefon | Sababi topildi, tuzatish boshlanmagan |
 
-**Muhim:** yangi aql (A1–A3) hali karyerada yoqilmagan. Uni [sinov sahifasida](https://hinklab.github.io/owfootball/prototip/5x5-3d-sinov.html) ko'rasiz: "Sinov sozlamalari", "Yangi", keyin match boshlang yoki "Aqlni kuzatish" ni bosing.
+**Muhim:** yangi aql (A1–A4) hali karyerada yoqilmagan. Uni [sinov sahifasida](https://hinklab.github.io/owfootball/prototip/5x5-3d-sinov.html) ko'rasiz: "Sinov sozlamalari", "Yangi", keyin match boshlang yoki "Aqlni kuzatish" ni bosing.
 
 ## Keyin nima qilinadi
 
 1. **Siz:** sinov sahifasida "Yangi" bilan 2 ta match o'ynab, hisobotni yuborasiz.
 2. **T1. Telefonda qotmasin.** Sabablari va rejasi: [docs/3-karyera-5x5.md](docs/3-karyera-5x5.md), "Telefonda qotish" bo'limi. Eng kattasi: `sahna.js` dagi `watch()`: 2026-12-28 da tuzatildi, telefonda hali sinalmagan. Qolgani boshlanmagan.
-3. **A3 tugadi** (2026-12-29). Gol 4,4: qolgan 0,1 ni A4 berishi kerak. Ko'cha uslubi yangi aqlda deyarli sezilmaydi, A6 da ko'riladi.
-4. **A4. O'tish:** qarshi hujum va qayta bosim. Hozir gollarning 7% i qarshi hujumdan, kerak 25–35%.
+3. **A3 tugadi** (2026-12-29). Gol 4,4: A4 dan keyin 4,8. Ko'cha uslubi yangi aqlda deyarli sezilmaydi, A6 da ko'riladi.
+4. **A4 yozildi** (2026-12-29): qarshi hujum va qayta bosim. Qarshi hujum golining ulushi 12%, mo'ljal 25%: sizning bahongizdan keyin qaror qilinadi. Daraja ishlaydi. Uslublardan Bosim, Chuqur va Qarshi seziladi, Ko'cha yo'q (A6).
 5. **A5. Siz bilan**, keyin **T2** (telefonda o'ynash tugmalari), **A6** uslub, **A7** va **T3** sayqal.
 6. Siz "yoqamiz" desangiz, yangi aql karyerada yoqiladi.
 
@@ -60,7 +61,7 @@ Keyin `owfootball` papkasini Claude Code'da ochib, shunday yozing: "HOLAT.md ni 
 |---|---|
 | `index.html` | Tayyor karyera o'yini. Qo'lda tahrirlanmaydi, yig'ib chiqariladi |
 | `prototip/5x5/sim.js` | Match qoidalari va hozirgi aql |
-| `prototip/5x5/aql.js` | Yangi aql (A1–A3) |
+| `prototip/5x5/aql.js` | Yangi aql (A1–A4) |
 | `prototip/5x5-3d/` | 3D ko'rinish: `sahna.js` maydon, `tana.js` futbolchi, `harakat.js` harakat, `view.js` boshqaruv, `ovoz.js` ovoz |
 | `prototip/karyera/` | Karyera: `core.js` qoidalar, `ui.js` ekranlar, `voqealar.js` voqealar |
 | `prototip/asboblar/` | Sinov asboblari, izohi [OQING.md](prototip/asboblar/OQING.md) da |
